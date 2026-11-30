@@ -11,7 +11,7 @@ const FAC=[
 ["Biology",[["Mr. Lakshman Dodla","Lecturer in Biology","M.Sc, B.Ed, K-SET","media/lakshman-dodla.jpg"],["Mr. Akash Rathod","Lecturer in Biology","M.Sc, B.Ed, K-SET","media/akash-rathod.jpg"]]],
 ["Physics",[["Mr. Abhilash T.","Lecturer in Physics","M.Sc, B.Ed","media/abhilash-t.jpg"],["Mr. Pradeep C.","Lecturer in Physics","M.Sc, B.Ed","media/pradeep-c.jpg"]]],
 ["Hindi",[["Mr. Balagopal","Lecturer in Hindi","M.A, B.Ed","media/balagopal.jpg"]]],
-["Kannada",[["Mr. Shamappa","Lecturer in Kannada","M.A, B.Ed, K-SET","media/shamappa.jpg"]]],
+["Kannada",[["Mr. Shamappa","Lecturer in Kannada","M.A, B.Ed","media/shamappa.jpg"]]],
 ["English",[["Miss Madiha Taskeen","Lecturer in English","M.A, B.Ed","media/madiha-taskeen.jpg"]]],
 ["Urdu",[["Mrs. Farhana Kousar","Lecturer in Urdu","M.A, B.Ed","media/farhana-kousar.jpg"]]]
 ];
@@ -43,7 +43,7 @@ const GAINS=[
 
 const $=(s,r=document)=>r.querySelector(s),pg=document.body.dataset.page||"home",H=pg==="home"?"":"index.html";
 const escHtml=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-const cleanFileLabel=name=>String(name||"").replace(/\.(pdf|html?)$/i,"").replace(/[_-]+/g," ").replace(/\s+/g," ").trim();
+const cleanFileLabel=name=>String(name||"").replace(/\.(pdf|html?|jpe?g|png|webp|gif)$/i,"").replace(/^\d+[\s._-]+/,"").replace(/[_-]+/g," ").replace(/\s+/g," ").trim();
 
 $("#hdr").innerHTML=`<div class="top"><div class="wrap"><span>📞 ${C.phones.map(p=>`<a href="tel:+${p[1]}">${p[0]}</a>`).join(" &nbsp;|&nbsp; ")}</span><span>✉ <a href="mailto:${C.email}">${C.email}</a> &nbsp; <a href="${C.fb}">Facebook</a> &nbsp; <a href="${C.ig}">Instagram</a></span></div></div>
 <div class="brand"><div class="wrap"><img src="media/logo-deccan.png" alt="Deccan Education Society logo"><div class="t"><p class="soc">${C.socKn} · ${C.soc}</p><h1>PRAGATHI P.U. COLLEGE</h1><div class="kn">${C.kn}</div><div class="sub">Gurumatkal, Dist. Yadgir, Karnataka · College Code KY0434</div></div><img src="media/logo-pragathi.png" alt="Pragathi P.U. College logo"></div></div>
@@ -73,7 +73,7 @@ $("#menu").onclick=e=>{if(e.target.tagName==="A")$("#menu").classList.remove("op
    AUTO-DISCOVER UPLOADED FILES IN notifications/ (*.pdf) & results/ (*.html)
    ========================================================================= */
 async function fetchRepoFolderFiles(folder, extRegex, forceRefresh=false){
- const cacheKey=`pragathi_dir_${folder}_v1`;
+ const cacheKey=`pragathi_dir_${folder}_v2`;
  if(!forceRefresh){
   try{
    const raw=sessionStorage.getItem(cacheKey);
