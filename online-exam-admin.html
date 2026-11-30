@@ -914,19 +914,36 @@ Total: {total_marks}/{max_marks} ({percentage}%) | Rank: {rank}</textarea>
       const subjName = String(sheetName).trim();
       let subjCount = 0;
 
+      const hdrUpper = (rows[0] || []).map(c => String(c || "").trim().toUpperCase());
+      const findCol = (preds, defIdx) => {
+        const idx = hdrUpper.findIndex(h => preds.some(p => h.includes(p)));
+        return idx !== -1 ? idx : defIdx;
+      };
+      const cQNo = findCol(["Q.NO", "QNO", "SL"], 0);
+      const cQ   = findCol(["QUESTION"], 1);
+      const cA   = findCol(["OPT A", "OPTION A", "(A)"], 2);
+      const cB   = findCol(["OPT B", "OPTION B", "(B)"], 3);
+      const cC   = findCol(["OPT C", "OPTION C", "(C)"], 4);
+      const cD   = findCol(["OPT D", "OPTION D", "(D)"], 5);
+      const cImg = findCol(["DIAGRAM", "IMAGE", "FIG"], 6);
+      const cAns = findCol(["CORRECT", "ANSWER", "KEY"], 7);
+      const cExp = findCol(["EXPLAN", "SOLUT", "HINT", "DETAIL", "VIVAR"], 8);
+      const cSub = hdrUpper.findIndex(h => h === "SUBJECT");
+
       for (let r = 1; r < rows.length; r++) {
         const row = rows[r];
-        if (!row || row.length < 8) continue;
+        if (!row || row.length < 6) continue;
 
-        const qNoOrig = String(row[0] || "").trim();
-        const rawQ = String(row[1] || "").trim();
-        const rawA = String(row[2] || "").trim();
-        const rawB = String(row[3] || "").trim();
-        const rawC = String(row[4] || "").trim();
-        const rawD = String(row[5] || "").trim();
-        const diagCell = String(row[6] || "").trim();
-        const ansLetter = String(row[7] || "").trim().toUpperCase();
-        const rawExp = row.length >= 9 ? String(row[8] || "").trim() : "";
+        const qNoOrig = String(row[cQNo] || "").trim();
+        const rawQ = String(row[cQ] || "").trim();
+        const rawA = String(row[cA] || "").trim();
+        const rawB = String(row[cB] || "").trim();
+        const rawC = String(row[cC] || "").trim();
+        const rawD = String(row[cD] || "").trim();
+        const diagCell = cImg >= 0 && row.length > cImg ? String(row[cImg] || "").trim() : "";
+        const ansLetter = cAns >= 0 && row.length > cAns ? String(row[cAns] || "").trim().toUpperCase().replace(/[^A-D]/g, "").slice(0, 1) : "";
+        const rawExp = cExp >= 0 && row.length > cExp ? String(row[cExp] || "").trim() : "";
+        const rowSubj = (cSub !== -1 && String(row[cSub] || "").trim()) ? String(row[cSub]).trim() : subjName;
 
         if (!rawQ || !["A", "B", "C", "D"].includes(ansLetter)) continue;
 
@@ -947,7 +964,7 @@ Total: {total_marks}/{max_marks} ({percentage}%) | Rank: {rank}</textarea>
           paper_qno: qCounter,
           id: qId,
           orig_qno: qNoOrig || String(subjCount),
-          subject: subjName,
+          subject: rowSubj,
           q_text: rawQ,
           q_html: formatScientificHtml(rawQ),
           ans_letter: ansLetter,
@@ -1530,11 +1547,20 @@ Total: {total_marks}/{max_marks} ({percentage}%) | Rank: {rank}</textarea>
         throw new Error("No submitted online exam results found yet.");
       }
 
-      // Resolve full Question Paper + Diagrams (from memory -> IndexedDB -> Drive staging on server)
+      // Resolve full Question Paper + Diagrams (Memory -> IndexedDB -> Online Exam Server getAdminPaper -> Drive staging)
       const onlineExamId = String(ACTIVE_CONFIG.exam_id || "").trim();
       let paper = (CACHED_ONLINE_PAPER && CACHED_ONLINE_PAPER.questions && CACHED_ONLINE_PAPER.questions.length)
         ? CACHED_ONLINE_PAPER
         : await loadPaperFromLocalCache(onlineExamId);
+      if (!paper || !paper.questions || !paper.questions.length) {
+        try {
+          const srvPaper = await callBackend({ action: "getAdminPaper", passcode: ADMIN_PASSCODE });
+          if (srvPaper && srvPaper.ok && Array.isArray(srvPaper.questions) && srvPaper.questions.length) {
+            paper = { exam_id: onlineExamId, questions: srvPaper.questions, images: srvPaper.images || {} };
+            CACHED_ONLINE_PAPER = paper;
+          }
+        } catch (eSrvP) {}
+      }
 
       const paperQuestions = (paper && Array.isArray(paper.questions)) ? paper.questions : [];
       const paperImages = (paper && paper.images && typeof paper.images === "object") ? paper.images : {};

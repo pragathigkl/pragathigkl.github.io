@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Weekly Test Result · Pragathi P.U. College, Gurumatkal</title>
-<meta name="description" content="Official Online &amp; Offline Weekly Test Report Card portal for Pragathi P.U. College, Gurumatkal (KY0434).">
+<meta name="description" content="Official Online &amp; Offline Weekly Test Report Card and Questions &amp; Solutions portal for Pragathi P.U. College, Gurumatkal (KY0434).">
 <link rel="icon" type="image/png" href="favicon.png"><link rel="shortcut icon" type="image/png" href="favicon.png"><link rel="apple-touch-icon" href="favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;600;700;900&family=Libre+Baskerville:wght@700&family=Noto+Sans+Kannada:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;600;700;900&family=Libre+Baskerville:wght@700&family=Noto+Sans+Kannada:wght@400;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js" defer></script>
 <script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js" defer></script>
@@ -20,10 +20,10 @@
 .wt-status.err{display:block;background:#fef2f2;border:1px solid #fecaca;color:#991b1b}
 .rc-actions{max-width:210mm;margin:0 auto 14px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
 
-/* Strictly Times New Roman Report Card (Page 1 & Page 2+) */
+/* Strictly Times New Roman Report Card (Page 1) */
 .rc-wrap{display:none;margin:0 auto 30px}
 .rc-page{
-  width:210mm;max-width:100%;margin:0 auto 20px;background:#fff;color:#000;
+  width:210mm;max-width:100%;margin:0 auto 18px;background:#fff;color:#000;
   border:2px solid #0b2a5b;box-shadow:0 6px 22px rgba(0,0,0,.12);
   padding:12mm 14mm 12mm;box-sizing:border-box;
   font-family:"Times New Roman",Times,Georgia,"Noto Sans Kannada",serif !important;
@@ -63,6 +63,173 @@
 .rc-sign{width:170px;text-align:center;border-top:1px solid #111;padding-top:4px;font-weight:700}
 .rc-foot-note{margin-top:14px;border-top:1px dashed #94a3b8;padding-top:6px;font-size:9.5pt;color:#444;display:flex;justify-content:space-between}
 
+/* CTA Bar directly BELOW the Report Card */
+.sol-cta-bar{
+  width:210mm;max-width:100%;margin:0 auto 20px;
+  background:linear-gradient(135deg,#ffffff 0%,#f5f3ff 100%);
+  border:2px solid #6d28d9;border-radius:12px;padding:16px 20px;
+  box-shadow:0 6px 20px rgba(109,40,217,.12);
+  display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;
+}
+.sol-cta-info h3{margin:0 0 3px;font-size:16px;color:#1e1b4b;font-weight:900}
+.sol-cta-info p{margin:0;font-size:13px;color:#475569;font-weight:600}
+.sol-cta-btns{display:flex;gap:8px;flex-wrap:wrap}
+.btn-sol-main{
+  background:linear-gradient(135deg,#6d28d9 0%,#4f46e5 100%);color:#fff;border:none;
+  border-radius:10px;padding:12px 20px;font-size:14.5px;font-weight:800;cursor:pointer;
+  display:inline-flex;align-items:center;gap:8px;box-shadow:0 4px 12px rgba(79,70,229,.28);
+}
+.btn-sol-main:hover{filter:brightness(1.07)}
+.btn-sol-sec{
+  background:#fff;color:#4f46e5;border:2px solid #6d28d9;border-radius:10px;
+  padding:10px 16px;font-size:13.5px;font-weight:800;cursor:pointer;
+}
+.btn-sol-sec:hover{background:#f5f3ff}
+.sol-unavail-bar{
+  width:210mm;max-width:100%;margin:0 auto 20px;
+  background:#fffbeb;border:1.5px solid #f59e0b;border-radius:10px;padding:12px 16px;
+  font-size:13.5px;color:#92400e;font-weight:600;
+}
+
+/* =========================================================================
+   APP-STYLE QUESTIONS & SOLUTIONS VIEWER (Exact Match to Attached Screenshot)
+   ========================================================================= */
+.qs-viewer{
+  width:210mm;max-width:100%;margin:0 auto 26px;background:#fff;
+  border:1px solid #d5dbe6;border-radius:14px;overflow:hidden;
+  box-shadow:0 10px 30px rgba(15,23,42,.10);display:none;
+  font-family:"Lato","Noto Sans Kannada","Segoe UI",Arial,sans-serif;
+}
+.qs-app-bar{
+  background:#fff;border-bottom:1.5px solid #e2e8f0;padding:12px 18px;
+  display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+  position:sticky;top:0;z-index:20;
+}
+.qs-app-left{display:flex;align-items:center;gap:10px;min-width:0}
+.qs-back-btn{
+  background:#f8fafc;border:1px solid #cbd5e1;color:#334155;border-radius:8px;
+  padding:6px 11px;font-size:14px;font-weight:800;cursor:pointer;
+}
+.qs-back-btn:hover{background:#eef2ff;color:#4f46e5;border-color:#a5b4fc}
+.qs-app-title{font-size:15.5px;font-weight:800;color:#111827;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:340px}
+.qs-app-right{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.qs-mode-seg{display:inline-flex;background:#f1f5f9;border-radius:8px;padding:3px;border:1px solid #cbd5e1}
+.qs-mode-btn{border:none;background:transparent;color:#475569;padding:6px 11px;border-radius:6px;font-size:12.5px;font-weight:800;cursor:pointer}
+.qs-mode-btn.on{background:#fff;color:#4f46e5;box-shadow:0 1px 4px rgba(0,0,0,.1)}
+.qs-grid-btn{
+  width:36px;height:36px;border-radius:8px;border:1.5px solid #ddd6fe;background:#f5f3ff;
+  color:#6d28d9;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;
+  font-size:18px;font-weight:900;
+}
+.qs-grid-btn:hover,.qs-grid-btn.on{background:#6d28d9;color:#fff;border-color:#6d28d9}
+
+.qs-filter-strip{
+  background:#f8fafc;border-bottom:1px solid #e2e8f0;padding:10px 18px;
+  display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;
+}
+.qr-pill-grp{display:flex;flex-wrap:wrap;gap:6px}
+.qr-pill{border:1px solid #cbd5e1;background:#fff;color:#1e293b;border-radius:20px;padding:5px 12px;font-size:12.5px;font-weight:700;cursor:pointer}
+.qr-pill.on{background:#6d28d9;color:#fff;border-color:#6d28d9}
+
+/* Collapsible Color-Coded Question Palette Drawer */
+.qs-palette-drawer{
+  display:none;background:#faf5ff;border-bottom:1.5px solid #ddd6fe;padding:14px 18px;
+}
+.qs-palette-drawer.open{display:block}
+.qs-pal-legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;font-weight:700;color:#334155;margin-bottom:10px;align-items:center}
+.qs-dot{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:4px;vertical-align:middle}
+.qs-pal-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(38px,1fr));gap:6px;max-height:210px;overflow-y:auto;padding:2px}
+.qs-pal-num{
+  padding:7px 0;border-radius:8px;font-size:12.5px;font-weight:800;cursor:pointer;
+  border:1.5px solid #cbd5e1;background:#fff;color:#334155;text-align:center;
+}
+.qs-pal-num.p-ok{background:#dcfce7;border-color:#22c55e;color:#14532d}
+.qs-pal-num.p-bad{background:#fee2e2;border-color:#ef4444;color:#991b1b}
+.qs-pal-num.p-blk{background:#f1f5f9;border-color:#cbd5e1;color:#475569}
+.qs-pal-num.p-cur{box-shadow:0 0 0 2.5px #6d28d9;border-color:#6d28d9;transform:scale(1.05)}
+
+.qs-body{padding:18px 22px;background:#fff}
+
+/* Individual Question Card (Exact Screenshot Visual Match!) */
+.qr-card{
+  background:#fff;border:1px solid #e5e7eb;border-radius:12px;
+  padding:18px 20px;margin-bottom:18px;break-inside:avoid;page-break-inside:avoid;
+}
+.qs-single-mode .qr-card{border:none;padding:4px 2px;margin-bottom:6px}
+.qr-top{
+  display:flex;justify-content:space-between;align-items:center;gap:8px;
+  border-bottom:1px solid #eceff3;padding-bottom:9px;margin-bottom:14px;
+}
+.qr-qnum{font-family:"Libre Baskerville",Georgia,"Times New Roman",serif;font-size:15px;color:#64748b;font-weight:700;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.qr-subj-tag{font-family:"Lato",sans-serif;background:#eef2ff;color:#3730a3;border:1px solid #c7d2fe;border-radius:6px;padding:2px 8px;font-size:11px;font-weight:800;text-transform:uppercase}
+.qr-marks-lbl{color:#16a34a;font-weight:700;font-size:13px;font-family:"Libre Baskerville",Georgia,serif}
+
+.qr-qtext{
+  font-size:17px;font-weight:800;color:#111827;line-height:1.58;margin-bottom:16px;
+}
+.qr-diagram{margin:8px 0 16px;padding:10px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;text-align:center}
+.qr-diagram img{max-height:240px;max-width:100%;display:inline-block;border-radius:6px}
+
+/* Options Stack (Green ✓ Correct, Red ✕ Your Wrong Answer, Hollow ○ Others) */
+.qr-opts{display:flex;flex-direction:column;gap:10px;margin-bottom:18px}
+.qr-opt{
+  display:flex;align-items:flex-start;gap:12px;padding:13px 15px;
+  border-radius:10px;border:1px solid #f1f5f9;background:#fff;
+}
+.qr-opt.opt-correct{background:#eafaf1;border:1.5px solid #86efac}
+.qr-opt.opt-correct-missed{background:#f2f6f4;border:1.5px solid #a7f3d0}
+.qr-opt.opt-wrong{background:#fde8e8;border:1.5px solid #fca5a5}
+
+.qr-ico{
+  width:24px;height:24px;border-radius:50%;flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:900;margin-top:1px;
+}
+.qr-ico.ico-ok{background:#22c55e;color:#fff}
+.qr-ico.ico-bad{background:#ef4444;color:#fff}
+.qr-ico.ico-neu{border:1.8px solid #9ca3af;background:#fff;color:transparent}
+
+.qr-opt-body{flex:1;min-width:0}
+.qr-opt-txt{font-size:15.5px;color:#111827;line-height:1.45;font-weight:600}
+.qr-opt.opt-correct .qr-opt-txt,.qr-opt.opt-correct-missed .qr-opt-txt,.qr-opt.opt-wrong .qr-opt-txt{font-weight:800}
+.qr-opt-tag{font-size:12.5px;margin-top:3px;font-weight:700}
+.qr-opt-tag.tag-ok{color:#15803d}
+.qr-opt-tag.tag-bad{color:#dc2626}
+.qr-opt-tag.tag-mut{color:#4b5563}
+
+/* Lavender-Pink 6-Cell Analytics Card (Exact Screenshot Style!) */
+.qr-stats-card{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:14px 18px;
+  background:#f7eff3;border:1px solid #f0dfe8;border-radius:12px;
+  padding:14px 18px;margin-bottom:18px;
+}
+.qr-stat-cell small{display:block;font-size:12.5px;color:#374151;font-weight:600;margin-bottom:4px}
+.qr-stat-cell b{display:block;font-size:15.5px;color:#111827;font-weight:800}
+
+/* Explanation / Solution Block (Exact Screenshot Style!) */
+.qr-exp-block{
+  border-top:1.5px solid #e5e7eb;padding-top:14px;color:#111827;
+}
+.qr-exp-hdr{font-size:15px;font-weight:900;color:#111827;margin:0 0 8px}
+.qr-exp-ans-line{
+  font-size:14.5px;font-weight:800;color:#15803d;background:#f0fdf4;
+  border-left:4px solid #22c55e;padding:8px 12px;border-radius:6px;margin-bottom:10px;
+}
+.qr-exp-body{font-size:14.5px;line-height:1.68;color:#1f2937}
+.qr-exp-body ul{margin:8px 0 8px 20px;padding:0}
+.qr-exp-body li{margin-bottom:6px}
+
+/* Bottom Next / Prev Bar (1-by-1 View) */
+.qs-nav-bar{
+  background:#f8fafc;border-top:1.5px solid #e2e8f0;padding:12px 18px;
+  display:flex;justify-content:space-between;align-items:center;gap:10px;
+}
+.qs-nav-btn{
+  padding:10px 18px;border-radius:9px;border:1.5px solid #cbd5e1;background:#fff;
+  color:#1e293b;font-size:14px;font-weight:800;cursor:pointer;
+}
+.qs-nav-btn.primary{background:#6d28d9;color:#fff;border-color:#6d28d9}
+.qs-nav-btn:disabled{opacity:.45;cursor:not-allowed}
+
 /* Offline Page 2: Compact Multi-Column Response Table */
 .rc-p2-banner{display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #0b2a5b;padding-bottom:6px;margin-bottom:10px;font-size:11pt}
 .rc-q-cols{display:grid;gap:8px;align-items:start}
@@ -75,9 +242,9 @@
 .rc-qtbl td.bad{background:#fdecee;color:#991b1b;font-weight:700}
 .rc-qtbl td.blk{background:#fefce8;color:#854d0e}
 
-/* Scientific / Math Equation Formatting (Matches Online Exam Paper) */
-.rc-page sub,.rc-page sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}
-.rc-page sup{top:-0.45em}.rc-page sub{bottom:-0.25em}
+/* Scientific / Math Equation Formatting */
+sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}
+sup{top:-0.45em}sub{bottom:-0.25em}
 .m-frac{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;margin:0 3px;line-height:1.12;font-size:0.94em}
 .m-num{display:block;padding:0 4px 1px;border-bottom:1.3px solid currentColor;text-align:center;width:100%}
 .m-den{display:block;padding:2px 4px 0;text-align:center;width:100%}
@@ -88,39 +255,6 @@
 .m-brk{font-size:1.7em;font-weight:300;line-height:1;transform:scaleY(1.1);display:inline-block;margin:0 1px}
 .m-in{display:inline-flex;align-items:center;gap:2px}
 
-/* Online Exam Question-by-Question Review Cards (Screenshot Format!) */
-.qr-filter-bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:space-between;background:#f8fafc;border:1px solid #cbd5e1;border-radius:8px;padding:8px 10px;margin-bottom:12px}
-.qr-pill-grp{display:flex;flex-wrap:wrap;gap:6px}
-.qr-pill{border:1px solid #cbd5e1;background:#fff;color:#1e293b;border-radius:18px;padding:4px 11px;font-size:10pt;font-weight:700;cursor:pointer}
-.qr-pill.on{background:#0b2a5b;color:#fff;border-color:#0b2a5b}
-.qr-card{border:1px solid #cbd5e1;border-radius:8px;padding:12px 14px;margin-bottom:13px;background:#fff;break-inside:avoid;page-break-inside:avoid}
-.qr-top{display:flex;justify-content:space-between;align-items:center;gap:8px;border-bottom:1px solid #e2e8f0;padding-bottom:6px;margin-bottom:9px;font-size:10.5pt}
-.qr-qnum{color:#475569;font-weight:700;display:flex;align-items:center;gap:8px}
-.qr-subj-tag{background:#eef2ff;color:#0b2a5b;border:1px solid #c7d2fe;border-radius:4px;padding:1px 7px;font-size:9pt;font-weight:700;text-transform:uppercase}
-.qr-marks-lbl{color:#15803d;font-weight:700;font-size:10pt}
-.qr-qtext{font-size:12pt;font-weight:700;color:#0f172a;line-height:1.5;margin-bottom:10px}
-.qr-diagram{margin:6px 0 10px;padding:6px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:6px;text-align:center}
-.qr-diagram img{max-height:190px;max-width:100%;display:inline-block}
-.qr-opts{display:flex;flex-direction:column;gap:7px;margin-bottom:10px}
-.qr-opt{display:flex;align-items:flex-start;gap:10px;padding:8px 12px;border-radius:7px;border:1px solid #e2e8f0;background:#fff}
-.qr-opt.opt-correct{background:#eefaf2;border-color:#86efac}
-.qr-opt.opt-wrong{background:#fde8e8;border-color:#fca5a5}
-.qr-ico{width:21px;height:21px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:11pt;font-weight:700;margin-top:1px}
-.qr-ico.ico-ok{background:#22c55e;color:#fff}
-.qr-ico.ico-bad{background:#ef4444;color:#fff}
-.qr-ico.ico-neu{border:1.6px solid #94a3b8;background:#fff;color:transparent}
-.qr-opt-body{flex:1;min-width:0}
-.qr-opt-txt{font-size:11.5pt;color:#0f172a;line-height:1.4}
-.qr-opt.opt-correct .qr-opt-txt,.qr-opt.opt-wrong .qr-opt-txt{font-weight:700}
-.qr-opt-tag{font-size:9.5pt;margin-top:2px;font-weight:700}
-.qr-opt-tag.tag-ok{color:#15803d}
-.qr-opt-tag.tag-bad{color:#dc2626}
-.qr-opt-tag.tag-mut{color:#64748b}
-.qr-meta-strip{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;background:#faf5f7;border:1px solid #f1dfe6;border-radius:6px;padding:7px 10px;font-size:10pt}
-.qr-meta-strip div small{display:block;color:#64748b;font-size:8.8pt;font-weight:700}
-.qr-meta-strip div b{display:block;color:#0f172a;font-size:10.5pt;margin-top:1px}
-.qr-exp{margin-top:9px;padding:8px 10px;background:#f8fafc;border-left:3px solid #0b2a5b;font-size:10.5pt;line-height:1.5;color:#1e293b}
-
 @media(max-width:860px){
   .wt-form-grid{grid-template-columns:1fr}
   .rc-page{padding:14px}
@@ -128,7 +262,9 @@
   .rc-photo-box{width:110px;height:130px}
   .rc-kpi-grid{grid-template-columns:repeat(2,1fr)}
   .rc-q-cols.c4,.rc-q-cols.c3{grid-template-columns:repeat(2,1fr)}
-  .qr-meta-strip{grid-template-columns:repeat(2,1fr)}
+  .qr-stats-card{grid-template-columns:repeat(2,1fr)}
+  .qs-body{padding:14px}
+  .qs-app-title{max-width:210px}
 }
 @page{size:A4 portrait;margin:8mm}
 @media print{
@@ -139,9 +275,7 @@
   .wrap{max-width:none !important;padding:0 !important;margin:0 !important}
   .rc-wrap{display:block !important;margin:0 !important}
   .rc-page{width:100% !important;border:1.5px solid #0b2a5b !important;box-shadow:none !important;margin:0 !important;padding:8mm 10mm !important;page-break-after:always;break-after:page}
-  .rc-page.rc-flow{border:none !important;padding:2mm 4mm !important;page-break-after:auto;break-after:auto}
   .rc-page:last-child{page-break-after:auto;break-after:auto}
-  .qr-card{display:block !important}
 }
 </style>
 </head>
@@ -152,7 +286,7 @@
   <div class="wrap">
     <div class="h noprint">
       <h2>Weekly Test Result Portal (Online &amp; Offline)</h2>
-      <p style="margin:6px 0 0;color:var(--mut)">Select a published Weekly Test (recent first) and enter your SATS Number or Register Number to view and download your official Report Card, Rank, and Answer Key.</p>
+      <p style="margin:6px 0 0;color:var(--mut)">Select a published Weekly Test (recent first) and enter your SATS Number or Register Number to view your official Report Card, Class Rank, and Questions &amp; Solutions.</p>
     </div>
 
     <div class="wt-search-card noprint">
@@ -181,20 +315,27 @@
 
     <div id="wtStatus" class="wt-status noprint"></div>
 
-    <!-- Times New Roman Report Card Container -->
+    <!-- Official Report Card + Below-Card "View Questions & Solutions" Portal -->
     <div id="rcWrap" class="rc-wrap">
       <div class="rc-actions noprint">
         <span id="rcActionLabel" style="font-size:14px;color:var(--navy);font-weight:700">📄 Official Report Card (Times New Roman)</span>
-        <div>
-          <button type="button" class="btn b3" id="btnDlPdf" style="margin:0 6px 0 0">📥 Download Report Card (PDF)</button>
-          <button type="button" class="btn b4" id="btnPrintRc" style="margin:0">🖨️ Print / Save PDF (A4)</button>
+        <div style="display:flex;gap:6px;flex-wrap:wrap">
+          <button type="button" class="btn b3" id="btnDlScorePdf" style="margin:0">📄 Score Card PDF</button>
+          <button type="button" class="btn b3" id="btnDlPdf" style="margin:0;background:#6d28d9;border-color:#6d28d9;display:none">📥 Full PDF (Card + Solutions)</button>
+          <button type="button" class="btn b4" id="btnPrintRc" style="margin:0">🖨️ Print (A4)</button>
         </div>
       </div>
 
-      <!-- PAGE 1: SCORE CARD WITH STUDENT PHOTO & CLASS RANK -->
+      <!-- PAGE 1: TIMES NEW ROMAN SCORE CARD WITH PHOTO & CLASS RANK -->
       <div class="rc-page" id="rcPage1"></div>
 
-      <!-- PAGE 2+: QUESTION-BY-QUESTION ANALYSIS (Offline Table OR Online Full Question & Options Review) -->
+      <!-- DIRECTLY BELOW REPORT CARD: "VIEW QUESTIONS & SOLUTIONS" ACTION BAR -->
+      <div id="solCtaContainer" class="noprint"></div>
+
+      <!-- APP-STYLE ONLINE QUESTIONS & SOLUTIONS VIEWER (Opens when student clicks View Questions & Solutions) -->
+      <div id="qsViewer" class="qs-viewer noprint"></div>
+
+      <!-- OFFLINE OMR QUESTION-WISE COMPARISON SHEET (Opens when student clicks View Answer Key) -->
       <div class="rc-page" id="rcPage2" style="display:none"></div>
     </div>
   </div>
@@ -213,10 +354,11 @@
   let LAST_REPORT = null;
   let QR_STATUS_FLT = "ALL";
   let QR_SUBJ_FLT = "ALL";
+  let QS_VIEW_MODE = "SINGLE"; // "SINGLE" (exact app screenshot) or "ALL"
+  let QS_CUR_POS = 0;          // index inside filtered list
+  let QS_PALETTE_OPEN = false;
+  let QS_OPEN = false;
 
-  /* Formats every test cleanly as:
-     "II PU WEEKLY NEET TEST-13 26/11/2026 (ONLINE)"
-     "II PU WEEKLY NEET TEST-13 26/11/2026 (OFFLINE)" */
   function formatClassShort(cls) {
     const u = String(cls || "").trim().toUpperCase();
     if (!u) return "";
@@ -299,128 +441,343 @@
     }
   }
 
-  function applyQrFilters() {
-    const cards = document.querySelectorAll("#qrCardsHost .qr-card");
-    let shown = 0;
-    cards.forEach(c => {
-      const stOk = QR_STATUS_FLT === "ALL" || c.dataset.status === QR_STATUS_FLT;
-      const suOk = QR_SUBJ_FLT === "ALL" || c.dataset.subj === QR_SUBJ_FLT;
-      const show = stOk && suOk;
-      c.style.display = show ? "block" : "none";
-      if (show) shown++;
-    });
-    const info = $("#qrFilterCount");
-    if (info) info.textContent = `Showing ${shown} of ${cards.length} question(s)`;
+  /* Format explanation text cleanly with bullet list support */
+  function formatExplanationHtml(rawExpHtml) {
+    const raw = String(rawExpHtml || "").trim();
+    if (!raw) return "";
+    const parts = raw.split(/<br\s*\/?>|\r?\n/i).map(x => x.trim()).filter(Boolean);
+    let out = "", inUl = false;
+    for (const line of parts) {
+      if (/^([•●▪\-*]|\d+[.)])\s+/.test(line)) {
+        if (!inUl) { out += "<ul>"; inUl = true; }
+        out += `<li>${line.replace(/^([•●▪\-*])\s+/, "")}</li>`;
+      } else {
+        if (inUl) { out += "</ul>"; inUl = false; }
+        out += `<p style="margin:0 0 8px">${line}</p>`;
+      }
+    }
+    if (inUl) out += "</ul>";
+    return out;
   }
 
-  function buildOnlineQuestionCardsHtml(ex, st, qs, fullExamTitle) {
+  function buildSingleQuestionCardHtml(ex, item) {
+    const optLetters = { A: "a)", B: "b)", C: "c)", D: "d)" };
+    const cMarkStr = Number(ex.correctMarks || 1);
+    const wMarkStr = Number(ex.wrongMarks || 0);
+    const sAns = String(item.studentAns || "—").toUpperCase();
+    const cAns = String(item.correctAns || "—").toUpperCase();
+    const isAttempted = ["A", "B", "C", "D"].includes(sAns);
+    const mAward = item.marksAwarded !== undefined
+      ? Number(item.marksAwarded)
+      : (item.status === "CORRECT" ? cMarkStr : (item.status === "WRONG" ? wMarkStr : 0));
+    const mTxt = mAward > 0 ? `+${mAward}` : String(mAward);
+    const mColor = item.status === "CORRECT" ? "#15803d" : (item.status === "WRONG" ? "#dc2626" : "#475569");
+    const statusLabel = item.status === "CORRECT" ? "Correct" : (item.status === "WRONG" ? "Wrong" : "Unattempted");
+
+    let correctOptHtml = "";
+    let studentOptHtml = "";
+
+    const optsHtml = (item.options || []).map(opt => {
+      const k = String(opt.key || "").toUpperCase();
+      const lbl = optLetters[k] || `${k.toLowerCase()})`;
+      const isCorrectOpt = k === cAns;
+      const isStudentOpt = k === sAns;
+      const oBodyHtml = opt.html || esc(opt.text || "");
+      if (isCorrectOpt) correctOptHtml = `<b>${lbl}</b> ${oBodyHtml}`;
+      if (isStudentOpt) studentOptHtml = `<b>${lbl}</b> ${oBodyHtml}`;
+
+      let cls = "", icoCls = "ico-neu", icoSym = "", tagHtml = "";
+      if (isCorrectOpt && isStudentOpt) {
+        cls = "opt-correct"; icoCls = "ico-ok"; icoSym = "✓";
+        tagHtml = `<div class="qr-opt-tag tag-ok">Your answer · Correct answer</div>`;
+      } else if (isCorrectOpt) {
+        cls = isAttempted ? "opt-correct" : "opt-correct-missed";
+        icoCls = "ico-ok"; icoSym = "✓";
+        tagHtml = `<div class="qr-opt-tag ${isAttempted ? "tag-ok" : "tag-mut"}">${isAttempted ? "Correct answer" : "Not attempted · Correct answer"}</div>`;
+      } else if (isStudentOpt) {
+        cls = "opt-wrong"; icoCls = "ico-bad"; icoSym = "✕";
+        tagHtml = `<div class="qr-opt-tag tag-bad">Your answer</div>`;
+      }
+
+      return `<div class="qr-opt ${cls}">
+        <div class="qr-ico ${icoCls}">${icoSym}</div>
+        <div class="qr-opt-body">
+          <div class="qr-opt-txt"><b>${lbl}</b> ${oBodyHtml}</div>
+          ${tagHtml}
+        </div>
+      </div>`;
+    }).join("");
+
+    const diagHtml = item.imgDataUrl
+      ? `<div class="qr-diagram"><img src="${item.imgDataUrl}" alt="Question ${item.qNo} Diagram"></div>`
+      : "";
+
+    const attPctTxt = (item.attemptPct !== null && item.attemptPct !== undefined) ? `${item.attemptPct}%` : "—";
+    const corPctTxt = (item.correctPct !== null && item.correctPct !== undefined) ? `${item.correctPct}%` : "—";
+
+    const customExp = formatExplanationHtml(item.explanation || "");
+    const fallbackExp = isAttempted
+      ? (item.status === "CORRECT"
+        ? `<p style="margin:0">You selected ${studentOptHtml}, which matches the official correct option. You earned <b>+${cMarkStr}</b> mark(s) for this question.</p>`
+        : `<p style="margin:0">You selected ${studentOptHtml}, whereas the correct option is ${correctOptHtml || ("<b>" + esc(cAns) + "</b>")}. Marks awarded: <b>${wMarkStr}</b>.</p>`)
+      : `<p style="margin:0">You did not attempt this question (0 marks). The official correct option is ${correctOptHtml || ("<b>" + esc(cAns) + "</b>")}.</p>`;
+
+    return `<div class="qr-card" data-qno="${item.qNo}" data-status="${esc(item.status)}" data-subj="${esc(item.subject || "")}">
+      <div class="qr-top">
+        <div class="qr-qnum">
+          <span>Question ${item.qNo}</span>
+          ${item.subject ? `<span class="qr-subj-tag">${esc(item.subject)}</span>` : ""}
+        </div>
+        <div class="qr-marks-lbl">Marks for correct response: ${cMarkStr}${wMarkStr < 0 ? ` | Wrong: ${wMarkStr}` : ""}</div>
+      </div>
+
+      <div class="qr-qtext">${item.qNo}. ${item.qHtml || esc(item.qText || "")}</div>
+      ${diagHtml}
+      <div class="qr-opts">${optsHtml}</div>
+
+      <div class="qr-stats-card">
+        <div class="qr-stat-cell"><small>Marks awarded</small><b style="color:${mColor}">${mTxt}</b></div>
+        <div class="qr-stat-cell"><small>Result</small><b style="color:${mColor}">${statusLabel}</b></div>
+        <div class="qr-stat-cell"><small>Attempt %</small><b>${attPctTxt}</b></div>
+        <div class="qr-stat-cell"><small>Correct %</small><b style="color:#15803d">${corPctTxt}</b></div>
+        <div class="qr-stat-cell"><small>Your Answer</small><b>${isAttempted ? (optLetters[sAns] || sAns) : "Not attempted"}</b></div>
+        <div class="qr-stat-cell"><small>Correct Answer</small><b style="color:#15803d">${optLetters[cAns] || cAns}</b></div>
+      </div>
+
+      <div class="qr-exp-block">
+        <div class="qr-exp-hdr">Explanation:</div>
+        <div class="qr-exp-ans-line">Correct Answer: ${correctOptHtml || esc(cAns)}</div>
+        <div class="qr-exp-body">${customExp || fallbackExp}</div>
+      </div>
+    </div>`;
+  }
+
+  function getFilteredQuestions() {
+    if (!LAST_REPORT) return [];
+    const qs = LAST_REPORT.questions || [];
+    return qs.filter(q => {
+      const stOk = QR_STATUS_FLT === "ALL" || q.status === QR_STATUS_FLT;
+      const suOk = QR_SUBJ_FLT === "ALL" || q.subject === QR_SUBJ_FLT;
+      return stOk && suOk;
+    });
+  }
+
+  function renderOnlineQuestionsViewer() {
+    if (!LAST_REPORT) return;
+    const ex = LAST_REPORT.exam, qs = LAST_REPORT.questions || [];
+    const viewer = $("#qsViewer");
+    const fullTitle = formatExamTitle(ex);
+    const filtered = getFilteredQuestions();
+    if (QS_CUR_POS >= filtered.length) QS_CUR_POS = Math.max(0, filtered.length - 1);
+
     const subjects = [...new Set(qs.map(q => q.subject).filter(Boolean))];
     const cntRight = qs.filter(q => q.status === "CORRECT").length;
     const cntWrong = qs.filter(q => q.status === "WRONG").length;
     const cntBlank = qs.filter(q => q.status !== "CORRECT" && q.status !== "WRONG").length;
-    const optLetters = { A: "a)", B: "b)", C: "c)", D: "d)" };
-    const cMarkStr = Number(ex.correctMarks || 1);
 
-    const cardsHtml = qs.map(item => {
-      const sAns = String(item.studentAns || "—").toUpperCase();
-      const cAns = String(item.correctAns || "—").toUpperCase();
-      const isAttempted = ["A", "B", "C", "D"].includes(sAns);
-      const mAward = item.marksAwarded !== undefined ? Number(item.marksAwarded) : (item.status === "CORRECT" ? cMarkStr : (item.status === "WRONG" ? Number(ex.wrongMarks || 0) : 0));
-      const mTxt = mAward > 0 ? `+${mAward}` : String(mAward);
-      const mColor = item.status === "CORRECT" ? "#15803d" : (item.status === "WRONG" ? "#dc2626" : "#64748b");
-      const statusLabel = item.status === "CORRECT" ? "Correct" : (item.status === "WRONG" ? "Wrong" : "Unattempted");
-
-      const optsHtml = (item.options || []).map(opt => {
-        const k = String(opt.key || "").toUpperCase();
-        const lbl = optLetters[k] || `${k.toLowerCase()})`;
-        const isCorrectOpt = k === cAns;
-        const isStudentOpt = k === sAns;
-
-        let cls = "", icoCls = "ico-neu", icoSym = "", tagHtml = "";
-        if (isCorrectOpt && isStudentOpt) {
-          cls = "opt-correct"; icoCls = "ico-ok"; icoSym = "✓";
-          tagHtml = `<div class="qr-opt-tag tag-ok">Your answer · Correct answer</div>`;
-        } else if (isCorrectOpt) {
-          cls = "opt-correct"; icoCls = "ico-ok"; icoSym = "✓";
-          tagHtml = `<div class="qr-opt-tag ${isAttempted ? "tag-ok" : "tag-mut"}">${isAttempted ? "Correct answer" : "Not attempted · Correct answer"}</div>`;
-        } else if (isStudentOpt) {
-          cls = "opt-wrong"; icoCls = "ico-bad"; icoSym = "✕";
-          tagHtml = `<div class="qr-opt-tag tag-bad">Your answer</div>`;
-        }
-
-        return `<div class="qr-opt ${cls}">
-          <div class="qr-ico ${icoCls}">${icoSym}</div>
-          <div class="qr-opt-body">
-            <div class="qr-opt-txt"><b>${lbl}</b> ${opt.html || esc(opt.text || "")}</div>
-            ${tagHtml}
-          </div>
-        </div>`;
-      }).join("");
-
-      const diagHtml = item.imgDataUrl
-        ? `<div class="qr-diagram"><img src="${item.imgDataUrl}" alt="Question ${item.qNo} Diagram"></div>`
-        : "";
-      const expHtml = item.explanation
-        ? `<div class="qr-exp"><b>Explanation:</b><br>${item.explanation}</div>`
-        : "";
-
-      return `<div class="qr-card" data-status="${esc(item.status)}" data-subj="${esc(item.subject || "")}">
-        <div class="qr-top">
-          <div class="qr-qnum"><span>Question ${item.qNo}</span>${item.subject ? `<span class="qr-subj-tag">${esc(item.subject)}</span>` : ""}</div>
-          <div class="qr-marks-lbl">Marks for correct response: ${cMarkStr}${Number(ex.wrongMarks || 0) < 0 ? ` | Wrong: ${ex.wrongMarks}` : ""}</div>
-        </div>
-        <div class="qr-qtext">${item.qNo}. ${item.qHtml || esc(item.qText || "")}</div>
-        ${diagHtml}
-        <div class="qr-opts">${optsHtml}</div>
-        <div class="qr-meta-strip">
-          <div><small>Marks awarded</small><b style="color:${mColor}">${mTxt}</b></div>
-          <div><small>Result</small><b style="color:${mColor}">${statusLabel}</b></div>
-          <div><small>Your Answer</small><b>${isAttempted ? sAns : "Not attempted"}</b></div>
-          <div><small>Correct Answer</small><b style="color:#15803d">${cAns}</b></div>
-        </div>
-        ${expHtml}
-      </div>`;
+    const paletteHtml = filtered.map((q, idx) => {
+      const cls = q.status === "CORRECT" ? "p-ok" : (q.status === "WRONG" ? "p-bad" : "p-blk");
+      const cur = (QS_VIEW_MODE === "SINGLE" && idx === QS_CUR_POS) ? " p-cur" : "";
+      return `<button type="button" class="qs-pal-num ${cls}${cur}" data-pidx="${idx}">${q.qNo}</button>`;
     }).join("");
 
-    return `
-      <div class="rc-p2-banner">
-        <div>
-          <b style="font-size:13pt;color:#0b2a5b">PRAGATHI P.U. COLLEGE, GURUMATKAL — QUESTION PAPER &amp; ANSWER KEY REVIEW</b><br>
-          <span><b>Student:</b> ${esc(st.studentName || "—")} &nbsp;|&nbsp; <b>SATS:</b> ${esc(st.satsNo || "—")} &nbsp;|&nbsp; <b>Reg No:</b> ${esc(st.regNo || "—")}</span>
+    let bodyHtml = "";
+    if (!filtered.length) {
+      bodyHtml = `<div style="text-align:center;padding:34px 16px;color:#64748b;font-weight:700">No questions match this filter. Click <b>All (${qs.length})</b> to view all questions.</div>`;
+    } else if (QS_VIEW_MODE === "SINGLE") {
+      bodyHtml = buildSingleQuestionCardHtml(ex, filtered[QS_CUR_POS]);
+    } else {
+      bodyHtml = filtered.map(item => buildSingleQuestionCardHtml(ex, item)).join("");
+    }
+
+    const navHtml = (QS_VIEW_MODE === "SINGLE" && filtered.length > 0) ? `
+      <div class="qs-nav-bar">
+        <button type="button" class="qs-nav-btn" id="qsPrevBtn" ${QS_CUR_POS <= 0 ? "disabled" : ""}>← Previous</button>
+        <span style="font-size:13.5px;font-weight:800;color:#334155">Question ${QS_CUR_POS + 1} of ${filtered.length}</span>
+        <button type="button" class="qs-nav-btn primary" id="qsNextBtn" ${QS_CUR_POS >= filtered.length - 1 ? "disabled" : ""}>Next →</button>
+      </div>` : "";
+
+    viewer.className = "qs-viewer noprint " + (QS_VIEW_MODE === "SINGLE" ? "qs-single-mode" : "qs-all-mode");
+    viewer.innerHTML = `
+      <div class="qs-app-bar">
+        <div class="qs-app-left">
+          <button type="button" class="qs-back-btn" id="qsCloseBtn" title="Back to Report Card">← Report Card</button>
+          <div class="qs-app-title" title="${esc(fullTitle)}">${esc(ex.examName)} (${esc(ex.examType)})</div>
         </div>
-        <div style="text-align:right">
-          <b>${esc(fullExamTitle)}</b><br>
-          <span>Rank: <b>#${st.rank || "—"}</b> &nbsp;|&nbsp; Score: <b>${st.totalMarks}/${st.maxMarks}</b></span>
+        <div class="qs-app-right">
+          <div class="qs-mode-seg">
+            <button type="button" class="qs-mode-btn ${QS_VIEW_MODE === "SINGLE" ? "on" : ""}" data-vmode="SINGLE">1-by-1 View</button>
+            <button type="button" class="qs-mode-btn ${QS_VIEW_MODE === "ALL" ? "on" : ""}" data-vmode="ALL">All Questions</button>
+          </div>
+          <button type="button" class="qs-grid-btn ${QS_PALETTE_OPEN ? "on" : ""}" id="qsGridToggleBtn" title="Question Palette Grid">⊞</button>
         </div>
       </div>
 
-      <div class="qr-filter-bar noprint">
+      <div class="qs-filter-strip">
         <div class="qr-pill-grp" id="qrStatusPills">
-          <button type="button" class="qr-pill on" data-st="ALL">All (${qs.length})</button>
-          <button type="button" class="qr-pill" data-st="CORRECT">✅ Correct (${cntRight})</button>
-          <button type="button" class="qr-pill" data-st="WRONG">❌ Wrong (${cntWrong})</button>
-          <button type="button" class="qr-pill" data-st="UNATTEMPTED">⚪ Unattempted (${cntBlank})</button>
+          <button type="button" class="qr-pill ${QR_STATUS_FLT === "ALL" ? "on" : ""}" data-st="ALL">All (${qs.length})</button>
+          <button type="button" class="qr-pill ${QR_STATUS_FLT === "CORRECT" ? "on" : ""}" data-st="CORRECT">✓ Correct (${cntRight})</button>
+          <button type="button" class="qr-pill ${QR_STATUS_FLT === "WRONG" ? "on" : ""}" data-st="WRONG">✕ Wrong (${cntWrong})</button>
+          <button type="button" class="qr-pill ${QR_STATUS_FLT === "UNATTEMPTED" ? "on" : ""}" data-st="UNATTEMPTED">○ Unattempted (${cntBlank})</button>
         </div>
         ${subjects.length > 1 ? `<div class="qr-pill-grp" id="qrSubjPills">
-          <button type="button" class="qr-pill on" data-su="ALL">All Subjects</button>
-          ${subjects.map(su => `<button type="button" class="qr-pill" data-su="${esc(su)}">${esc(su)}</button>`).join("")}
+          <button type="button" class="qr-pill ${QR_SUBJ_FLT === "ALL" ? "on" : ""}" data-su="ALL">All Subjects</button>
+          ${subjects.map(su => `<button type="button" class="qr-pill ${QR_SUBJ_FLT === su ? "on" : ""}" data-su="${esc(su)}">${esc(su)}</button>`).join("")}
         </div>` : ""}
       </div>
-      <div id="qrFilterCount" class="noprint" style="font-size:10pt;color:#475569;font-weight:700;margin-bottom:8px">Showing ${qs.length} of ${qs.length} question(s)</div>
 
-      <div id="qrCardsHost">${cardsHtml}</div>
-
-      <div class="rc-foot-note">
-        <span>Legend: ✓ Correct Answer (+${ex.correctMarks}) &nbsp;|&nbsp; ✕ Your Wrong Answer (${ex.wrongMarks}) &nbsp;|&nbsp; ○ Unselected Option</span>
-        <span>Online Exam Detailed Solution Review</span>
+      <div class="qs-palette-drawer ${QS_PALETTE_OPEN ? "open" : ""}" id="qsPaletteDrawer">
+        <div class="qs-pal-legend">
+          <span><i class="qs-dot" style="background:#22c55e"></i>Correct (${cntRight})</span>
+          <span><i class="qs-dot" style="background:#ef4444"></i>Wrong (${cntWrong})</span>
+          <span><i class="qs-dot" style="background:#94a3b8"></i>Unattempted (${cntBlank})</span>
+          <span style="margin-left:auto;color:#6d28d9">Click any question number to jump directly</span>
+        </div>
+        <div class="qs-pal-grid" id="qsPalGrid">${paletteHtml}</div>
       </div>
+
+      <div class="qs-body">${bodyHtml}</div>
+      ${navHtml}
     `;
+
+    // Wire events
+    $("#qsCloseBtn").onclick = () => {
+      QS_OPEN = false;
+      viewer.style.display = "none";
+      updateSolutionsCtaButtons();
+      $("#rcPage1").scrollIntoView({ behavior: "smooth", block: "start" });
+    };
+    $("#qsGridToggleBtn").onclick = () => {
+      QS_PALETTE_OPEN = !QS_PALETTE_OPEN;
+      renderOnlineQuestionsViewer();
+    };
+    viewer.querySelectorAll("button[data-vmode]").forEach(b => {
+      b.onclick = () => {
+        QS_VIEW_MODE = b.dataset.vmode;
+        renderOnlineQuestionsViewer();
+      };
+    });
+    const sp = $("#qrStatusPills");
+    if (sp) sp.onclick = e => {
+      const b = e.target.closest("button[data-st]"); if (!b) return;
+      QR_STATUS_FLT = b.dataset.st; QS_CUR_POS = 0;
+      renderOnlineQuestionsViewer();
+    };
+    const su = $("#qrSubjPills");
+    if (su) su.onclick = e => {
+      const b = e.target.closest("button[data-su]"); if (!b) return;
+      QR_SUBJ_FLT = b.dataset.su; QS_CUR_POS = 0;
+      renderOnlineQuestionsViewer();
+    };
+    const pg = $("#qsPalGrid");
+    if (pg) pg.onclick = e => {
+      const b = e.target.closest("button[data-pidx]"); if (!b) return;
+      const idx = parseInt(b.dataset.pidx, 10);
+      if (QS_VIEW_MODE === "SINGLE") {
+        QS_CUR_POS = idx;
+        QS_PALETTE_OPEN = false;
+        renderOnlineQuestionsViewer();
+        viewer.scrollIntoView({ behavior: "smooth", block: "start" });
+      } else {
+        const qNo = filtered[idx] && filtered[idx].qNo;
+        const target = viewer.querySelector(`.qr-card[data-qno="${qNo}"]`);
+        if (target) target.scrollIntoView({ behavior: "smooth", block: "center" });
+      }
+    };
+    const prevBtn = $("#qsPrevBtn");
+    if (prevBtn) prevBtn.onclick = () => {
+      if (QS_CUR_POS > 0) { QS_CUR_POS--; renderOnlineQuestionsViewer(); viewer.scrollIntoView({ behavior: "smooth", block: "start" }); }
+    };
+    const nextBtn = $("#qsNextBtn");
+    if (nextBtn) nextBtn.onclick = () => {
+      if (QS_CUR_POS < filtered.length - 1) { QS_CUR_POS++; renderOnlineQuestionsViewer(); viewer.scrollIntoView({ behavior: "smooth", block: "start" }); }
+    };
+  }
+
+  function updateSolutionsCtaButtons() {
+    if (!LAST_REPORT) return;
+    const qs = LAST_REPORT.questions || [];
+    const hasFullQ = Boolean(LAST_REPORT.hasFullQuestions) || (qs.length > 0 && Array.isArray(qs[0].options) && qs[0].options.length > 0);
+    const hasPage2 = qs.length > 0;
+    const host = $("#solCtaContainer");
+
+    if (hasFullQ) {
+      host.innerHTML = `
+        <div class="sol-cta-bar">
+          <div class="sol-cta-info">
+            <h3>📖 Questions, Your Answers &amp; Detailed Solutions (${qs.length} MCQs)</h3>
+            <p>View every question with <b style="color:#15803d">Green ✓ Correct Answer</b>, <b style="color:#dc2626">Red ✕ Wrong Answer</b>, Class Attempt %, and Explanations.</p>
+          </div>
+          <div class="sol-cta-btns">
+            <button type="button" class="btn-sol-main" id="btnOpenSolutions">
+              ${QS_OPEN ? "▲ Hide Questions &amp; Solutions" : "📖 View Questions &amp; Solutions"}
+            </button>
+            <button type="button" class="btn-sol-sec" id="btnOpenAllSolutions">📋 View All (${qs.length})</button>
+          </div>
+        </div>
+      `;
+      $("#btnOpenSolutions").onclick = () => {
+        QS_OPEN = !QS_OPEN;
+        const v = $("#qsViewer");
+        if (QS_OPEN) {
+          QS_VIEW_MODE = "SINGLE";
+          v.style.display = "block";
+          renderOnlineQuestionsViewer();
+          v.scrollIntoView({ behavior: "smooth", block: "start" });
+        } else {
+          v.style.display = "none";
+        }
+        updateSolutionsCtaButtons();
+      };
+      $("#btnOpenAllSolutions").onclick = () => {
+        QS_OPEN = true;
+        QS_VIEW_MODE = "ALL";
+        const v = $("#qsViewer");
+        v.style.display = "block";
+        renderOnlineQuestionsViewer();
+        v.scrollIntoView({ behavior: "smooth", block: "start" });
+        updateSolutionsCtaButtons();
+      };
+    } else if (hasPage2) {
+      const p2 = $("#rcPage2");
+      const isVis = p2.style.display !== "none";
+      host.innerHTML = `
+        <div class="sol-cta-bar">
+          <div class="sol-cta-info">
+            <h3>📋 Question-Wise Answer Key Comparison (${qs.length} Questions)</h3>
+            <p>Compare your marked response against the official Answer Key for every question.</p>
+          </div>
+          <div class="sol-cta-btns">
+            <button type="button" class="btn-sol-main" id="btnToggleOmrKey">
+              ${isVis ? "▲ Hide Question-Wise Answer Key" : "📖 View Questions &amp; Answer Key"}
+            </button>
+          </div>
+        </div>
+      `;
+      $("#btnToggleOmrKey").onclick = () => {
+        p2.style.display = (p2.style.display === "none") ? "block" : "none";
+        if (p2.style.display === "block") p2.scrollIntoView({ behavior: "smooth", block: "start" });
+        updateSolutionsCtaButtons();
+      };
+    } else {
+      host.innerHTML = `
+        <div class="sol-unavail-bar">
+          ℹ️ <b>Questions &amp; Solutions View:</b> The Question Paper &amp; Solutions file has not been attached to this published test yet.
+          Once the college attaches the Question Paper Excel and clicks <b>Publish to Website</b> on the Invigilator Dashboard, the <b>View Questions &amp; Solutions</b> button will appear here automatically.
+        </div>
+      `;
+    }
   }
 
   function renderReportCard(data) {
     LAST_REPORT = data;
     QR_STATUS_FLT = "ALL";
     QR_SUBJ_FLT = "ALL";
+    QS_VIEW_MODE = "SINGLE";
+    QS_CUR_POS = 0;
+    QS_PALETTE_OPEN = false;
+    QS_OPEN = false;
+
     const ex = data.exam, st = data.student, qs = data.questions || [];
     const hasFullQ = Boolean(data.hasFullQuestions) || (qs.length > 0 && Array.isArray(qs[0].options) && qs[0].options.length > 0);
     const hasPage2 = qs.length > 0;
@@ -429,11 +786,13 @@
     const attempted = Number(st.correctCount || 0) + Number(st.wrongCount || 0);
     const acc = attempted > 0 ? ((st.correctCount / attempted) * 100).toFixed(1) : "0.0";
 
+    $("#btnDlPdf").style.display = hasPage2 ? "inline-flex" : "none";
+    $("#btnDlPdf").textContent = hasFullQ ? "📥 Full PDF (Card + Solutions)" : "📥 Full 2-Page PDF (Card + Key)";
     $("#rcActionLabel").textContent = hasFullQ
-      ? `📄 Official Report Card (Times New Roman · Score Card + ${qs.length} Questions & Answers Review)`
+      ? `📄 Official Report Card (Times New Roman) · ${qs.length} Questions & Solutions Ready`
       : (hasPage2
-        ? "📄 Official 2-Page Report Card (Times New Roman · Page 1: Score Card · Page 2: Q-Wise Analysis)"
-        : "📄 Official Report Card (Times New Roman · Online Weekly Test)");
+        ? "📄 Official Report Card (Times New Roman) · Question-Wise Answer Key Ready"
+        : "📄 Official Report Card (Times New Roman)");
 
     const subjList = (ex.subjects && ex.subjects.length)
       ? ex.subjects
@@ -467,12 +826,12 @@
       : `<td class="lbl">Paper Version</td><td class="val">Version ${esc(st.paperVersion || "1")} (V${esc(st.paperVersion || "1")}) · OFFLINE</td>`;
 
     const noteTxt = hasFullQ
-      ? `<b>Note to Parents &amp; Students:</b> Scroll down (or check the following pages in the PDF) for the complete <b>Question Paper &amp; Options Answer Review</b> highlighting every Correct Answer (green ✓) and Student Choice (red ✕ for wrong answers).`
+      ? `<b>Note to Parents &amp; Students:</b> Click the <b>View Questions &amp; Solutions</b> button below this Report Card to review every question with Green ✓ Correct Answer, Red ✕ Your Wrong Answer, Class Attempt %, and Explanations.`
       : (hasPage2
-        ? `<b>Note to Parents &amp; Students:</b> Please review Page 2 of this Report Card for the complete Question-by-Question Answer Comparison (Question Number, Student Answer vs. Official Correct Answer).`
+        ? `<b>Note to Parents &amp; Students:</b> Click <b>View Questions &amp; Answer Key</b> below this Report Card for the complete Question-by-Question Answer Comparison.`
         : `<b>Note to Parents &amp; Students:</b> This is an official computer-generated Online Weekly Test Performance Report Card issued by Pragathi P.U. College, Gurumatkal (KY0434).`);
 
-    // PAGE 1: Official Times New Roman Report Card WITH Student Photo & Class Rank
+    // PAGE 1: Official Times New Roman Score Card WITH Student Photo & Class Rank
     $("#rcPage1").innerHTML = `
       <div class="rc-hdr">
         <img src="media/logo-pragathi.png" alt="Pragathi P.U. College Logo">
@@ -544,32 +903,20 @@
       </div>
       <div class="rc-foot-note">
         <span>Pragathi P.U. College, Gurumatkal (KY0434) · Official Weekly Test Report Card (${mode})</span>
-        <span>${hasFullQ ? "Page 1 — Score Summary" : (hasPage2 ? "Page 1 of 2" : "Page 1 of 1")}</span>
+        <span>Page 1</span>
       </div>
     `;
 
-    // PAGE 2+: Online Full Question & Options Review OR Offline Compact Grid
+    // Hide viewers by default until student clicks "View Questions & Solutions" below the Report Card
+    const qsViewer = $("#qsViewer");
     const p2El = $("#rcPage2");
-    if (hasFullQ) {
-      p2El.className = "rc-page rc-flow";
-      p2El.innerHTML = buildOnlineQuestionCardsHtml(ex, st, qs, fullExamTitle);
-      p2El.style.display = "block";
-      const sp = $("#qrStatusPills");
-      if (sp) sp.onclick = e => {
-        const b = e.target.closest("button[data-st]"); if (!b) return;
-        QR_STATUS_FLT = b.dataset.st;
-        sp.querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b));
-        applyQrFilters();
-      };
-      const su = $("#qrSubjPills");
-      if (su) su.onclick = e => {
-        const b = e.target.closest("button[data-su]"); if (!b) return;
-        QR_SUBJ_FLT = b.dataset.su;
-        su.querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b));
-        applyQrFilters();
-      };
-    } else if (hasPage2) {
-      p2El.className = "rc-page";
+    qsViewer.style.display = "none";
+    qsViewer.innerHTML = "";
+    p2El.style.display = "none";
+    p2El.innerHTML = "";
+
+    // Prepare Offline compact grid in #rcPage2 (hidden until clicked)
+    if (!hasFullQ && hasPage2) {
       const numCols = qs.length <= 60 ? 3 : 4;
       const perCol = Math.ceil(qs.length / numCols);
       let colsHtml = "";
@@ -602,19 +949,29 @@
           <span>Page 2 of 2</span>
         </div>
       `;
-      p2El.style.display = "block";
-    } else {
-      p2El.innerHTML = "";
-      p2El.style.display = "none";
     }
 
+    updateSolutionsCtaButtons();
     $("#rcWrap").style.display = "block";
     hideStatus();
     $("#rcWrap").scrollIntoView({ behavior: "smooth", block: "start" });
   }
 
+  // Keyboard Left / Right arrow navigation in 1-by-1 Questions & Solutions Viewer
+  document.addEventListener("keydown", e => {
+    if (!QS_OPEN || QS_VIEW_MODE !== "SINGLE") return;
+    const tag = (e.target && e.target.tagName) || "";
+    if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+    const filtered = getFilteredQuestions();
+    if (e.key === "ArrowRight" && QS_CUR_POS < filtered.length - 1) {
+      QS_CUR_POS++; renderOnlineQuestionsViewer();
+    } else if (e.key === "ArrowLeft" && QS_CUR_POS > 0) {
+      QS_CUR_POS--; renderOnlineQuestionsViewer();
+    }
+  });
+
   /* =========================================================================
-     TIMES NEW ROMAN PDF DOWNLOAD (Page 1 Score Card + Online Questions & Options)
+     TIMES NEW ROMAN PDF DOWNLOAD (Score Card Only OR Full Card + Solutions)
      ========================================================================= */
   async function loadImageAsJpegDataUrl(src) {
     if (!src) return null;
@@ -651,16 +1008,17 @@
       .replace(/°/g, " deg").replace(/\s+/g, " ").trim();
   }
 
-  async function downloadReportCardPdf() {
+  async function downloadReportCardPdf(includeSolutions) {
     if (!LAST_REPORT) return;
-    const btn = $("#btnDlPdf");
+    const btn = includeSolutions ? $("#btnDlPdf") : $("#btnDlScorePdf");
+    const origTxt = btn.textContent;
     btn.disabled = true; btn.textContent = "⏳ Building PDF…";
     try {
       const { jsPDF } = window.jspdf;
       const doc = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
       const ex = LAST_REPORT.exam, st = LAST_REPORT.student, qs = LAST_REPORT.questions || [];
-      const hasFullQ = Boolean(LAST_REPORT.hasFullQuestions) || (qs.length > 0 && Array.isArray(qs[0].options) && qs[0].options.length > 0);
-      const hasPage2 = qs.length > 0;
+      const hasFullQ = includeSolutions && (Boolean(LAST_REPORT.hasFullQuestions) || (qs.length > 0 && Array.isArray(qs[0].options) && qs[0].options.length > 0));
+      const hasPage2 = includeSolutions && qs.length > 0;
       const mode = String(ex.examMode || "OFFLINE").toUpperCase() === "ONLINE" ? "ONLINE" : "OFFLINE";
       const fullExamTitle = formatExamTitle(ex);
 
@@ -786,10 +1144,10 @@
       doc.rect(12, yNote, 186, 14, "FD");
       doc.setFont("times", "normal"); doc.setFontSize(9.5); doc.setTextColor(30, 30, 30);
       const pdfNote = hasFullQ
-        ? "Note: Refer to the following pages for the complete Question Paper & Options Answer Review (Green = Correct Answer, Red = Your Wrong Answer)."
+        ? "Note: Refer to the following pages for the complete Question Paper, Options & Solutions Review (Green = Correct Answer, Red = Your Wrong Answer)."
         : (hasPage2
-          ? "Note: Refer to Page 2 for the complete Question-by-Question Answer Comparison (Question Number, Student Answer vs. Official Correct Answer)."
-          : "Note: This is an official computer-generated Online Weekly Test Report Card issued by Pragathi P.U. College, Gurumatkal (KY0434).");
+          ? "Note: Refer to Page 2 for the complete Question-by-Question Answer Comparison."
+          : "Note: This is an official computer-generated Weekly Test Report Card issued by Pragathi P.U. College, Gurumatkal (KY0434).");
       doc.text(pdfNote, 15, yNote + 6, { maxWidth: 180 });
 
       const ySig = 258;
@@ -803,14 +1161,14 @@
       doc.text(`Pragathi P.U. College, Gurumatkal (KY0434) | Official Weekly Test Report Card (${mode})`, 12, 285);
       doc.text("Page 1", 198, 285, { align: "right" });
 
-      // ---------- PAGE 2+: ONLINE FULL QUESTION & OPTIONS REVIEW ----------
+      // ---------- PAGE 2+: ONLINE FULL QUESTION, OPTIONS & EXPLANATIONS ----------
       if (hasFullQ) {
         const startReviewPage = () => {
           doc.addPage("a4", "portrait");
           doc.setDrawColor(11, 42, 91); doc.setLineWidth(0.5);
           doc.rect(8, 8, 194, 281);
           doc.setFont("times", "bold"); doc.setFontSize(11); doc.setTextColor(11, 42, 91);
-          doc.text("PRAGATHI P.U. COLLEGE, GURUMATKAL — QUESTION PAPER & ANSWER KEY REVIEW", 105, 14, { align: "center" });
+          doc.text("PRAGATHI P.U. COLLEGE, GURUMATKAL — QUESTIONS & SOLUTIONS REVIEW", 105, 14, { align: "center" });
           doc.setFont("times", "normal"); doc.setFontSize(8.8); doc.setTextColor(40, 40, 40);
           doc.text(`Student: ${st.studentName || "-"} | SATS: ${st.satsNo || "-"} | ${fullExamTitle} | Rank: #${st.rank || "-"}`, 105, 19, { align: "center" });
           doc.setDrawColor(180, 195, 215); doc.setLineWidth(0.3);
@@ -831,7 +1189,6 @@
           doc.setFont("times", "bold"); doc.setFontSize(10);
           const qLines = doc.splitTextToSize(qPlain, 178);
 
-          // Pre-load diagram if present
           let dImg = null, dH = 0, dW = 0;
           if (item.imgDataUrl) {
             dImg = await loadImageAsJpegDataUrl(item.imgDataUrl);
@@ -842,7 +1199,6 @@
             }
           }
 
-          // Measure option heights
           doc.setFont("times", "normal"); doc.setFontSize(9.5);
           const optBlocks = (item.options || []).map(opt => {
             const k = String(opt.key || "").toUpperCase();
@@ -856,39 +1212,36 @@
             return { k, isCorr, isStud, lines, h: Math.max(6.2, lines.length * 4.1 + 2.4) };
           });
 
+          const expPlain = item.explanation ? htmlToPdfPlain(item.explanation) : "";
+          const expLines = expPlain ? doc.splitTextToSize("Explanation: " + expPlain, 176) : [];
+          const expH = expLines.length ? (expLines.length * 3.9 + 3.5) : 0;
+
           const totalOptH = optBlocks.reduce((a, b) => a + b.h + 1.4, 0);
-          const cardH = 7.5 + qLines.length * 4.4 + (dImg ? dH + 3 : 0) + totalOptH + 7.5;
+          const cardH = 7.5 + qLines.length * 4.4 + (dImg ? dH + 3 : 0) + totalOptH + 7.5 + expH;
 
-          if (curY + cardH > 279) {
-            curY = startReviewPage();
-          }
+          if (curY + cardH > 279) curY = startReviewPage();
 
-          // Card border
           doc.setDrawColor(185, 195, 210); doc.setFillColor(255, 255, 255); doc.setLineWidth(0.28);
           doc.roundedRect(12, curY, 186, cardH, 1.5, 1.5, "FD");
 
-          // Card header
           doc.setFont("times", "bold"); doc.setFontSize(9); doc.setTextColor(71, 85, 105);
           doc.text(`Question ${item.qNo}${item.subject ? "  [" + item.subject.toUpperCase() + "]" : ""}`, 15, curY + 4.8);
           doc.setTextColor(21, 128, 61);
           doc.text(`Marks for correct response: ${cMarkStr}`, 195, curY + 4.8, { align: "right" });
 
-          // Question text
           let y = curY + 9.2;
           doc.setFont("times", "bold"); doc.setFontSize(10); doc.setTextColor(15, 23, 42);
           doc.text(qLines, 15, y);
           y += qLines.length * 4.4 + 1.2;
 
-          // Diagram
           if (dImg) {
             doc.addImage(dImg.url, "JPEG", 105 - dW / 2, y, dW, dH);
             y += dH + 2.5;
           }
 
-          // Options
           optBlocks.forEach(ob => {
             if (ob.isCorr) {
-              doc.setFillColor(236, 253, 245); doc.setDrawColor(134, 239, 172);
+              doc.setFillColor(234, 250, 241); doc.setDrawColor(134, 239, 172);
             } else if (ob.isStud) {
               doc.setFillColor(253, 232, 232); doc.setDrawColor(252, 165, 165);
             } else {
@@ -905,18 +1258,24 @@
             y += ob.h + 1.4;
           });
 
-          // Bottom marks awarded strip
           const mAward = item.marksAwarded !== undefined ? Number(item.marksAwarded) : (item.status === "CORRECT" ? cMarkStr : (item.status === "WRONG" ? Number(ex.wrongMarks || 0) : 0));
           const mTxt = mAward > 0 ? `+${mAward}` : String(mAward);
-          doc.setFillColor(250, 245, 247); doc.setDrawColor(238, 220, 228);
+          const attPart = item.attemptPct != null ? `   |   Attempt: ${item.attemptPct}%` : "";
+          const corPart = item.correctPct != null ? `   |   Correct: ${item.correctPct}%` : "";
+          doc.setFillColor(247, 239, 243); doc.setDrawColor(238, 220, 228);
           doc.rect(15, y, 180, 5.2, "FD");
           doc.setFont("times", "bold"); doc.setFontSize(8.5); doc.setTextColor(51, 65, 85);
-          doc.text(`Marks awarded: ${mTxt}   |   Status: ${item.status}   |   Your Answer: ${isAtt ? sAns : "Not attempted"}   |   Correct Answer: ${cAns}`, 18, y + 3.6);
+          doc.text(`Marks awarded: ${mTxt}   |   Your Ans: ${isAtt ? sAns : "None"}   |   Key: ${cAns}${attPart}${corPart}`, 18, y + 3.6);
+          y += 6.8;
+
+          if (expLines.length) {
+            doc.setFont("times", "italic"); doc.setFontSize(9); doc.setTextColor(30, 41, 59);
+            doc.text(expLines, 16, y + 1.5);
+          }
 
           curY += cardH + 3.2;
         }
 
-        // Stamp page numbers on all pages
         const totP = doc.internal.getNumberOfPages();
         for (let p = 1; p <= totP; p++) {
           doc.setPage(p);
@@ -926,7 +1285,6 @@
           doc.text(`Page ${p} of ${totP}`, 198, 285, { align: "right" });
         }
       } else if (hasPage2) {
-        // ---------- PAGE 2 (OFFLINE OMR): COMPACT QUESTION GRID ----------
         doc.addPage("a4", "portrait");
         doc.setDrawColor(11, 42, 91); doc.setLineWidth(0.7);
         doc.rect(8, 8, 194, 281);
@@ -970,10 +1328,11 @@
         doc.text("Page 2 of 2", 198, 285, { align: "right" });
       }
 
-      const fname = `${(st.satsNo || st.regNo || "Student").replace(/[^A-Za-z0-9_-]+/g, "")}_${(ex.examName || "WeeklyTest").replace(/[^A-Za-z0-9_-]+/g, "_")}_${mode}_ReportCard.pdf`;
+      const tag = includeSolutions ? "ReportCard_Solutions" : "ScoreCard";
+      const fname = `${(st.satsNo || st.regNo || "Student").replace(/[^A-Za-z0-9_-]+/g, "")}_${(ex.examName || "WeeklyTest").replace(/[^A-Za-z0-9_-]+/g, "_")}_${tag}.pdf`;
       doc.save(fname);
     } finally {
-      btn.disabled = false; btn.textContent = "📥 Download Report Card (PDF)";
+      btn.disabled = false; btn.textContent = origTxt;
     }
   }
 
@@ -986,7 +1345,7 @@
 
     $("#rcWrap").style.display = "none";
     $("#wtSubmitBtn").disabled = true;
-    showStatus(`⏳ Fetching Report Card, Student Photo & Question Review for ${query}…`, "info");
+    showStatus(`⏳ Fetching Report Card, Student Photo & Questions/Solutions for ${query}…`, "info");
     try {
       const d = await apiGet({ action: "getStudentReport", examId, query });
       if (d && d.status === "success" && d.student) {
@@ -1001,7 +1360,8 @@
     }
   };
 
-  $("#btnDlPdf").onclick = downloadReportCardPdf;
+  $("#btnDlScorePdf").onclick = () => downloadReportCardPdf(false);
+  $("#btnDlPdf").onclick = () => downloadReportCardPdf(true);
   $("#btnPrintRc").onclick = () => window.print();
 
   loadExamDropdown();
