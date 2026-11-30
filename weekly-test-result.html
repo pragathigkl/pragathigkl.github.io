@@ -20,15 +20,15 @@
 .wt-status.err{display:block;background:#fef2f2;border:1px solid #fecaca;color:#991b1b}
 .rc-actions{max-width:210mm;margin:0 auto 14px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
 
-/* Strictly Times New Roman Report Card (Page 1 & optional Page 2) */
+/* Strictly Times New Roman Report Card (Page 1 & Page 2+) */
 .rc-wrap{display:none;margin:0 auto 30px}
 .rc-page{
   width:210mm;max-width:100%;margin:0 auto 20px;background:#fff;color:#000;
   border:2px solid #0b2a5b;box-shadow:0 6px 22px rgba(0,0,0,.12);
   padding:12mm 14mm 12mm;box-sizing:border-box;
-  font-family:"Times New Roman",Times,Georgia,serif !important;
+  font-family:"Times New Roman",Times,Georgia,"Noto Sans Kannada",serif !important;
 }
-.rc-page *{font-family:"Times New Roman",Times,Georgia,serif !important}
+.rc-page *{font-family:"Times New Roman",Times,Georgia,"Noto Sans Kannada",serif !important}
 .rc-hdr{display:flex;align-items:center;gap:14px;border-bottom:3px double #0b2a5b;padding-bottom:10px;margin-bottom:12px}
 .rc-hdr img{width:76px;height:76px;object-fit:contain;flex-shrink:0}
 .rc-hdr-txt{flex:1;text-align:center}
@@ -63,7 +63,7 @@
 .rc-sign{width:170px;text-align:center;border-top:1px solid #111;padding-top:4px;font-weight:700}
 .rc-foot-note{margin-top:14px;border-top:1px dashed #94a3b8;padding-top:6px;font-size:9.5pt;color:#444;display:flex;justify-content:space-between}
 
-/* Page 2: Question-by-Question Multi-Column Response Table */
+/* Offline Page 2: Compact Multi-Column Response Table */
 .rc-p2-banner{display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #0b2a5b;padding-bottom:6px;margin-bottom:10px;font-size:11pt}
 .rc-q-cols{display:grid;gap:8px;align-items:start}
 .rc-q-cols.c4{grid-template-columns:repeat(4,1fr)}
@@ -75,6 +75,52 @@
 .rc-qtbl td.bad{background:#fdecee;color:#991b1b;font-weight:700}
 .rc-qtbl td.blk{background:#fefce8;color:#854d0e}
 
+/* Scientific / Math Equation Formatting (Matches Online Exam Paper) */
+.rc-page sub,.rc-page sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}
+.rc-page sup{top:-0.45em}.rc-page sub{bottom:-0.25em}
+.m-frac{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;margin:0 3px;line-height:1.12;font-size:0.94em}
+.m-num{display:block;padding:0 4px 1px;border-bottom:1.3px solid currentColor;text-align:center;width:100%}
+.m-den{display:block;padding:2px 4px 0;text-align:center;width:100%}
+.m-sqrt{display:inline-flex;align-items:stretch;vertical-align:middle;margin:0 2px}
+.m-rad{font-size:1.18em;line-height:1;margin-right:-1px;display:inline-flex;align-items:center}
+.m-over{border-top:1.3px solid currentColor;padding:1px 4px 0 3px;display:inline-flex;align-items:center}
+.m-grp{display:inline-flex;align-items:center;vertical-align:middle;margin:0 1px}
+.m-brk{font-size:1.7em;font-weight:300;line-height:1;transform:scaleY(1.1);display:inline-block;margin:0 1px}
+.m-in{display:inline-flex;align-items:center;gap:2px}
+
+/* Online Exam Question-by-Question Review Cards (Screenshot Format!) */
+.qr-filter-bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:space-between;background:#f8fafc;border:1px solid #cbd5e1;border-radius:8px;padding:8px 10px;margin-bottom:12px}
+.qr-pill-grp{display:flex;flex-wrap:wrap;gap:6px}
+.qr-pill{border:1px solid #cbd5e1;background:#fff;color:#1e293b;border-radius:18px;padding:4px 11px;font-size:10pt;font-weight:700;cursor:pointer}
+.qr-pill.on{background:#0b2a5b;color:#fff;border-color:#0b2a5b}
+.qr-card{border:1px solid #cbd5e1;border-radius:8px;padding:12px 14px;margin-bottom:13px;background:#fff;break-inside:avoid;page-break-inside:avoid}
+.qr-top{display:flex;justify-content:space-between;align-items:center;gap:8px;border-bottom:1px solid #e2e8f0;padding-bottom:6px;margin-bottom:9px;font-size:10.5pt}
+.qr-qnum{color:#475569;font-weight:700;display:flex;align-items:center;gap:8px}
+.qr-subj-tag{background:#eef2ff;color:#0b2a5b;border:1px solid #c7d2fe;border-radius:4px;padding:1px 7px;font-size:9pt;font-weight:700;text-transform:uppercase}
+.qr-marks-lbl{color:#15803d;font-weight:700;font-size:10pt}
+.qr-qtext{font-size:12pt;font-weight:700;color:#0f172a;line-height:1.5;margin-bottom:10px}
+.qr-diagram{margin:6px 0 10px;padding:6px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:6px;text-align:center}
+.qr-diagram img{max-height:190px;max-width:100%;display:inline-block}
+.qr-opts{display:flex;flex-direction:column;gap:7px;margin-bottom:10px}
+.qr-opt{display:flex;align-items:flex-start;gap:10px;padding:8px 12px;border-radius:7px;border:1px solid #e2e8f0;background:#fff}
+.qr-opt.opt-correct{background:#eefaf2;border-color:#86efac}
+.qr-opt.opt-wrong{background:#fde8e8;border-color:#fca5a5}
+.qr-ico{width:21px;height:21px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:11pt;font-weight:700;margin-top:1px}
+.qr-ico.ico-ok{background:#22c55e;color:#fff}
+.qr-ico.ico-bad{background:#ef4444;color:#fff}
+.qr-ico.ico-neu{border:1.6px solid #94a3b8;background:#fff;color:transparent}
+.qr-opt-body{flex:1;min-width:0}
+.qr-opt-txt{font-size:11.5pt;color:#0f172a;line-height:1.4}
+.qr-opt.opt-correct .qr-opt-txt,.qr-opt.opt-wrong .qr-opt-txt{font-weight:700}
+.qr-opt-tag{font-size:9.5pt;margin-top:2px;font-weight:700}
+.qr-opt-tag.tag-ok{color:#15803d}
+.qr-opt-tag.tag-bad{color:#dc2626}
+.qr-opt-tag.tag-mut{color:#64748b}
+.qr-meta-strip{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;background:#faf5f7;border:1px solid #f1dfe6;border-radius:6px;padding:7px 10px;font-size:10pt}
+.qr-meta-strip div small{display:block;color:#64748b;font-size:8.8pt;font-weight:700}
+.qr-meta-strip div b{display:block;color:#0f172a;font-size:10.5pt;margin-top:1px}
+.qr-exp{margin-top:9px;padding:8px 10px;background:#f8fafc;border-left:3px solid #0b2a5b;font-size:10.5pt;line-height:1.5;color:#1e293b}
+
 @media(max-width:860px){
   .wt-form-grid{grid-template-columns:1fr}
   .rc-page{padding:14px}
@@ -82,6 +128,7 @@
   .rc-photo-box{width:110px;height:130px}
   .rc-kpi-grid{grid-template-columns:repeat(2,1fr)}
   .rc-q-cols.c4,.rc-q-cols.c3{grid-template-columns:repeat(2,1fr)}
+  .qr-meta-strip{grid-template-columns:repeat(2,1fr)}
 }
 @page{size:A4 portrait;margin:8mm}
 @media print{
@@ -92,7 +139,9 @@
   .wrap{max-width:none !important;padding:0 !important;margin:0 !important}
   .rc-wrap{display:block !important;margin:0 !important}
   .rc-page{width:100% !important;border:1.5px solid #0b2a5b !important;box-shadow:none !important;margin:0 !important;padding:8mm 10mm !important;page-break-after:always;break-after:page}
+  .rc-page.rc-flow{border:none !important;padding:2mm 4mm !important;page-break-after:auto;break-after:auto}
   .rc-page:last-child{page-break-after:auto;break-after:auto}
+  .qr-card{display:block !important}
 }
 </style>
 </head>
@@ -103,7 +152,7 @@
   <div class="wrap">
     <div class="h noprint">
       <h2>Weekly Test Result Portal (Online &amp; Offline)</h2>
-      <p style="margin:6px 0 0;color:var(--mut)">Select a published Weekly Test (recent first) and enter your SATS Number or Register Number to view and download your official Report Card.</p>
+      <p style="margin:6px 0 0;color:var(--mut)">Select a published Weekly Test (recent first) and enter your SATS Number or Register Number to view and download your official Report Card, Rank, and Answer Key.</p>
     </div>
 
     <div class="wt-search-card noprint">
@@ -138,14 +187,14 @@
         <span id="rcActionLabel" style="font-size:14px;color:var(--navy);font-weight:700">📄 Official Report Card (Times New Roman)</span>
         <div>
           <button type="button" class="btn b3" id="btnDlPdf" style="margin:0 6px 0 0">📥 Download Report Card (PDF)</button>
-          <button type="button" class="btn b4" id="btnPrintRc" style="margin:0">🖨️ Print (A4)</button>
+          <button type="button" class="btn b4" id="btnPrintRc" style="margin:0">🖨️ Print / Save PDF (A4)</button>
         </div>
       </div>
 
-      <!-- PAGE 1: SCORE CARD WITH STUDENT PHOTO -->
+      <!-- PAGE 1: SCORE CARD WITH STUDENT PHOTO & CLASS RANK -->
       <div class="rc-page" id="rcPage1"></div>
 
-      <!-- PAGE 2: QUESTION-BY-QUESTION ANALYSIS (Shown when Q-wise responses exist) -->
+      <!-- PAGE 2+: QUESTION-BY-QUESTION ANALYSIS (Offline Table OR Online Full Question & Options Review) -->
       <div class="rc-page" id="rcPage2" style="display:none"></div>
     </div>
   </div>
@@ -162,6 +211,8 @@
 
   let EXAMS = [];
   let LAST_REPORT = null;
+  let QR_STATUS_FLT = "ALL";
+  let QR_SUBJ_FLT = "ALL";
 
   /* Formats every test cleanly as:
      "II PU WEEKLY NEET TEST-13 26/11/2026 (ONLINE)"
@@ -179,7 +230,6 @@
     const dt = String(ex.examDate || "").trim();
     const mode = String(ex.examMode || "OFFLINE").trim().toUpperCase() === "ONLINE" ? "ONLINE" : "OFFLINE";
 
-    // Include examType (NEET / KCET) inside test name if not already present
     if (typ && typ !== "WEEKLY-60" && !name.includes(typ)) {
       if (/^WEEKLY\s+TEST/i.test(name)) {
         name = name.replace(/^WEEKLY\s+TEST/i, `WEEKLY ${typ} TEST`);
@@ -188,7 +238,6 @@
       }
     }
 
-    // Prepend Class first (unless name already begins with I PU / II PU)
     const parts = [];
     if (cls && !name.startsWith(cls) && !/^I{1,2}\s*PU/i.test(name)) {
       parts.push(cls);
@@ -199,7 +248,7 @@
     return parts.join(" ");
   }
 
-  function jsonp(url, ms = 15000) {
+  function jsonp(url, ms = 18000) {
     return new Promise((res, rej) => {
       const cb = "wtcb_" + Date.now() + Math.floor(Math.random() * 1e4);
       const s = document.createElement("script");
@@ -250,19 +299,141 @@
     }
   }
 
+  function applyQrFilters() {
+    const cards = document.querySelectorAll("#qrCardsHost .qr-card");
+    let shown = 0;
+    cards.forEach(c => {
+      const stOk = QR_STATUS_FLT === "ALL" || c.dataset.status === QR_STATUS_FLT;
+      const suOk = QR_SUBJ_FLT === "ALL" || c.dataset.subj === QR_SUBJ_FLT;
+      const show = stOk && suOk;
+      c.style.display = show ? "block" : "none";
+      if (show) shown++;
+    });
+    const info = $("#qrFilterCount");
+    if (info) info.textContent = `Showing ${shown} of ${cards.length} question(s)`;
+  }
+
+  function buildOnlineQuestionCardsHtml(ex, st, qs, fullExamTitle) {
+    const subjects = [...new Set(qs.map(q => q.subject).filter(Boolean))];
+    const cntRight = qs.filter(q => q.status === "CORRECT").length;
+    const cntWrong = qs.filter(q => q.status === "WRONG").length;
+    const cntBlank = qs.filter(q => q.status !== "CORRECT" && q.status !== "WRONG").length;
+    const optLetters = { A: "a)", B: "b)", C: "c)", D: "d)" };
+    const cMarkStr = Number(ex.correctMarks || 1);
+
+    const cardsHtml = qs.map(item => {
+      const sAns = String(item.studentAns || "—").toUpperCase();
+      const cAns = String(item.correctAns || "—").toUpperCase();
+      const isAttempted = ["A", "B", "C", "D"].includes(sAns);
+      const mAward = item.marksAwarded !== undefined ? Number(item.marksAwarded) : (item.status === "CORRECT" ? cMarkStr : (item.status === "WRONG" ? Number(ex.wrongMarks || 0) : 0));
+      const mTxt = mAward > 0 ? `+${mAward}` : String(mAward);
+      const mColor = item.status === "CORRECT" ? "#15803d" : (item.status === "WRONG" ? "#dc2626" : "#64748b");
+      const statusLabel = item.status === "CORRECT" ? "Correct" : (item.status === "WRONG" ? "Wrong" : "Unattempted");
+
+      const optsHtml = (item.options || []).map(opt => {
+        const k = String(opt.key || "").toUpperCase();
+        const lbl = optLetters[k] || `${k.toLowerCase()})`;
+        const isCorrectOpt = k === cAns;
+        const isStudentOpt = k === sAns;
+
+        let cls = "", icoCls = "ico-neu", icoSym = "", tagHtml = "";
+        if (isCorrectOpt && isStudentOpt) {
+          cls = "opt-correct"; icoCls = "ico-ok"; icoSym = "✓";
+          tagHtml = `<div class="qr-opt-tag tag-ok">Your answer · Correct answer</div>`;
+        } else if (isCorrectOpt) {
+          cls = "opt-correct"; icoCls = "ico-ok"; icoSym = "✓";
+          tagHtml = `<div class="qr-opt-tag ${isAttempted ? "tag-ok" : "tag-mut"}">${isAttempted ? "Correct answer" : "Not attempted · Correct answer"}</div>`;
+        } else if (isStudentOpt) {
+          cls = "opt-wrong"; icoCls = "ico-bad"; icoSym = "✕";
+          tagHtml = `<div class="qr-opt-tag tag-bad">Your answer</div>`;
+        }
+
+        return `<div class="qr-opt ${cls}">
+          <div class="qr-ico ${icoCls}">${icoSym}</div>
+          <div class="qr-opt-body">
+            <div class="qr-opt-txt"><b>${lbl}</b> ${opt.html || esc(opt.text || "")}</div>
+            ${tagHtml}
+          </div>
+        </div>`;
+      }).join("");
+
+      const diagHtml = item.imgDataUrl
+        ? `<div class="qr-diagram"><img src="${item.imgDataUrl}" alt="Question ${item.qNo} Diagram"></div>`
+        : "";
+      const expHtml = item.explanation
+        ? `<div class="qr-exp"><b>Explanation:</b><br>${item.explanation}</div>`
+        : "";
+
+      return `<div class="qr-card" data-status="${esc(item.status)}" data-subj="${esc(item.subject || "")}">
+        <div class="qr-top">
+          <div class="qr-qnum"><span>Question ${item.qNo}</span>${item.subject ? `<span class="qr-subj-tag">${esc(item.subject)}</span>` : ""}</div>
+          <div class="qr-marks-lbl">Marks for correct response: ${cMarkStr}${Number(ex.wrongMarks || 0) < 0 ? ` | Wrong: ${ex.wrongMarks}` : ""}</div>
+        </div>
+        <div class="qr-qtext">${item.qNo}. ${item.qHtml || esc(item.qText || "")}</div>
+        ${diagHtml}
+        <div class="qr-opts">${optsHtml}</div>
+        <div class="qr-meta-strip">
+          <div><small>Marks awarded</small><b style="color:${mColor}">${mTxt}</b></div>
+          <div><small>Result</small><b style="color:${mColor}">${statusLabel}</b></div>
+          <div><small>Your Answer</small><b>${isAttempted ? sAns : "Not attempted"}</b></div>
+          <div><small>Correct Answer</small><b style="color:#15803d">${cAns}</b></div>
+        </div>
+        ${expHtml}
+      </div>`;
+    }).join("");
+
+    return `
+      <div class="rc-p2-banner">
+        <div>
+          <b style="font-size:13pt;color:#0b2a5b">PRAGATHI P.U. COLLEGE, GURUMATKAL — QUESTION PAPER &amp; ANSWER KEY REVIEW</b><br>
+          <span><b>Student:</b> ${esc(st.studentName || "—")} &nbsp;|&nbsp; <b>SATS:</b> ${esc(st.satsNo || "—")} &nbsp;|&nbsp; <b>Reg No:</b> ${esc(st.regNo || "—")}</span>
+        </div>
+        <div style="text-align:right">
+          <b>${esc(fullExamTitle)}</b><br>
+          <span>Rank: <b>#${st.rank || "—"}</b> &nbsp;|&nbsp; Score: <b>${st.totalMarks}/${st.maxMarks}</b></span>
+        </div>
+      </div>
+
+      <div class="qr-filter-bar noprint">
+        <div class="qr-pill-grp" id="qrStatusPills">
+          <button type="button" class="qr-pill on" data-st="ALL">All (${qs.length})</button>
+          <button type="button" class="qr-pill" data-st="CORRECT">✅ Correct (${cntRight})</button>
+          <button type="button" class="qr-pill" data-st="WRONG">❌ Wrong (${cntWrong})</button>
+          <button type="button" class="qr-pill" data-st="UNATTEMPTED">⚪ Unattempted (${cntBlank})</button>
+        </div>
+        ${subjects.length > 1 ? `<div class="qr-pill-grp" id="qrSubjPills">
+          <button type="button" class="qr-pill on" data-su="ALL">All Subjects</button>
+          ${subjects.map(su => `<button type="button" class="qr-pill" data-su="${esc(su)}">${esc(su)}</button>`).join("")}
+        </div>` : ""}
+      </div>
+      <div id="qrFilterCount" class="noprint" style="font-size:10pt;color:#475569;font-weight:700;margin-bottom:8px">Showing ${qs.length} of ${qs.length} question(s)</div>
+
+      <div id="qrCardsHost">${cardsHtml}</div>
+
+      <div class="rc-foot-note">
+        <span>Legend: ✓ Correct Answer (+${ex.correctMarks}) &nbsp;|&nbsp; ✕ Your Wrong Answer (${ex.wrongMarks}) &nbsp;|&nbsp; ○ Unselected Option</span>
+        <span>Online Exam Detailed Solution Review</span>
+      </div>
+    `;
+  }
+
   function renderReportCard(data) {
     LAST_REPORT = data;
+    QR_STATUS_FLT = "ALL";
+    QR_SUBJ_FLT = "ALL";
     const ex = data.exam, st = data.student, qs = data.questions || [];
+    const hasFullQ = Boolean(data.hasFullQuestions) || (qs.length > 0 && Array.isArray(qs[0].options) && qs[0].options.length > 0);
     const hasPage2 = qs.length > 0;
-    const totalPages = hasPage2 ? 2 : 1;
     const mode = String(ex.examMode || "OFFLINE").toUpperCase() === "ONLINE" ? "ONLINE" : "OFFLINE";
     const fullExamTitle = formatExamTitle(ex);
     const attempted = Number(st.correctCount || 0) + Number(st.wrongCount || 0);
     const acc = attempted > 0 ? ((st.correctCount / attempted) * 100).toFixed(1) : "0.0";
 
-    $("#rcActionLabel").textContent = hasPage2
-      ? "📄 Official 2-Page Report Card (Times New Roman · Page 1: Score Card · Page 2: Q-Wise Analysis)"
-      : "📄 Official Report Card (Times New Roman · Online Weekly Test)";
+    $("#rcActionLabel").textContent = hasFullQ
+      ? `📄 Official Report Card (Times New Roman · Score Card + ${qs.length} Questions & Answers Review)`
+      : (hasPage2
+        ? "📄 Official 2-Page Report Card (Times New Roman · Page 1: Score Card · Page 2: Q-Wise Analysis)"
+        : "📄 Official Report Card (Times New Roman · Online Weekly Test)");
 
     const subjList = (ex.subjects && ex.subjects.length)
       ? ex.subjects
@@ -295,11 +466,13 @@
       ? `<td class="lbl">Exam Mode</td><td class="val">ONLINE EXAM</td>`
       : `<td class="lbl">Paper Version</td><td class="val">Version ${esc(st.paperVersion || "1")} (V${esc(st.paperVersion || "1")}) · OFFLINE</td>`;
 
-    const noteTxt = hasPage2
-      ? `<b>Note to Parents &amp; Students:</b> Please review Page 2 of this Report Card for the complete Question-by-Question Answer Comparison (Question Number, Student Answer vs. Official Correct Answer) to strengthen weak concepts before the next weekly test.`
-      : `<b>Note to Parents &amp; Students:</b> This is an official computer-generated Online Weekly Test Performance Report Card issued by Pragathi P.U. College, Gurumatkal (KY0434).`;
+    const noteTxt = hasFullQ
+      ? `<b>Note to Parents &amp; Students:</b> Scroll down (or check the following pages in the PDF) for the complete <b>Question Paper &amp; Options Answer Review</b> highlighting every Correct Answer (green ✓) and Student Choice (red ✕ for wrong answers).`
+      : (hasPage2
+        ? `<b>Note to Parents &amp; Students:</b> Please review Page 2 of this Report Card for the complete Question-by-Question Answer Comparison (Question Number, Student Answer vs. Official Correct Answer).`
+        : `<b>Note to Parents &amp; Students:</b> This is an official computer-generated Online Weekly Test Performance Report Card issued by Pragathi P.U. College, Gurumatkal (KY0434).`);
 
-    // PAGE 1: Official Times New Roman Report Card WITH Student Photo
+    // PAGE 1: Official Times New Roman Report Card WITH Student Photo & Class Rank
     $("#rcPage1").innerHTML = `
       <div class="rc-hdr">
         <img src="media/logo-pragathi.png" alt="Pragathi P.U. College Logo">
@@ -371,13 +544,32 @@
       </div>
       <div class="rc-foot-note">
         <span>Pragathi P.U. College, Gurumatkal (KY0434) · Official Weekly Test Report Card (${mode})</span>
-        <span>Page 1 of ${totalPages}</span>
+        <span>${hasFullQ ? "Page 1 — Score Summary" : (hasPage2 ? "Page 1 of 2" : "Page 1 of 1")}</span>
       </div>
     `;
 
-    // PAGE 2: Question-by-Question Analysis (only if question details exist)
+    // PAGE 2+: Online Full Question & Options Review OR Offline Compact Grid
     const p2El = $("#rcPage2");
-    if (hasPage2) {
+    if (hasFullQ) {
+      p2El.className = "rc-page rc-flow";
+      p2El.innerHTML = buildOnlineQuestionCardsHtml(ex, st, qs, fullExamTitle);
+      p2El.style.display = "block";
+      const sp = $("#qrStatusPills");
+      if (sp) sp.onclick = e => {
+        const b = e.target.closest("button[data-st]"); if (!b) return;
+        QR_STATUS_FLT = b.dataset.st;
+        sp.querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b));
+        applyQrFilters();
+      };
+      const su = $("#qrSubjPills");
+      if (su) su.onclick = e => {
+        const b = e.target.closest("button[data-su]"); if (!b) return;
+        QR_SUBJ_FLT = b.dataset.su;
+        su.querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b));
+        applyQrFilters();
+      };
+    } else if (hasPage2) {
+      p2El.className = "rc-page";
       const numCols = qs.length <= 60 ? 3 : 4;
       const perCol = Math.ceil(qs.length / numCols);
       let colsHtml = "";
@@ -422,7 +614,7 @@
   }
 
   /* =========================================================================
-     TIMES NEW ROMAN PDF DOWNLOAD (jsPDF Built-in "times" Font + Student Photo)
+     TIMES NEW ROMAN PDF DOWNLOAD (Page 1 Score Card + Online Questions & Options)
      ========================================================================= */
   async function loadImageAsJpegDataUrl(src) {
     if (!src) return null;
@@ -435,11 +627,28 @@
         ctx.fillStyle = "#ffffff";
         ctx.fillRect(0, 0, c.width, c.height);
         ctx.drawImage(im, 0, 0);
-        try { res({ url: c.toDataURL("image/jpeg", 0.90), w: c.width, h: c.height }); } catch { res(null); }
+        try { res({ url: c.toDataURL("image/jpeg", 0.88), w: c.width, h: c.height }); } catch { res(null); }
       };
       im.onerror = () => res(null);
       im.src = src;
     });
+  }
+
+  function htmlToPdfPlain(htmlOrText) {
+    const div = document.createElement("div");
+    div.innerHTML = String(htmlOrText || "")
+      .replace(/<span class="m-num">([^<]*)<\/span><span class="m-den">([^<]*)<\/span>/g, "($1/$2)")
+      .replace(/<sup>([^<]*)<\/sup>/g, "^$1")
+      .replace(/<sub>([^<]*)<\/sub>/g, "_$1")
+      .replace(/<br\s*\/?>/gi, "\n");
+    return (div.textContent || "")
+      .replace(/[‘’]/g, "'").replace(/[“”]/g, '"')
+      .replace(/[–—]/g, "-").replace(/×/g, "x").replace(/±/g, "+/-")
+      .replace(/→/g, "->").replace(/⇒/g, "=>").replace(/≤/g, "<=").replace(/≥/g, ">=")
+      .replace(/≠/g, "!=").replace(/∞/g, "inf").replace(/√/g, "sqrt")
+      .replace(/π/g, "pi").replace(/θ/g, "theta").replace(/α/g, "alpha")
+      .replace(/β/g, "beta").replace(/γ/g, "gamma").replace(/Δ/g, "Delta")
+      .replace(/°/g, " deg").replace(/\s+/g, " ").trim();
   }
 
   async function downloadReportCardPdf() {
@@ -450,8 +659,8 @@
       const { jsPDF } = window.jspdf;
       const doc = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
       const ex = LAST_REPORT.exam, st = LAST_REPORT.student, qs = LAST_REPORT.questions || [];
+      const hasFullQ = Boolean(LAST_REPORT.hasFullQuestions) || (qs.length > 0 && Array.isArray(qs[0].options) && qs[0].options.length > 0);
       const hasPage2 = qs.length > 0;
-      const totalPages = hasPage2 ? 2 : 1;
       const mode = String(ex.examMode || "OFFLINE").toUpperCase() === "ONLINE" ? "ONLINE" : "OFFLINE";
       const fullExamTitle = formatExamTitle(ex);
 
@@ -480,7 +689,6 @@
       doc.setFont("times", "bold"); doc.setFontSize(11); doc.setTextColor(255, 255, 255);
       doc.text(`WEEKLY TEST REPORT CARD - ${fullExamTitle}`, 105, 40.7, { align: "center" });
 
-      // Student Details Table (left 154mm) + Passport Photo Box (right 29mm)
       const metaStartY = 47;
       const modeRowLbl = mode === "ONLINE" ? "Exam Mode" : "Paper Version";
       const modeRowVal = mode === "ONLINE" ? "ONLINE EXAM" : `Version ${st.paperVersion || 1} (V${st.paperVersion || 1})`;
@@ -577,9 +785,11 @@
       doc.setDrawColor(180, 190, 205); doc.setFillColor(248, 250, 252);
       doc.rect(12, yNote, 186, 14, "FD");
       doc.setFont("times", "normal"); doc.setFontSize(9.5); doc.setTextColor(30, 30, 30);
-      const pdfNote = hasPage2
-        ? "Note: Refer to Page 2 for the complete Question-by-Question Answer Comparison (Question Number, Student Answer vs. Official Correct Answer)."
-        : "Note: This is an official computer-generated Online Weekly Test Report Card issued by Pragathi P.U. College, Gurumatkal (KY0434).";
+      const pdfNote = hasFullQ
+        ? "Note: Refer to the following pages for the complete Question Paper & Options Answer Review (Green = Correct Answer, Red = Your Wrong Answer)."
+        : (hasPage2
+          ? "Note: Refer to Page 2 for the complete Question-by-Question Answer Comparison (Question Number, Student Answer vs. Official Correct Answer)."
+          : "Note: This is an official computer-generated Online Weekly Test Report Card issued by Pragathi P.U. College, Gurumatkal (KY0434).");
       doc.text(pdfNote, 15, yNote + 6, { maxWidth: 180 });
 
       const ySig = 258;
@@ -591,10 +801,132 @@
       });
       doc.setFont("times", "normal"); doc.setFontSize(8.5); doc.setTextColor(90, 90, 90);
       doc.text(`Pragathi P.U. College, Gurumatkal (KY0434) | Official Weekly Test Report Card (${mode})`, 12, 285);
-      doc.text(`Page 1 of ${totalPages}`, 198, 285, { align: "right" });
+      doc.text("Page 1", 198, 285, { align: "right" });
 
-      // ---------- PAGE 2: QUESTION-BY-QUESTION ANALYSIS (if available) ----------
-      if (hasPage2) {
+      // ---------- PAGE 2+: ONLINE FULL QUESTION & OPTIONS REVIEW ----------
+      if (hasFullQ) {
+        const startReviewPage = () => {
+          doc.addPage("a4", "portrait");
+          doc.setDrawColor(11, 42, 91); doc.setLineWidth(0.5);
+          doc.rect(8, 8, 194, 281);
+          doc.setFont("times", "bold"); doc.setFontSize(11); doc.setTextColor(11, 42, 91);
+          doc.text("PRAGATHI P.U. COLLEGE, GURUMATKAL — QUESTION PAPER & ANSWER KEY REVIEW", 105, 14, { align: "center" });
+          doc.setFont("times", "normal"); doc.setFontSize(8.8); doc.setTextColor(40, 40, 40);
+          doc.text(`Student: ${st.studentName || "-"} | SATS: ${st.satsNo || "-"} | ${fullExamTitle} | Rank: #${st.rank || "-"}`, 105, 19, { align: "center" });
+          doc.setDrawColor(180, 195, 215); doc.setLineWidth(0.3);
+          doc.line(12, 21.5, 198, 21.5);
+          return 25;
+        };
+
+        let curY = startReviewPage();
+        const optLetters = { A: "a)", B: "b)", C: "c)", D: "d)" };
+        const cMarkStr = Number(ex.correctMarks || 1);
+
+        for (let idx = 0; idx < qs.length; idx++) {
+          const item = qs[idx];
+          const sAns = String(item.studentAns || "-").toUpperCase();
+          const cAns = String(item.correctAns || "-").toUpperCase();
+          const isAtt = ["A", "B", "C", "D"].includes(sAns);
+          const qPlain = `${item.qNo}. ${htmlToPdfPlain(item.qText || item.qHtml)}`;
+          doc.setFont("times", "bold"); doc.setFontSize(10);
+          const qLines = doc.splitTextToSize(qPlain, 178);
+
+          // Pre-load diagram if present
+          let dImg = null, dH = 0, dW = 0;
+          if (item.imgDataUrl) {
+            dImg = await loadImageAsJpegDataUrl(item.imgDataUrl);
+            if (dImg) {
+              const maxW = 90, maxH = 34;
+              const sc = Math.min(maxW / dImg.w, maxH / dImg.h, 0.35);
+              dW = dImg.w * sc; dH = dImg.h * sc;
+            }
+          }
+
+          // Measure option heights
+          doc.setFont("times", "normal"); doc.setFontSize(9.5);
+          const optBlocks = (item.options || []).map(opt => {
+            const k = String(opt.key || "").toUpperCase();
+            const isCorr = k === cAns, isStud = k === sAns;
+            let tag = "";
+            if (isCorr && isStud) tag = " [CORRECT - YOUR ANSWER]";
+            else if (isCorr) tag = isAtt ? " [CORRECT ANSWER]" : " [CORRECT ANSWER - NOT ATTEMPTED]";
+            else if (isStud) tag = " [YOUR ANSWER - WRONG]";
+            const txt = `${optLetters[k] || (k.toLowerCase() + ")")} ${htmlToPdfPlain(opt.text || opt.html)}${tag}`;
+            const lines = doc.splitTextToSize(txt, 170);
+            return { k, isCorr, isStud, lines, h: Math.max(6.2, lines.length * 4.1 + 2.4) };
+          });
+
+          const totalOptH = optBlocks.reduce((a, b) => a + b.h + 1.4, 0);
+          const cardH = 7.5 + qLines.length * 4.4 + (dImg ? dH + 3 : 0) + totalOptH + 7.5;
+
+          if (curY + cardH > 279) {
+            curY = startReviewPage();
+          }
+
+          // Card border
+          doc.setDrawColor(185, 195, 210); doc.setFillColor(255, 255, 255); doc.setLineWidth(0.28);
+          doc.roundedRect(12, curY, 186, cardH, 1.5, 1.5, "FD");
+
+          // Card header
+          doc.setFont("times", "bold"); doc.setFontSize(9); doc.setTextColor(71, 85, 105);
+          doc.text(`Question ${item.qNo}${item.subject ? "  [" + item.subject.toUpperCase() + "]" : ""}`, 15, curY + 4.8);
+          doc.setTextColor(21, 128, 61);
+          doc.text(`Marks for correct response: ${cMarkStr}`, 195, curY + 4.8, { align: "right" });
+
+          // Question text
+          let y = curY + 9.2;
+          doc.setFont("times", "bold"); doc.setFontSize(10); doc.setTextColor(15, 23, 42);
+          doc.text(qLines, 15, y);
+          y += qLines.length * 4.4 + 1.2;
+
+          // Diagram
+          if (dImg) {
+            doc.addImage(dImg.url, "JPEG", 105 - dW / 2, y, dW, dH);
+            y += dH + 2.5;
+          }
+
+          // Options
+          optBlocks.forEach(ob => {
+            if (ob.isCorr) {
+              doc.setFillColor(236, 253, 245); doc.setDrawColor(134, 239, 172);
+            } else if (ob.isStud) {
+              doc.setFillColor(253, 232, 232); doc.setDrawColor(252, 165, 165);
+            } else {
+              doc.setFillColor(255, 255, 255); doc.setDrawColor(226, 232, 240);
+            }
+            doc.setLineWidth(0.25);
+            doc.roundedRect(15, y, 180, ob.h, 1.2, 1.2, "FD");
+            doc.setFont("times", (ob.isCorr || ob.isStud) ? "bold" : "normal");
+            doc.setFontSize(9.5);
+            if (ob.isCorr) doc.setTextColor(20, 83, 45);
+            else if (ob.isStud) doc.setTextColor(153, 27, 27);
+            else doc.setTextColor(15, 23, 42);
+            doc.text(ob.lines, 18, y + 4.1);
+            y += ob.h + 1.4;
+          });
+
+          // Bottom marks awarded strip
+          const mAward = item.marksAwarded !== undefined ? Number(item.marksAwarded) : (item.status === "CORRECT" ? cMarkStr : (item.status === "WRONG" ? Number(ex.wrongMarks || 0) : 0));
+          const mTxt = mAward > 0 ? `+${mAward}` : String(mAward);
+          doc.setFillColor(250, 245, 247); doc.setDrawColor(238, 220, 228);
+          doc.rect(15, y, 180, 5.2, "FD");
+          doc.setFont("times", "bold"); doc.setFontSize(8.5); doc.setTextColor(51, 65, 85);
+          doc.text(`Marks awarded: ${mTxt}   |   Status: ${item.status}   |   Your Answer: ${isAtt ? sAns : "Not attempted"}   |   Correct Answer: ${cAns}`, 18, y + 3.6);
+
+          curY += cardH + 3.2;
+        }
+
+        // Stamp page numbers on all pages
+        const totP = doc.internal.getNumberOfPages();
+        for (let p = 1; p <= totP; p++) {
+          doc.setPage(p);
+          doc.setFillColor(255, 255, 255);
+          doc.rect(170, 281.5, 30, 5, "F");
+          doc.setFont("times", "normal"); doc.setFontSize(8.5); doc.setTextColor(90, 90, 90);
+          doc.text(`Page ${p} of ${totP}`, 198, 285, { align: "right" });
+        }
+      } else if (hasPage2) {
+        // ---------- PAGE 2 (OFFLINE OMR): COMPACT QUESTION GRID ----------
         doc.addPage("a4", "portrait");
         doc.setDrawColor(11, 42, 91); doc.setLineWidth(0.7);
         doc.rect(8, 8, 194, 281);
@@ -654,7 +986,7 @@
 
     $("#rcWrap").style.display = "none";
     $("#wtSubmitBtn").disabled = true;
-    showStatus(`⏳ Fetching Report Card & Student Photo for ${query}…`, "info");
+    showStatus(`⏳ Fetching Report Card, Student Photo & Question Review for ${query}…`, "info");
     try {
       const d = await apiGet({ action: "getStudentReport", examId, query });
       if (d && d.status === "success" && d.student) {

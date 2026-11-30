@@ -80,39 +80,43 @@
       .hdr-right-group { width: 100%; justify-content: space-between; }
     }
 
-    /* Fullscreen Gate (Network IP Verification + SATS Login) */
+    /* Fullscreen Gate (Instant Exam PIN + SATS Login) */
     #satsGate {
       position: fixed; inset: 0; z-index: 9999;
       background: rgba(15, 23, 42, 0.96); backdrop-filter: blur(8px);
-      display: flex; align-items: center; justify-content: center; padding: 18px;
+      display: flex; align-items: center; justify-content: center; padding: 18px; overflow-y: auto;
     }
     .gate-card {
-      background: #ffffff; color: var(--ink); max-width: 550px; width: 100%;
+      background: #ffffff; color: var(--ink); max-width: 560px; width: 100%;
       border-radius: 16px; padding: 26px 30px; text-align: center;
       box-shadow: 0 20px 50px rgba(0,0,0,0.55); border-top: 6px solid var(--maroon);
     }
     .net-checking {
-      padding: 22px 16px; background: #f8fafc; border: 1.5px solid #cbd5e1;
+      padding: 20px 16px; background: #f8fafc; border: 1.5px solid #cbd5e1;
       border-radius: 12px; margin-top: 16px; font-weight: 700; color: var(--navy);
     }
     .net-blocked {
-      display: none; padding: 24px 18px; background: #fef2f2; border: 2px solid #dc2626;
+      display: none; padding: 22px 18px; background: #fef2f2; border: 2px solid #dc2626;
       border-radius: 12px; margin-top: 16px; color: #991b1b;
     }
-    .net-blocked h3 { margin: 8px 0; font-size: 19px; color: #b91c1c; line-height: 1.4; }
-    .sats-input-row { display: flex; gap: 10px; margin-top: 12px; }
+    .net-blocked h3 { margin: 8px 0; font-size: 18px; color: #b91c1c; line-height: 1.4; }
+    .gate-form-grid { display: grid; grid-template-columns: 145px 1fr; gap: 10px; margin-top: 14px; text-align: left; }
+    .gate-form-grid.no-pin { grid-template-columns: 1fr; }
+    @media (max-width: 520px) { .gate-form-grid { grid-template-columns: 1fr; } }
+    .gate-lbl { display: block; font-size: 11.5px; font-weight: 800; color: #334155; text-transform: uppercase; margin-bottom: 5px; }
     .sats-input {
-      flex: 1; padding: 12px 14px; font-size: 17px; font-weight: 800;
+      width: 100%; padding: 12px 14px; font-size: 17px; font-weight: 800;
       border: 2px solid #94a3b8; border-radius: 10px; outline: none;
       user-select: text; -webkit-user-select: text; letter-spacing: 1px;
     }
     .sats-input:focus { border-color: var(--navy); background: #eff6ff; }
     .verify-btn {
-      padding: 12px 18px; font-size: 14.5px; font-weight: 700;
+      width: 100%; margin-top: 12px; padding: 13px 18px; font-size: 15px; font-weight: 800;
       background: var(--navy); color: #fff; border: none; border-radius: 10px; cursor: pointer;
     }
     .verify-btn:hover { background: var(--maroon); }
-    #satsErrorMsg { color: #dc2626; font-size: 13px; font-weight: 700; margin-top: 8px; display: none; }
+    .verify-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+    #satsErrorMsg { color: #b91c1c; background: #fef2f2; border: 1px solid #fecaca; border-radius: 8px; padding: 9px 12px; font-size: 13px; font-weight: 700; margin-top: 10px; display: none; text-align: left; }
 
     #verifiedBox {
       display: none; margin-top: 16px; text-align: left;
@@ -169,49 +173,58 @@
     .pal-btn { padding: 7px 0; font-size: 12px; font-weight: 700; border-radius: 6px; border: 1px solid #cbd5e1; background: #f8fafc; cursor: pointer; }
     .pal-btn.pal-done { background: var(--green); color: #fff; border-color: #0b823b; }
     .submit-btn { width: 100%; padding: 14px; background: var(--green); color: #fff; font-size: 15.5px; font-weight: 800; border: none; border-radius: 10px; cursor: pointer; margin-top: 14px; }
+    .submit-btn:disabled { opacity: 0.7; cursor: wait; }
+    #submitRetryNote { display: none; margin-top: 8px; font-size: 12px; font-weight: 700; color: #1e40af; text-align: center; background: #eff6ff; padding: 6px 8px; border-radius: 6px; }
 
     #resultScreen { display: none; max-width: 800px; margin: 40px auto; padding: 30px; background: #fff; border-radius: 16px; text-align: center; border: 2px solid var(--green); }
-    .score-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 20px 0; }
+    .score-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 20px 0; }
+    @media (max-width: 640px) { .score-grid { grid-template-columns: 1fr; } }
     .score-tile { padding: 14px; border-radius: 12px; background: #f8fafc; border: 1px solid #e2e8f0; }
-    .score-tile .big { font-size: 24px; font-weight: 800; margin-top: 4px; }
+    .score-tile .big { font-size: 22px; font-weight: 800; margin-top: 4px; }
   </style>
 </head>
 <body oncontextmenu="return false;" oncopy="return false;" oncut="return false;" onpaste="return false;">
 
-<!-- Step 1: Network IP Gate + SATS Verification -->
+<!-- Step 1: Instant Exam Access PIN + SATS Verification (Zero External IP Delays!) -->
 <div id="satsGate">
   <div class="gate-card">
     <div style="font-size:11px; font-weight:700; color:var(--navy); letter-spacing:1.2px; font-family:var(--serif);">DECCAN EDUCATION SOCIETY (R.)</div>
     <div style="font-size:22px; font-weight:800; color:var(--maroon); margin:3px 0; font-family:var(--serif);">PRAGATHI P.U. COLLEGE, GURUMATKAL</div>
     <div style="font-size:13px; font-weight:700; color:var(--navy);">ONLINE EXAMINATION PORTAL (KY0434)</div>
 
-    <!-- Checking Network IP Spinner -->
     <div id="netCheckingBox" class="net-checking">
-      <div>🔄 Verifying College Network &amp; Internet IP Address...</div>
-      <div style="font-size:12px; color:#64748b; font-weight:500; margin-top:6px;">Please wait a moment while we verify your connection.</div>
+      <div>🔄 Connecting to Pragathi Online Exam Server...</div>
+      <div style="font-size:12px; color:#64748b; font-weight:500; margin-top:6px;">Loading active exam details...</div>
     </div>
 
-    <!-- Blocked Outside Network Screen -->
     <div id="netBlockedBox" class="net-blocked">
-      <div style="font-size:40px;">🚫</div>
-      <h3>Your not a registered student of Pragathi contact administrator</h3>
+      <div style="font-size:38px;">ℹ️</div>
+      <h3 id="blockedTitleText">No active Online Examination is open right now.</h3>
       <p id="blockedDetailText" style="font-size:13px; color:#7f1d1d; margin:8px 0 14px 0;"></p>
-      <a href="index.html" style="display:inline-block; padding:10px 18px; background:var(--navy); color:#fff; text-decoration:none; border-radius:8px; font-weight:700; font-size:13.5px;">← Return to College Home Page</a>
+      <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
+        <button type="button" onclick="window.location.reload()" style="padding:10px 18px; background:var(--green); color:#fff; border:none; border-radius:8px; font-weight:700; cursor:pointer;">🔄 Retry Connection</button>
+        <a href="index.html" style="display:inline-block; padding:10px 18px; background:var(--navy); color:#fff; text-decoration:none; border-radius:8px; font-weight:700; font-size:13.5px;">← Return to Home Page</a>
+      </div>
     </div>
 
-    <!-- Allowed Network: SATS Entry Form -->
     <div id="satsEntrySection" style="display:none;">
-      <div id="examBannerInfo" style="margin-top:10px; padding:8px 12px; background:#eff6ff; border:1px solid #bfdbfe; border-radius:8px; font-size:12.5px; font-weight:700; color:var(--navy);"></div>
+      <div id="examBannerInfo" style="margin-top:10px; padding:9px 12px; background:#eff6ff; border:1px solid #bfdbfe; border-radius:8px; font-size:12.5px; font-weight:700; color:var(--navy);"></div>
 
-      <div style="margin-top:16px; text-align:left;">
-        <label style="font-size:12px; font-weight:800; color:#334155; text-transform:uppercase;">Enter Your Student SATS Number *</label>
-        <div class="sats-input-row">
-          <input type="text" id="satsInput" class="sats-input" placeholder="e.g. 179937017"
-                 onkeydown="if(event.key==='Enter'){ verifySatsNumber(); }" />
-          <button type="button" id="checkSatsBtn" class="verify-btn" onclick="verifySatsNumber()">🔍 Check SATS</button>
+      <div id="gateFormGrid" class="gate-form-grid">
+        <div id="pinInputWrap">
+          <label class="gate-lbl" for="pinInput">🔑 Exam PIN *</label>
+          <input type="text" id="pinInput" class="sats-input" inputmode="numeric" maxlength="6" placeholder="4-digit PIN" autocomplete="off"
+                 onkeydown="if(event.key==='Enter'){ document.getElementById('satsInput').focus(); }" />
         </div>
-        <div id="satsErrorMsg"></div>
+        <div>
+          <label class="gate-lbl" for="satsInput">Student SATS Number *</label>
+          <input type="text" id="satsInput" class="sats-input" inputmode="numeric" placeholder="e.g. 014624167" autocomplete="off"
+                 onkeydown="if(event.key==='Enter'){ verifySatsNumber(); }" />
+        </div>
       </div>
+
+      <button type="button" id="checkSatsBtn" class="verify-btn" onclick="verifySatsNumber()">🔍 Verify Details &amp; Load Question Paper</button>
+      <div id="satsErrorMsg"></div>
 
       <div id="verifiedBox">
         <div style="font-size:12px; font-weight:800; color:var(--green); text-transform:uppercase; margin-bottom:8px;">
@@ -225,7 +238,7 @@
 
         <div id="resumeBanner" style="display:none; margin-top:10px; padding:10px 12px; background:#eff6ff; border:1.5px solid #2563eb; border-radius:8px; color:#1e40af; font-size:13px; font-weight:800;"></div>
         <button type="button" id="gateStartBtn" class="start-btn" onclick="enterFullScreenAndStart()">
-          ✅ Verify &amp; Enter Examination
+          ✅ Confirm &amp; Enter Examination
         </button>
       </div>
     </div>
@@ -295,40 +308,48 @@
       </div>
       <div id="paletteGrid" class="palette-grid"></div>
       <button type="button" id="submitExamBtn" class="submit-btn" onclick="submitExamination(false)">✅ Submit Final Examination</button>
+      <div id="submitRetryNote"></div>
     </div>
   </div>
 </div>
 
-<!-- Post-Submission Result Box -->
+<!-- Post-Submission Confirmation (Score & Rank Hidden Here — Shown in Results -> Weekly Test Result!) -->
 <div id="resultScreen">
   <div style="font-size:12px; font-weight:800; color:var(--navy); font-family:var(--serif);">DECCAN EDUCATION SOCIETY (R.)</div>
   <div style="font-size:22px; font-weight:900; color:var(--maroon); margin-bottom:8px; font-family:var(--serif);">PRAGATHI P.U. COLLEGE, GURUMATKAL</div>
-  <div style="font-size:42px;">🎉</div>
+  <div style="font-size:46px; margin-top:4px;">✅</div>
   <h2 style="margin:6px 0 4px 0; color:var(--green);">Examination Submitted Successfully!</h2>
-  <p id="resStudentLine" style="color:#475569; font-weight:700;"></p>
+  <p id="resStudentLine" style="color:#334155; font-weight:700; font-size:15px;"></p>
 
   <div class="score-grid">
-    <div class="score-tile"><div class="stat-lbl">Attempted</div><div id="resAttempted" class="big" style="color:var(--navy);">0</div></div>
-    <div class="score-tile"><div class="stat-lbl">Correct</div><div id="resCorrect" class="big" style="color:var(--green);">0</div></div>
-    <div class="score-tile"><div class="stat-lbl">Wrong</div><div id="resWrong" class="big" style="color:#e11d48;">0</div></div>
-    <div class="score-tile" style="background:#eef2ff; border-color:#818cf8;">
-      <div class="stat-lbl" style="color:#3730a3;">Total Score</div>
-      <div id="resTotalScore" class="big" style="color:#3730a3;">0</div>
+    <div class="score-tile">
+      <div class="stat-lbl">Examination</div>
+      <div id="resExamName" class="big" style="font-size:16px; color:var(--navy);">—</div>
+    </div>
+    <div class="score-tile">
+      <div class="stat-lbl">Questions Answered</div>
+      <div id="resAttempted" class="big" style="color:var(--navy);">0</div>
+    </div>
+    <div class="score-tile" style="background:#f0fdf4; border-color:#86efac;">
+      <div class="stat-lbl" style="color:#166534;">Submission Status</div>
+      <div class="big" style="font-size:16px; color:#15803d;">Saved Securely</div>
     </div>
   </div>
 
-  <div id="resSubjBreakdown" style="background:#f8fafc; padding:14px; border-radius:10px; border:1px solid #e2e8f0; font-size:14px; font-weight:700; color:#334155; margin-bottom:18px;"></div>
+  <div style="background:#eff6ff; padding:15px 18px; border-radius:10px; border:1.5px solid #93c5fd; font-size:14.5px; font-weight:700; color:#1e3a8a; margin-bottom:20px; line-height:1.55;">
+    🏆 Your answer sheet has been recorded safely.<br>
+    Your official <b>Score Card, Class Rank, and Question-by-Question Answer Key</b> will be published on the <b>Results → Weekly Test Result</b> portal by the college.
+  </div>
   <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
-    <a href="index.html" style="padding:10px 20px; border-radius:8px; background:var(--navy); color:#fff; text-decoration:none; font-weight:700;">🏠 Back to Home Page</a>
-    <button type="button" onclick="resetForNextStudent()" style="padding:10px 20px; border-radius:8px; border:1px solid #cbd5e1; background:#f1f5f9; font-weight:700; cursor:pointer;">🔄 Next Student on This PC</button>
+    <a href="weekly-test-result.html" style="padding:11px 22px; border-radius:8px; background:var(--green); color:#fff; text-decoration:none; font-weight:800;">🏆 Open Weekly Test Result Portal</a>
+    <a href="index.html" style="padding:11px 20px; border-radius:8px; background:var(--navy); color:#fff; text-decoration:none; font-weight:700;">🏠 Back to Home Page</a>
+    <button type="button" onclick="resetForNextStudent()" style="padding:11px 20px; border-radius:8px; border:1px solid #cbd5e1; background:#f1f5f9; font-weight:700; cursor:pointer;">🔄 Next Student on This PC</button>
   </div>
 </div>
 
 <script>
-  // ============================================================================
-  // PASTE YOUR DEPLOYED GOOGLE APPS SCRIPT WEB APP URL BELOW:
-  // ============================================================================
   const EXAM_API_URL = "https://script.google.com/macros/s/AKfycbxpc6cTq78vPJ37zL05SMysrn4B6bnAPzxfOoz6iOTYV9muJWmZOqTd1qCUTEnaWAO0/exec";
+  const WEEKLY_RESULT_API_URL = "https://script.google.com/macros/s/AKfycbwKcUZlSB6Dry2twvmPiT2gXS7dOcd0J3AoqNxU3arFuYECnQEdHj_OMyDQE5ZXXLscYw/exec";
 
   let EXAM_CFG = null;
   let MASTER_QUESTIONS = [];
@@ -339,52 +360,61 @@
   let currentSubjFilter = "ALL";
   let examActive = false;
   let violationLock = false;
+  let hbTimerId = null;
 
-  async function callBackend(payload) {
-    if (!EXAM_API_URL || EXAM_API_URL.startsWith("PASTE_")) {
-      throw new Error("Google Apps Script Web App URL is not configured yet.");
+  async function callBackend(payload, timeoutMs = 22000) {
+    const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+    const tId = ctrl ? setTimeout(() => ctrl.abort(), timeoutMs) : null;
+    try {
+      const resp = await fetch(EXAM_API_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(payload),
+        signal: ctrl ? ctrl.signal : undefined
+      });
+      if (!resp.ok) throw new Error("Server busy (HTTP " + resp.status + ")");
+      return await resp.json();
+    } catch (err) {
+      if (err && err.name === "AbortError") throw new Error("Server took too long to respond (timeout)");
+      throw err;
+    } finally {
+      if (tId) clearTimeout(tId);
     }
-    const resp = await fetch(EXAM_API_URL, {
-      method: "POST",
-      headers: { "Content-Type": "text/plain;charset=utf-8" },
-      body: JSON.stringify(payload)
-    });
-    return await resp.json();
   }
 
-  async function getClientPublicIP() {
-    const endpoints = [
-      "https://api.ipify.org?format=json",
-      "https://api64.ipify.org?format=json",
-      "https://ipwho.is/"
-    ];
-    for (const url of endpoints) {
+  async function callBackendWithRetry(payload, maxTries = 3, onRetry = null) {
+    let lastErr = null;
+    for (let attempt = 1; attempt <= maxTries; attempt++) {
       try {
-        const r = await fetch(url, { cache: "no-store" });
-        const d = await r.json();
-        if (d && d.ip) return String(d.ip).trim();
-      } catch (e) {}
+        return await callBackend(payload, 24000);
+      } catch (err) {
+        lastErr = err;
+        if (attempt < maxTries) {
+          const waitMs = Math.min(6000, 1200 * attempt + Math.floor(Math.random() * 600));
+          if (onRetry) onRetry(attempt, maxTries, waitMs);
+          await new Promise(r => setTimeout(r, waitMs));
+        }
+      }
     }
-    return "";
+    throw lastErr || new Error("Unable to reach exam server");
   }
 
-  // Step 1: Verify Student Internet IP on Page Load
+  // Step 1: Instant Exam Status Check on Page Load (Zero slow third-party IP lookups!)
   window.addEventListener("DOMContentLoaded", async () => {
     const chkBox = document.getElementById("netCheckingBox");
     const blkBox = document.getElementById("netBlockedBox");
     const satsSec = document.getElementById("satsEntrySection");
 
     try {
-      const clientIp = await getClientPublicIP();
-      const res = await callBackend({ action: "checkStudentAccess", client_ip: clientIp });
-
+      const res = await callBackendWithRetry({ action: "getExamStatus" }, 3);
       chkBox.style.display = "none";
-      if (!res.ok) {
+
+      if (!res || !res.ok) {
         blkBox.style.display = "block";
-        blkBox.querySelector("h3").innerText = res.message || "Your not a registered student of Pragathi contact administrator";
-        if (res.detected_ip) {
-          document.getElementById("blockedDetailText").innerText =
-            "Detected Network IP: " + res.detected_ip + " (Outside Authorized College Network)";
+        document.getElementById("blockedTitleText").innerText =
+          (res && res.message) || "No active Online Examination is currently open.";
+        if (res && res.detected_ip) {
+          document.getElementById("blockedDetailText").innerText = "Detected IP: " + res.detected_ip;
         }
         return;
       }
@@ -392,13 +422,19 @@
       EXAM_CFG = res.config;
       document.getElementById("examBannerInfo").innerText =
         `${EXAM_CFG.exam_name} (${EXAM_CFG.exam_type})  |  Class: ${EXAM_CFG.exam_class}  |  Dt: ${EXAM_CFG.exam_date}  |  ${EXAM_CFG.total_questions} MCQs (${EXAM_CFG.max_marks} Marks)`;
+
+      const needPin = Boolean(EXAM_CFG.require_pin);
+      document.getElementById("pinInputWrap").style.display = needPin ? "block" : "none";
+      document.getElementById("gateFormGrid").classList.toggle("no-pin", !needPin);
+
       satsSec.style.display = "block";
-      document.getElementById("satsInput").focus();
+      if (needPin) document.getElementById("pinInput").focus();
+      else document.getElementById("satsInput").focus();
     } catch (err) {
       chkBox.style.display = "none";
       blkBox.style.display = "block";
-      blkBox.querySelector("h3").innerText = "Your not a registered student of Pragathi contact administrator";
-      document.getElementById("blockedDetailText").innerText = err.message;
+      document.getElementById("blockedTitleText").innerText = "Could not connect to the Exam Server right now.";
+      document.getElementById("blockedDetailText").innerText = "Please check your internet connection and click Retry Connection. (" + err.message + ")";
     }
   });
 
@@ -420,7 +456,11 @@
   }
 
   async function verifySatsNumber() {
-    const rawSats = document.getElementById("satsInput").value.trim();
+    const needPin = Boolean(EXAM_CFG && EXAM_CFG.require_pin);
+    const pinVal = needPin ? document.getElementById("pinInput").value.trim() : "";
+    // Preserve exact SATS string including leading zeros like "014624167"
+    const rawSats = document.getElementById("satsInput").value.trim().replace(/\s+/g, "");
+
     const errEl = document.getElementById("satsErrorMsg");
     const boxEl = document.getElementById("verifiedBox");
     const resumeEl = document.getElementById("resumeBanner");
@@ -433,28 +473,53 @@
     verifiedStudent = null;
     savedServerSession = null;
 
-    if (!rawSats) {
-      errEl.innerText = "⚠️ Please enter your SATS Number first.";
+    if (needPin && !pinVal) {
+      errEl.innerText = "⚠️ Please enter the 4-digit Exam Access PIN shown on the lab board.";
       errEl.style.display = "block";
+      document.getElementById("pinInput").focus();
+      return;
+    }
+    if (!rawSats) {
+      errEl.innerText = "⚠️ Please enter your SATS Number.";
+      errEl.style.display = "block";
+      document.getElementById("satsInput").focus();
       return;
     }
 
     chkBtn.disabled = true;
-    chkBtn.innerText = "⏳ Checking...";
+    chkBtn.innerText = "⏳ Verifying & Loading Paper...";
 
     try {
-      const data = await callBackend({ action: "verifySats", sats: rawSats });
+      const data = await callBackendWithRetry(
+        { action: "verifySats", sats: rawSats, pin: pinVal },
+        3,
+        (att, max) => { chkBtn.innerText = `⏳ Server busy — retrying (${att}/${max})...`; }
+      );
       chkBtn.disabled = false;
-      chkBtn.innerText = "🔍 Check SATS";
+      chkBtn.innerText = "🔍 Verify Details & Load Question Paper";
+
+      if (data.status === "wrong_pin") {
+        errEl.innerText = "🔑 " + (data.error || "Incorrect Exam Access PIN. Ask your invigilator for the 4-digit PIN.");
+        errEl.style.display = "block";
+        document.getElementById("pinInput").select();
+        return;
+      }
+
+      if (data.status === "exam_closed") {
+        errEl.innerText = "🛑 " + (data.error || "This examination has been closed by the invigilator.");
+        errEl.style.display = "block";
+        return;
+      }
 
       if (data.status === "already_submitted") {
-        errEl.innerText = `✅ ${data.student.student_name} (SATS: ${data.student.sats_no}) has ALREADY submitted this exam. Score: ${data.total_score}/${data.max_marks}.`;
+        errEl.innerText = `✅ ${data.student.student_name} (SATS: ${data.student.sats_no}) has ALREADY submitted this exam. Please check Results → Weekly Test Result once published for your Score Card & Class Rank.`;
         errEl.style.display = "block";
         return;
       }
 
       if (data.ok && data.status === "found") {
         verifiedStudent = data.student;
+        if (data.config) EXAM_CFG = data.config;
         MASTER_QUESTIONS = data.questions || [];
         IMAGES = data.images || {};
 
@@ -467,103 +532,74 @@
 
         if (data.saved_session) {
           savedServerSession = data.saved_session;
-          const ansCnt = Object.keys(savedServerSession.responses || {}).length;
-          const remStr = formatTime(savedServerSession.remaining_seconds);
-          resumeEl.innerText = `🔄 Previous Session Restored! Answered: ${ansCnt}/${MASTER_QUESTIONS.length} | Time Left: ${remStr}`;
+        }
+        // Check local browser recovery first
+        const localSaved = loadLocalStateForStudent(verifiedStudent.sats_no);
+        if (localSaved) {
+          const ansCnt = Object.keys(localSaved.responses || {}).length;
+          resumeEl.innerText = `🔄 Local Session Found on this PC! Answered: ${ansCnt}/${MASTER_QUESTIONS.length} | Time Left: ${formatTime(localSaved.remainingSeconds)}`;
           resumeEl.style.display = "block";
-          startBtn.innerText = "🔄 Resume Examination From Where You Stopped";
+          startBtn.innerText = "🔄 Resume Examination";
+          startBtn.style.background = "#1F3864";
+        } else if (savedServerSession) {
+          resumeEl.innerText = `🔄 Active Session Resumed! Time Left: ${formatTime(savedServerSession.remaining_seconds)}`;
+          resumeEl.style.display = "block";
+          startBtn.innerText = "🔄 Resume Examination";
           startBtn.style.background = "#1F3864";
         } else {
-          startBtn.innerText = "✅ Verify & Enter Examination";
+          startBtn.innerText = "✅ Confirm & Enter Examination";
           startBtn.style.background = "#0E9F48";
         }
         boxEl.style.display = "block";
       } else {
-        errEl.innerText = "❌ SATS Number not found in Pragathi Master Database. Please check and try again.";
+        errEl.innerText = "❌ " + (data.error || "SATS Number not found in Pragathi Master Database. Please double-check your digits.");
         errEl.style.display = "block";
       }
     } catch (e) {
       chkBtn.disabled = false;
-      chkBtn.innerText = "🔍 Check SATS";
-      errEl.innerText = "⚠️ Server error: " + e.message;
+      chkBtn.innerText = "🔍 Verify Details & Load Question Paper";
+      // NEVER falsely say "Incorrect SATS" on a network error!
+      errEl.innerText = "⚠️ Network / Server busy (" + e.message + "). Your SATS was NOT rejected — please wait 3 seconds and click Verify again.";
       errEl.style.display = "block";
     }
+  }
+
+  function normSatsKey(v) {
+    return String(v || "").trim().replace(/\s+/g, "").replace(/^0+/, "") || "0";
   }
 
   function getStorageKey() {
     return "PRAGATHI_WEB_EXAM_" + (EXAM_CFG ? EXAM_CFG.exam_id : "ACTIVE");
   }
 
-  function rebuildOrderFromCompact(compactOrder) {
-    const qMap = {};
-    MASTER_QUESTIONS.forEach(q => { qMap[q.id] = q; });
-    const rebuilt = [];
-    compactOrder.forEach((entry, idx) => {
-      const q = qMap[entry[0]];
-      if (!q) return;
-      const optMap = {};
-      q.options.forEach(o => { optMap[o.key] = o; });
-      const orderedOpts = (entry[1] || ["A", "B", "C", "D"]).map(k => optMap[k]).filter(Boolean);
-      rebuilt.push({
-        displayNo: idx + 1,
-        id: q.id,
-        paper_qno: q.paper_qno,
-        orig_qno: q.orig_qno,
-        subject: q.subject,
-        q_html: q.q_html,
-        img: q.img,
-        shuffledOptions: orderedOpts.length === 4 ? orderedOpts : q.options
-      });
-    });
-    return rebuilt.length === MASTER_QUESTIONS.length ? rebuilt : null;
-  }
-
-  function getCompactOrder(shuffledOrder) {
-    return shuffledOrder.map(item => [item.id, item.shuffledOptions.map(o => o.key)]);
+  function loadLocalStateForStudent(satsNo) {
+    try {
+      const saved = localStorage.getItem(getStorageKey());
+      if (!saved) return null;
+      const parsed = JSON.parse(saved);
+      if (parsed && parsed.student && normSatsKey(parsed.student.sats_no) === normSatsKey(satsNo) &&
+          parsed.shuffledOrder && parsed.shuffledOrder.length === MASTER_QUESTIONS.length) {
+        return parsed;
+      }
+    } catch (e) {}
+    return null;
   }
 
   function initOrRestoreExamState(student) {
     const durationSec = Number(EXAM_CFG.duration_min || 120) * 60;
 
-    // 1. Priority: Restore from Google Drive Server Session (works after PC shutdown or switching systems)
-    if (savedServerSession) {
-      let restoredOrder = null;
-      if (savedServerSession.compact_order && savedServerSession.compact_order.length === MASTER_QUESTIONS.length) {
-        restoredOrder = rebuildOrderFromCompact(savedServerSession.compact_order);
+    // 1. Restore from browser localStorage if same exam & student (keeps exact answers & order!)
+    const localSaved = loadLocalStateForStudent(student.sats_no);
+    if (localSaved) {
+      if (savedServerSession && savedServerSession.remaining_seconds < localSaved.remainingSeconds) {
+        localSaved.remainingSeconds = savedServerSession.remaining_seconds;
       }
-      if (!restoredOrder) {
-        restoredOrder = shuffleArray(MASTER_QUESTIONS).map((q, idx) => ({
-          displayNo: idx + 1,
-          id: q.id, paper_qno: q.paper_qno, orig_qno: q.orig_qno,
-          subject: q.subject, q_html: q.q_html, img: q.img,
-          shuffledOptions: shuffleArray(q.options)
-        }));
-      }
-      examState = {
-        student: student,
-        remainingSeconds: savedServerSession.remaining_seconds,
-        violations: savedServerSession.violations || 0,
-        shuffledOrder: restoredOrder,
-        responses: savedServerSession.responses || {}
-      };
+      examState = localSaved;
       saveLocalState();
       return;
     }
 
-    // 2. Fallback: Restore from browser localStorage
-    const saved = localStorage.getItem(getStorageKey());
-    if (saved) {
-      try {
-        const parsed = JSON.parse(saved);
-        if (parsed && parsed.student && parsed.student.sats_no === student.sats_no &&
-            parsed.shuffledOrder && parsed.shuffledOrder.length === MASTER_QUESTIONS.length) {
-          examState = parsed;
-          return;
-        }
-      } catch (e) {}
-    }
-
-    // 3. Brand new exam session (Unique Question + Option Shuffling per student)
+    // 2. Brand new shuffled paper for this student
     const shuffled = shuffleArray(MASTER_QUESTIONS).map((q, idx) => ({
       displayNo: idx + 1,
       id: q.id,
@@ -577,8 +613,8 @@
 
     examState = {
       student: student,
-      remainingSeconds: durationSec,
-      violations: 0,
+      remainingSeconds: savedServerSession ? Math.min(durationSec, savedServerSession.remaining_seconds) : durationSec,
+      violations: savedServerSession ? (savedServerSession.violations || 0) : 0,
       shuffledOrder: shuffled,
       responses: {}
     };
@@ -586,7 +622,9 @@
   }
 
   function saveLocalState() {
-    if (examState) localStorage.setItem(getStorageKey(), JSON.stringify(examState));
+    if (examState) {
+      try { localStorage.setItem(getStorageKey(), JSON.stringify(examState)); } catch (e) {}
+    }
   }
 
   async function requestBrowserFullScreen() {
@@ -611,6 +649,17 @@
     });
   }
 
+  function scheduleNextHeartbeat() {
+    if (hbTimerId) clearTimeout(hbTimerId);
+    if (!examActive) return;
+    // Randomized 60-90 second interval so 50 lab PCs never collide!
+    const delayMs = 60000 + Math.floor(Math.random() * 30000);
+    hbTimerId = setTimeout(() => {
+      sendHeartbeat();
+      scheduleNextHeartbeat();
+    }, delayMs);
+  }
+
   async function enterFullScreenAndStart() {
     if (!verifiedStudent || !EXAM_CFG) {
       alert("⚠️ Please verify your SATS Number first.");
@@ -633,7 +682,8 @@
     document.getElementById("satsGate").style.display = "none";
     examActive = true;
     renderExam();
-    sendHeartbeat(true);
+    sendHeartbeat(); // Single initial login ping
+    scheduleNextHeartbeat();
   }
 
   function recordViolation(reason) {
@@ -643,7 +693,7 @@
     examState.violations = (examState.violations || 0) + 1;
     saveLocalState();
     document.getElementById("topViolationBadge").innerText = examState.violations;
-    sendHeartbeat(true);
+    sendHeartbeat();
 
     if (examState.violations >= 3) {
       alert("🚫 MAXIMUM SECURITY VIOLATIONS (3/3)! Auto-submitting your examination.");
@@ -718,20 +768,17 @@
     updatePaletteAndStats();
   }
 
+  // Zero network calls on option click — saves instantly to localStorage!
   function selectAnswer(qId, optKey) {
-    const qObj = MASTER_QUESTIONS.find(q => q.id === qId);
-    const optObj = qObj ? qObj.options.find(o => o.key === optKey) : null;
-    examState.responses[qId] = { key: optKey, text: optObj ? optObj.text : "" };
+    examState.responses[qId] = optKey;
     saveLocalState();
     renderExam();
-    sendHeartbeat(true);
   }
 
   function clearAnswer(qId) {
     delete examState.responses[qId];
     saveLocalState();
     renderExam();
-    sendHeartbeat(true);
   }
 
   function updatePaletteAndStats() {
@@ -767,8 +814,9 @@
     renderExam();
   }
 
+  // Ultra-light RAM-only heartbeat (no responses array, no Drive writes!)
   let hbInFlight = false;
-  function sendHeartbeat(includeFullState = true) {
+  function sendHeartbeat() {
     if (!examState || !examActive || hbInFlight) return;
     hbInFlight = true;
     const payload = {
@@ -784,21 +832,14 @@
       answered: Object.keys(examState.responses).length,
       violations: examState.violations || 0
     };
-    if (includeFullState) {
-      payload.responses = examState.responses;
-      payload.compact_order = getCompactOrder(examState.shuffledOrder);
-    }
-    callBackend(payload).finally(() => { hbInFlight = false; });
+    callBackend(payload, 10000).catch(() => {}).finally(() => { hbInFlight = false; });
   }
 
   setInterval(() => {
     if (!examState || !examActive || document.getElementById("examScreen").style.display === "none") return;
     if (examState.remainingSeconds > 0) {
       examState.remainingSeconds--;
-      if (examState.remainingSeconds % 10 === 0) {
-        saveLocalState();
-        sendHeartbeat(true);
-      }
+      if (examState.remainingSeconds % 15 === 0) saveLocalState();
     } else {
       submitExamination(true);
     }
@@ -811,16 +852,26 @@
     if (!examState) return;
     if (!isAutoSubmit) {
       const answeredCount = Object.keys(examState.responses).length;
-      if (!confirm(`You have answered ${answeredCount} out of ${MASTER_QUESTIONS.length} questions.\n\nSubmit final examination to Google Drive now?`)) return;
+      if (!confirm(`You have answered ${answeredCount} out of ${MASTER_QUESTIONS.length} questions.\n\nSubmit final examination now?`)) return;
     }
 
     examActive = false;
+    if (hbTimerId) clearTimeout(hbTimerId);
     document.getElementById("violationModal").style.display = "none";
     const submitBtn = document.getElementById("submitExamBtn");
+    const retryNote = document.getElementById("submitRetryNote");
     submitBtn.disabled = true;
-    submitBtn.innerText = "⏳ Saving Result to Google Drive...";
+    submitBtn.innerText = "⏳ Submitting Answer Sheet...";
+    retryNote.style.display = "block";
+    retryNote.innerText = "Saving securely to Google Drive (please do not close this tab)...";
 
     const durationSec = Number(EXAM_CFG.duration_min || 120) * 60;
+    const compactResp = {};
+    for (const [qk, rv] of Object.entries(examState.responses || {})) {
+      const letter = (rv && typeof rv === "object") ? String(rv.key || "") : String(rv || "");
+      if (letter) compactResp[qk] = letter.trim().toUpperCase();
+    }
+
     const payload = {
       action: "submitExam",
       sats_no: examState.student.sats_no,
@@ -833,33 +884,49 @@
       violations: examState.violations || 0,
       remaining_seconds: examState.remainingSeconds,
       time_taken_min: Math.round((durationSec - examState.remainingSeconds) / 60),
-      responses: examState.responses
+      responses: compactResp
     };
 
     try {
-      const res = await callBackend(payload);
-      if (res.ok && res.status === "success") {
+      // Automatic 6-attempt resilient retry with progressive backoff
+      const res = await callBackendWithRetry(payload, 6, (att, max, waitMs) => {
+        submitBtn.innerText = `⏳ Retrying Submit (${att + 1}/${max})...`;
+        retryNote.innerText = `Server busy with other students — automatically retrying in ${(waitMs/1000).toFixed(1)}s...`;
+      });
+
+      if (res && res.ok && res.status === "success") {
+        // Silent backup mirror to Weekly Result Portal staging (non-blocking)
+        try {
+          fetch(WEEKLY_RESULT_API_URL, {
+            method: "POST",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify({
+              action: "saveOnlineSubmission",
+              examId: String((EXAM_CFG && EXAM_CFG.exam_id) || ""),
+              examName: String((EXAM_CFG && EXAM_CFG.exam_name) || ""),
+              satsNo: String(payload.sats_no || "").trim(),
+              regNo: String(payload.reg_no || "").trim(),
+              studentName: String(payload.student_name || "").trim(),
+              responses: compactResp
+            })
+          }).catch(() => {});
+        } catch (eMirror) {}
+
         localStorage.removeItem(getStorageKey());
         document.getElementById("examScreen").style.display = "none";
         document.getElementById("resultScreen").style.display = "block";
         document.getElementById("resStudentLine").innerText =
-          `${payload.student_name}  |  SATS: ${payload.sats_no}  |  Roll No: ${payload.reg_no}`;
-        document.getElementById("resAttempted").innerText = `${res.attempted} / ${MASTER_QUESTIONS.length}`;
-        document.getElementById("resCorrect").innerText = `${res.correct}`;
-        document.getElementById("resWrong").innerText = `${res.wrong}`;
-        document.getElementById("resTotalScore").innerText = `${res.total_score} / ${res.max_marks}`;
-
-        let breakdownParts = [];
-        for (const [subj, sc] of Object.entries(res.subject_scores)) {
-          breakdownParts.push(`${subj}: <span style="color:var(--navy);">${sc}</span>`);
-        }
-        document.getElementById("resSubjBreakdown").innerHTML = breakdownParts.join(" &nbsp;|&nbsp; ");
+          `${payload.student_name}  |  SATS: ${payload.sats_no}  |  Roll No: ${payload.reg_no || "—"}`;
+        document.getElementById("resExamName").innerText =
+          `${(EXAM_CFG && EXAM_CFG.exam_name) || "Weekly Online Test"} (${(EXAM_CFG && EXAM_CFG.exam_type) || ""})`;
+        document.getElementById("resAttempted").innerText = `${Object.keys(compactResp).length} / ${MASTER_QUESTIONS.length}`;
       } else {
-        throw new Error(res.error || "Unknown submission error");
+        throw new Error((res && res.error) || "Unknown submission error");
       }
     } catch (err) {
       examActive = true;
-      alert("⚠️ Could not reach Google Drive server! Do NOT close this window. Call invigilator.\n" + err.message);
+      retryNote.style.display = "none";
+      alert("⚠️ Could not complete submission after 6 automatic attempts (" + err.message + ").\nYour answers are still safely stored on this PC. Click 'Submit Final Examination' again or call the invigilator.");
       submitBtn.disabled = false;
       submitBtn.innerText = "✅ Submit Final Examination";
     }

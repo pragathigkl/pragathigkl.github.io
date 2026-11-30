@@ -207,19 +207,21 @@
   <!-- STEP 2: INVIGILATOR ONLINE EXAM MODULE -->
   <div id="invigilatorSection" style="display:none;">
     <div class="module-tabs">
-      <button type="button" id="tabSetupBtn" class="m-tab active" onclick="switchModuleTab('setup')">⚙️ 1. Online Exam Setup (Excel &amp; IP Lock)</button>
+      <button type="button" id="tabSetupBtn" class="m-tab active" onclick="switchModuleTab('setup')">⚙️ 1. Online Exam Setup (Excel &amp; Exam PIN)</button>
       <button type="button" id="tabDashBtn" class="m-tab" onclick="switchModuleTab('dashboard')">📊 2. Live Invigilator Dashboard &amp; Results</button>
     </div>
 
     <!-- TAB 1: ONLINE EXAM SETUP -->
     <div id="setupPanel" class="panel-card">
-      <div class="ip-banner">
+      <div class="ip-banner" style="background:#f0fdf4; border-color:#16a34a;">
         <div>
-          <div style="font-size:11.5px; font-weight:800; color:#1e40af; text-transform:uppercase;">🌐 Auto-Detected College Internet IP Address:</div>
-          <div id="detectedIpDisplay" style="font-size:22px; font-weight:900; color:var(--navy); font-family:monospace; margin-top:2px;">Detecting IP...</div>
-          <div style="font-size:12px; color:#475569;">Only students connected to this Internet IP can enter the exam (unless you add remote IPs or enable Open Mode).</div>
+          <div style="font-size:11.5px; font-weight:800; color:#166534; text-transform:uppercase;">🔑 Instant 4-Digit Exam Access PIN (Zero IP Delays · Option A High-Speed Mode):</div>
+          <div style="display:flex; align-items:center; gap:12px; margin-top:4px; flex-wrap:wrap;">
+            <span id="setupPinPreview" style="font-size:26px; font-weight:900; color:var(--navy); font-family:monospace; letter-spacing:4px; background:#fff; padding:2px 12px; border-radius:8px; border:2px solid #16a34a;">4829</span>
+            <span style="font-size:12.5px; color:#334155;">Write this 4-digit PIN on the lab board when starting the exam. Students log in instantly (&lt;1 sec) with zero IP errors!</span>
+          </div>
         </div>
-        <button type="button" class="btn btn-blue" onclick="autoFetchCollegeIP()">🔄 Re-Fetch My IP</button>
+        <button type="button" class="btn btn-green" onclick="generateRandomPin()">🎲 Generate New PIN</button>
       </div>
 
       <div style="background:#fefce8; border:1.5px solid #eab308; border-radius:12px; padding:12px 16px; margin-bottom:16px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
@@ -283,11 +285,11 @@
         </div>
 
         <div class="inp-group">
-          <label>8. Allowed Internet IP Address(es) * <small style="font-weight:500; color:#64748b;">(Comma-separated for remote IPs)</small></label>
-          <input type="text" id="allowedIpsInput" placeholder="e.g. 162.120.184.12" />
+          <label>8. 4-Digit Exam Access PIN * <small style="font-weight:500; color:#64748b;">(Students enter this PIN + SATS No.)</small></label>
+          <input type="text" id="accessPinInput" maxlength="6" placeholder="e.g. 4829" oninput="document.getElementById('setupPinPreview').innerText = this.value.trim() || '----'" />
           <label style="display:flex; align-items:center; gap:8px; margin-top:8px; font-size:12.5px; color:var(--maroon); cursor:pointer; text-transform:none;">
             <input type="checkbox" id="remoteOpenChk" style="width:auto;" />
-            Allow Remote Students from Any Internet IP (Open Mode)
+            Open Mode (No PIN required — SATS Number only)
           </label>
         </div>
       </div>
@@ -312,6 +314,7 @@
 
           <div style="display:flex; gap:9px; flex-wrap:wrap;">
             <button type="button" id="btnPublishOnlineWeb" class="btn btn-gold" style="box-shadow:0 2px 8px rgba(0,0,0,.25);" onclick="publishOnlineExamToWebsite()">🚀 Publish to Website (Weekly Result)</button>
+            <label class="btn btn-primary" style="border:1px solid #93c5fd; cursor:pointer;" title="Optional: Attach Question Paper Excel if exam was started on another PC so students see full Questions & Options in their Report Card">📎 Attach Q-Paper (.xlsx)<input type="file" id="dashQPaperFile" accept=".xlsx,.xls" hidden onchange="attachDashQuestionPaper(this)"></label>
             <button type="button" class="btn btn-red" onclick="generateAndDownloadMarklistPDF()">📄 Download Result Sheet (PDF)</button>
             <button type="button" class="btn btn-green" onclick="downloadResultsExcel()">📥 Download Excel (.xlsx)</button>
             <button type="button" class="btn btn-blue" onclick="openKdeModal()">📱 Send Results to Parents (KDE Connect)</button>
@@ -320,14 +323,15 @@
           </div>
         </div>
 
-        <!-- Live Remote IP Update Bar -->
+        <!-- Live Exam PIN Control Bar -->
         <div style="margin-top:14px; padding-top:12px; border-top:1px solid rgba(255,255,255,0.18); display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
-          <span style="font-size:12px; font-weight:700; color:var(--gold);">🌐 Allowed Internet IP(s):</span>
-          <input type="text" id="dashAllowedIps" style="padding:6px 10px; border-radius:7px; border:none; font-weight:700; font-size:13px; width:260px;" />
+          <span style="font-size:12.5px; font-weight:800; color:var(--gold);">🔑 Active Exam PIN:</span>
+          <input type="text" id="dashAccessPin" maxlength="6" style="padding:6px 12px; border-radius:7px; border:2px solid var(--gold); font-weight:900; font-size:15px; font-family:monospace; letter-spacing:3px; width:110px; text-align:center;" />
           <label style="font-size:12px; font-weight:700; display:flex; align-items:center; gap:5px; cursor:pointer;">
-            <input type="checkbox" id="dashRemoteOpenChk" /> Remote / Open Mode (All IPs)
+            <input type="checkbox" id="dashRemoteOpenChk" /> Open Mode (No PIN)
           </label>
-          <button type="button" class="btn btn-blue" style="padding:6px 12px; font-size:12px;" onclick="updateLiveAllowedIps()">💾 Update IP Rule</button>
+          <button type="button" class="btn btn-blue" style="padding:6px 12px; font-size:12px;" onclick="updateLiveAccessRule()">💾 Update PIN</button>
+          <button type="button" class="btn btn-primary" style="padding:6px 12px; font-size:12px; border:1px solid #93c5fd;" onclick="refreshDashboardData()">🔄 Refresh Now</button>
           <button type="button" class="btn btn-red" style="padding:6px 12px; font-size:12px; margin-left:auto;" onclick="endActiveExam()">🛑 End Exam</button>
         </div>
         <div id="onlinePubStatus" style="display:none; margin-top:10px; padding:9px 13px; border-radius:7px; font-size:13px; font-weight:700;"></div>
@@ -519,7 +523,7 @@ Total: {total_marks}/{max_marks} ({percentage}%) | Rank: {rank}</textarea>
         ADMIN_PASSCODE = "PRAGATHI@KY0434";
         document.getElementById("loginSection").style.display = "none";
         document.getElementById("invigilatorSection").style.display = "block";
-        autoFetchCollegeIP();
+        generateRandomPin();
         refreshDashboardData();
       }
     } catch (e) {}
@@ -542,28 +546,13 @@ Total: {total_marks}/{max_marks} ({percentage}%) | Rank: {rank}</textarea>
     return await resp.json();
   }
 
-  async function autoFetchCollegeIP() {
-    const disp = document.getElementById("detectedIpDisplay");
-    const inp = document.getElementById("allowedIpsInput");
-    disp.innerText = "Fetching public internet IP...";
-    const endpoints = [
-      "https://api.ipify.org?format=json",
-      "https://api64.ipify.org?format=json",
-      "https://ipwho.is/"
-    ];
-    for (const url of endpoints) {
-      try {
-        const r = await fetch(url, { cache: "no-store" });
-        const d = await r.json();
-        if (d && d.ip) {
-          disp.innerText = d.ip;
-          inp.value = d.ip;
-          return d.ip;
-        }
-      } catch (e) {}
-    }
-    disp.innerText = "Could not auto-detect (Enter IP manually)";
-    return "";
+  function generateRandomPin() {
+    const pin = String(Math.floor(1000 + Math.random() * 9000));
+    const inp = document.getElementById("accessPinInput");
+    const prev = document.getElementById("setupPinPreview");
+    if (inp) inp.value = pin;
+    if (prev) prev.innerText = pin;
+    return pin;
   }
 
   async function loginInvigilator() {
@@ -589,7 +578,7 @@ Total: {total_marks}/{max_marks} ({percentage}%) | Rank: {rank}</textarea>
         ADMIN_PASSCODE = pass;
         document.getElementById("loginSection").style.display = "none";
         document.getElementById("invigilatorSection").style.display = "block";
-        autoFetchCollegeIP();
+        generateRandomPin();
         refreshDashboardData();
       } else {
         msgEl.innerText = "❌ " + (res.error || "Invalid Passcode");
@@ -937,6 +926,7 @@ Total: {total_marks}/{max_marks} ({percentage}%) | Rank: {rank}</textarea>
         const rawD = String(row[5] || "").trim();
         const diagCell = String(row[6] || "").trim();
         const ansLetter = String(row[7] || "").trim().toUpperCase();
+        const rawExp = row.length >= 9 ? String(row[8] || "").trim() : "";
 
         if (!rawQ || !["A", "B", "C", "D"].includes(ansLetter)) continue;
 
@@ -958,8 +948,10 @@ Total: {total_marks}/{max_marks} ({percentage}%) | Rank: {rank}</textarea>
           id: qId,
           orig_qno: qNoOrig || String(subjCount),
           subject: subjName,
+          q_text: rawQ,
           q_html: formatScientificHtml(rawQ),
           ans_letter: ansLetter,
+          exp_html: rawExp ? formatScientificHtml(rawExp) : "",
           options: [
             { key: "A", text: rawA, html: formatScientificHtml(rawA) },
             { key: "B", text: rawB, html: formatScientificHtml(rawB) },
@@ -986,7 +978,8 @@ Total: {total_marks}/{max_marks} ({percentage}%) | Rank: {rank}</textarea>
     const buf = await file.arrayBuffer();
     const wb = XLSX.read(buf, { type: "array" });
     const ws = wb.Sheets[wb.SheetNames[0]];
-    const rows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: "" });
+    // raw: false preserves exact formatted strings (including leading zeros like "014624167"!)
+    const rows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: "", raw: false });
 
     let headerIdx = 0;
     for (let i = 0; i < Math.min(15, rows.length); i++) {
@@ -1013,7 +1006,7 @@ Total: {total_marks}/{max_marks} ({percentage}%) | Rank: {rank}</textarea>
     const students = [];
     for (let r = headerIdx + 1; r < rows.length; r++) {
       const row = rows[r];
-      const rawSats = String(row[idxSats] || "").trim().replace(/\.0$/, "");
+      const rawSats = String(row[idxSats] || "").trim().replace(/\.0+$/, "").replace(/\s+/g, "");
       const name = String(row[idxName] || "").trim();
       if (!rawSats || !name) continue;
 
@@ -1050,7 +1043,7 @@ Total: {total_marks}/{max_marks} ({percentage}%) | Rank: {rank}</textarea>
     const examDate = document.getElementById("examDateInput").value.trim();
     const examClass = document.getElementById("examClassSelect").value;
     const durationMin = parseInt(document.getElementById("durationInput").value || "120", 10);
-    const allowedIps = document.getElementById("allowedIpsInput").value.trim();
+    const accessPin = document.getElementById("accessPinInput").value.trim();
     const remoteOpen = document.getElementById("remoteOpenChk").checked;
 
     const statusEl = document.getElementById("setupProgressMsg");
@@ -1059,8 +1052,8 @@ Total: {total_marks}/{max_marks} ({percentage}%) | Rank: {rank}</textarea>
     if (!qFile) { alert("⚠️ Please select the Question Paper Excel (.xlsx) file!"); return; }
     if (!mFile) { alert("⚠️ Please select the Student Master Database Excel (.xlsx) file!"); return; }
     if (!examName) { alert("⚠️ Please enter an Exam Name!"); return; }
-    if (!remoteOpen && !allowedIps) {
-      alert("⚠️ Please enter the College Internet IP Address (or check 'Allow Remote Students').");
+    if (!remoteOpen && !accessPin) {
+      alert("⚠️ Please enter a 4-digit Exam Access PIN (or check 'Open Mode').");
       return;
     }
 
@@ -1089,7 +1082,9 @@ Total: {total_marks}/{max_marks} ({percentage}%) | Rank: {rank}</textarea>
         duration_min: durationMin,
         correct_marks: examType === "NEET" ? 4 : 1,
         wrong_marks: examType === "NEET" ? -1 : 0,
-        allowed_ips: allowedIps,
+        access_mode: remoteOpen ? "OPEN" : "PIN",
+        access_pin: accessPin,
+        allowed_ips: "",
         remote_open_mode: remoteOpen,
         subjects: qData.subjects,
         subject_counts: qData.subjectCounts,
@@ -1103,6 +1098,28 @@ Total: {total_marks}/{max_marks} ({percentage}%) | Rank: {rank}</textarea>
 
       if (res.ok) {
         ACTIVE_CONFIG = res.config;
+        const paperBundle = {
+          exam_id: String((res.config && res.config.exam_id) || ""),
+          exam_name: examName,
+          questions: qData.questions,
+          images: qData.imagesDict
+        };
+        CACHED_ONLINE_PAPER = paperBundle;
+        try { await savePaperToLocalCache(paperBundle); } catch (e1) {}
+        // Also stage Question Paper + Diagrams in Weekly Result Drive Folder for cross-PC publishing
+        try {
+          fetch(WEEKLY_RESULT_API_URL, {
+            method: "POST",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify({
+              action: "saveOnlinePaper",
+              examId: paperBundle.exam_id,
+              examName: examName,
+              questions: qData.questions,
+              images: qData.imagesDict
+            })
+          }).catch(() => {});
+        } catch (e2) {}
         statusEl.style.color = "#0E9F48";
         statusEl.innerText = `✅ Exam '${examName}' is LIVE on Google Drive! Switching to Live Dashboard...`;
         setTimeout(() => switchModuleTab("dashboard"), 900);
@@ -1158,9 +1175,9 @@ Total: {total_marks}/{max_marks} ({percentage}%) | Rank: {rank}</textarea>
         sLink.style.display = "inline-flex";
       }
 
-      if (document.activeElement !== document.getElementById("dashAllowedIps")) {
-        document.getElementById("dashAllowedIps").value = ACTIVE_CONFIG.allowed_ips || "";
-        document.getElementById("dashRemoteOpenChk").checked = Boolean(ACTIVE_CONFIG.remote_open_mode);
+      if (document.activeElement !== document.getElementById("dashAccessPin")) {
+        document.getElementById("dashAccessPin").value = ACTIVE_CONFIG.access_pin || "";
+        document.getElementById("dashRemoteOpenChk").checked = Boolean(ACTIVE_CONFIG.remote_open_mode || ACTIVE_CONFIG.access_mode === "OPEN");
       }
 
       document.getElementById("cntTotal").innerText = CACHED_LIVE_STUDENTS.length;
@@ -1205,19 +1222,21 @@ Total: {total_marks}/{max_marks} ({percentage}%) | Rank: {rank}</textarea>
     if (document.getElementById("dashboardPanel").style.display === "block") {
       refreshDashboardData();
     }
-  }, 5000);
+  }, 8000);
 
-  async function updateLiveAllowedIps() {
-    const ips = document.getElementById("dashAllowedIps").value.trim();
+  async function updateLiveAccessRule() {
+    const pin = document.getElementById("dashAccessPin").value.trim();
     const remoteOpen = document.getElementById("dashRemoteOpenChk").checked;
+    if (!remoteOpen && !pin) { alert("⚠️ Enter a 4-digit PIN or check Open Mode."); return; }
     try {
       const res = await callBackend({
-        action: "updateAllowedIps",
+        action: "updateAccessRule",
         passcode: ADMIN_PASSCODE,
-        allowed_ips: ips,
+        access_mode: remoteOpen ? "OPEN" : "PIN",
+        access_pin: pin,
         remote_open_mode: remoteOpen
       });
-      if (res.ok) alert("✅ Network IP Access Rule Updated on Google Drive!");
+      if (res.ok) alert(remoteOpen ? "✅ Exam switched to Open Mode (No PIN)." : `✅ Exam Access PIN updated to: ${pin}`);
     } catch (e) {
       alert("❌ Error: " + e.message);
     }
@@ -1405,6 +1424,69 @@ Total: {total_marks}/{max_marks} ({percentage}%) | Rank: {rank}</textarea>
   }
 
   const WEEKLY_RESULT_API_URL = "https://script.google.com/macros/s/AKfycbwKcUZlSB6Dry2twvmPiT2gXS7dOcd0J3AoqNxU3arFuYECnQEdHj_OMyDQE5ZXXLscYw/exec";
+  let CACHED_ONLINE_PAPER = null;
+
+  function openPaperCacheDb() {
+    return new Promise((res, rej) => {
+      const req = indexedDB.open("PragathiOnlinePaperCacheDB", 1);
+      req.onupgradeneeded = e => {
+        if (!e.target.result.objectStoreNames.contains("papers")) e.target.result.createObjectStore("papers", { keyPath: "exam_id" });
+      };
+      req.onsuccess = e => res(e.target.result);
+      req.onerror = e => rej(e.target.error);
+    });
+  }
+
+  async function savePaperToLocalCache(bundle) {
+    if (!bundle || !bundle.exam_id) return;
+    const db = await openPaperCacheDb();
+    return new Promise((res, rej) => {
+      const tx = db.transaction("papers", "readwrite");
+      tx.objectStore("papers").put(bundle);
+      tx.oncomplete = res;
+      tx.onerror = () => rej(tx.error);
+    });
+  }
+
+  async function loadPaperFromLocalCache(examId) {
+    if (!examId) return null;
+    try {
+      const db = await openPaperCacheDb();
+      return await new Promise((res, rej) => {
+        const tx = db.transaction("papers", "readonly");
+        const g = tx.objectStore("papers").get(String(examId));
+        g.onsuccess = () => res(g.result || null);
+        g.onerror = () => rej(g.error);
+      });
+    } catch (e) { return null; }
+  }
+
+  async function attachDashQuestionPaper(inputEl) {
+    const f = inputEl && inputEl.files && inputEl.files[0];
+    if (!f) return;
+    const box = document.getElementById("onlinePubStatus");
+    box.style.display = "block";
+    box.style.background = "#dbeafe"; box.style.color = "#1e3a8a";
+    box.innerText = "⏳ Parsing attached Question Paper Excel (.xlsx) & extracting diagrams...";
+    try {
+      const qData = await parseQuestionPaperExcel(f);
+      const eid = String((ACTIVE_CONFIG && ACTIVE_CONFIG.exam_id) || "ACTIVE");
+      CACHED_ONLINE_PAPER = {
+        exam_id: eid,
+        exam_name: (ACTIVE_CONFIG && ACTIVE_CONFIG.exam_name) || "",
+        questions: qData.questions,
+        images: qData.imagesDict
+      };
+      try { await savePaperToLocalCache(CACHED_ONLINE_PAPER); } catch (e) {}
+      box.style.background = "#dcfce7"; box.style.color = "#14532d";
+      box.innerHTML = `✅ Attached Question Paper: <b>${qData.questions.length} questions</b> &amp; <b>${Object.keys(qData.imagesDict).length} diagram(s)</b>. Click <b>🚀 Publish to Website (Weekly Result)</b> now to include full Questions &amp; Options on every student's Report Card!`;
+    } catch (err) {
+      box.style.background = "#fee2e2"; box.style.color = "#991b1b";
+      box.innerText = "❌ Could not read Question Paper Excel: " + err.message;
+    } finally {
+      inputEl.value = "";
+    }
+  }
 
   function formatOnlineDateDmy(dateStr) {
     const s = String(dateStr || "").trim();
@@ -1421,6 +1503,17 @@ Total: {total_marks}/{max_marks} ({percentage}%) | Rank: {rank}</textarea>
     return `${String(d.getDate()).padStart(2,"0")}/${String(d.getMonth()+1).padStart(2,"0")}/${d.getFullYear()}`;
   }
 
+  function normalizeStudentResponses(rawResp) {
+    const out = {};
+    if (!rawResp || typeof rawResp !== "object") return out;
+    for (const [k, v] of Object.entries(rawResp)) {
+      const letter = (v && typeof v === "object") ? String(v.key || "") : String(v || "");
+      const clean = letter.trim().toUpperCase();
+      if (["A", "B", "C", "D"].includes(clean)) out[k] = clean;
+    }
+    return out;
+  }
+
   async function publishOnlineExamToWebsite() {
     if (!ACTIVE_CONFIG) { alert("⚠️ No active online exam loaded."); return; }
     const btn = document.getElementById("btnPublishOnlineWeb");
@@ -1429,13 +1522,28 @@ Total: {total_marks}/{max_marks} ({percentage}%) | Rank: {rank}</textarea>
     btn.innerText = "⏳ Publishing Online Result...";
     box.style.display = "block";
     box.style.background = "#dbeafe"; box.style.color = "#1e3a8a";
-    box.innerHTML = "⏳ Syncing latest Online Exam submissions and publishing to Website (Results → WEEKLY TEST RESULT)...";
+    box.innerHTML = "⏳ Syncing latest Online Exam submissions, Question Paper &amp; Diagrams, and publishing to Website (Results → WEEKLY TEST RESULT)...";
 
     try {
       await refreshDashboardData();
       if (!CACHED_RANKED_RESULTS.length) {
         throw new Error("No submitted online exam results found yet.");
       }
+
+      // Resolve full Question Paper + Diagrams (from memory -> IndexedDB -> Drive staging on server)
+      const onlineExamId = String(ACTIVE_CONFIG.exam_id || "").trim();
+      let paper = (CACHED_ONLINE_PAPER && CACHED_ONLINE_PAPER.questions && CACHED_ONLINE_PAPER.questions.length)
+        ? CACHED_ONLINE_PAPER
+        : await loadPaperFromLocalCache(onlineExamId);
+
+      const paperQuestions = (paper && Array.isArray(paper.questions)) ? paper.questions : [];
+      const paperImages = (paper && paper.images && typeof paper.images === "object") ? paper.images : {};
+
+      const v1Key = {};
+      paperQuestions.forEach((q, idx) => {
+        const qn = String(q.paper_qno || (idx + 1));
+        if (q.ans_letter) v1Key[qn] = String(q.ans_letter).trim().toUpperCase();
+      });
 
       const subjectsRaw = ACTIVE_CONFIG.subjects || ["Physics", "Chemistry", "Mathematics", "Biology"];
       const cMark = Number(ACTIVE_CONFIG.correct_marks || 1);
@@ -1509,7 +1617,7 @@ Total: {total_marks}/{max_marks} ({percentage}%) | Rank: {rank}</textarea>
           correctCount: corr,
           wrongCount: wrg,
           unattemptedCount: Math.max(0, totalQ - corr - wrg),
-          responses: s.responses || {}
+          responses: normalizeStudentResponses(s.responses)
         };
       });
 
@@ -1520,12 +1628,16 @@ Total: {total_marks}/{max_marks} ({percentage}%) | Rank: {rank}</textarea>
         examClass: String(ACTIVE_CONFIG.exam_class || "II PUC").trim(),
         examType: String(ACTIVE_CONFIG.exam_type || "NEET").trim(),
         examMode: "ONLINE",
-        totalQuestions: Number(ACTIVE_CONFIG.total_questions || 0),
+        onlineExamId: onlineExamId,
+        onlineFolderUrl: String(ACTIVE_CONFIG.folder_url || "").trim(),
+        totalQuestions: Number(ACTIVE_CONFIG.total_questions || paperQuestions.length || 0),
         maxMarks: Number(ACTIVE_CONFIG.max_marks || 0),
         correctMarks: cMark,
         wrongMarks: wMark,
         subjects: subjectMeta,
-        answerKeys: {},
+        answerKeys: Object.keys(v1Key).length ? { "1": v1Key } : {},
+        questions: paperQuestions,
+        images: paperImages,
         excelFileName,
         excelBase64,
         results: formattedResults
@@ -1539,8 +1651,9 @@ Total: {total_marks}/{max_marks} ({percentage}%) | Rank: {rank}</textarea>
       const j = await resp.json();
       if (!resp.ok || j.status !== "success") throw new Error(j.message || `HTTP ${resp.status}`);
 
+      const qInfo = j.questionPaperCount ? ` · ${j.questionPaperCount} Qs &amp; Options included` : "";
       box.style.background = "#dcfce7"; box.style.color = "#14532d";
-      box.innerHTML = `✅ Published <b>${escapeHtml(ACTIVE_CONFIG.exam_class)} ${escapeHtml(ACTIVE_CONFIG.exam_name)} (${escapeHtml(payload.examDate)}) (ONLINE)</b> — ${formattedResults.length} students live! ` +
+      box.innerHTML = `✅ Published <b>${escapeHtml(ACTIVE_CONFIG.exam_class)} ${escapeHtml(ACTIVE_CONFIG.exam_name)} (${escapeHtml(payload.examDate)}) (ONLINE)</b> — ${formattedResults.length} student(s) live${qInfo}! ` +
         `<a href="weekly-test-result.html" target="_blank" rel="noopener" style="color:#0b2a5b; text-decoration:underline; margin-left:6px;">🏆 Open Weekly Test Result Portal →</a>`;
     } catch (err) {
       box.style.background = "#fee2e2"; box.style.color = "#991b1b";
