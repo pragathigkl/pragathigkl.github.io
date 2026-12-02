@@ -13,11 +13,29 @@
 <style>
 :root{--navy:#0b2a5b;--navy2:#071c3f;--maroon:#8e1b2e;--gold:#f2b705;--green:#15803d;--ink:#1c2233;--mut:#5b6478;--line:#dfe3ec;--bg:#f5f6fa}
 *{box-sizing:border-box}
-body{margin:0;font:14.5px/1.55 "Lato","Segoe UI",Tahoma,Arial,sans-serif;color:var(--ink);background:var(--bg);padding-bottom:108px}
-.topbar{background:linear-gradient(120deg,var(--navy2),var(--navy));color:#fff;padding:14px 20px;border-bottom:4px solid var(--gold);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}
-.topbar h1{margin:0;font:700 20px/1.2 "Times New Roman",Times,Georgia,serif;letter-spacing:.4px}
-.topbar small{display:block;color:#fde047;font-size:12.5px;margin-top:2px}
-.wrap{max-width:1380px;margin:0 auto;padding:16px 18px}
+html,body{height:100%;margin:0;overflow:hidden;font:14px/1.45 "Lato","Segoe UI",Tahoma,Arial,sans-serif;color:var(--ink);background:var(--bg)}
+.app-shell{display:flex;flex-direction:column;height:100vh;width:100%;overflow:hidden}
+.topbar{flex-shrink:0;background:linear-gradient(120deg,var(--navy2),var(--navy));color:#fff;padding:9px 18px;border-bottom:3px solid var(--gold);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;z-index:30}
+.topbar h1{margin:0;font:700 17.5px/1.15 "Times New Roman",Times,Georgia,serif;letter-spacing:.4px}
+.topbar small{display:block;color:#fde047;font-size:11.5px;margin-top:2px}
+.shell-tabs{flex-shrink:0;background:#fff;border-bottom:1.5px solid var(--line);padding:7px 18px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;z-index:25}
+.stab{border:1.5px solid #cbd5e1;background:#f8fafc;color:var(--navy);border-radius:8px;padding:7px 14px;font:800 13px/1.2 inherit;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.stab:hover{background:#eef4ff}
+.stab.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.shell-main{flex:1;min-height:0;display:flex;flex-direction:column;overflow:hidden;padding:10px 16px}
+.pane{display:none;flex:1;min-height:0;flex-direction:column;overflow:hidden}
+.pane.active{display:flex}
+.pane-scroll{flex:1;min-height:0;overflow-y:auto;padding-right:4px}
+.locked-top-block{flex-shrink:0;margin-bottom:10px}
+.table-scroll-box{flex:1;min-height:0;overflow:auto;background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 2px 8px rgba(0,0,0,.04)}
+.table-scroll-box table thead th{position:sticky;top:0;z-index:5}
+.bottom-bar{flex-shrink:0;background:#0c2047;color:#fff;border-top:2.5px solid var(--gold);padding:8px 18px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;font-size:12.5px;z-index:30}
+.bb-grp{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.bb-prog{width:130px;height:7px;background:#1e3a6d;border-radius:4px;overflow:hidden;display:inline-block;vertical-align:middle}
+.bb-fill{height:100%;background:#38bdf8;transition:width .25s}
+.wrap{max-width:100%;margin:0;padding:0}
+.mdb-inline-inp{width:100%;padding:4px 6px;border:1px solid #cbd5e1;border-radius:5px;font:600 12.5px inherit}
+.mdb-inline-inp:focus{outline:none;border-color:var(--navy);background:#eff6ff}
 .btn{display:inline-flex;align-items:center;gap:6px;border:0;border-radius:6px;padding:8px 14px;font:700 13px/1.2 inherit;cursor:pointer;text-decoration:none;transition:.15s}
 .btn:disabled{opacity:.55;cursor:not-allowed}
 .b-navy{background:var(--navy);color:#fff}.b-navy:hover{background:#123b7a}
@@ -151,204 +169,251 @@ tr:hover td{background:#fff9e6}
 </style>
 </head>
 <body>
-
-<div class="topbar" id="topHdr">
-  <div>
-    <h1>PRAGATHI P.U. COLLEGE, GURUMATKAL (KY0434)</h1>
-    <small>Offline Exam (OMR Based) · Common Printable OMR (Student Bubbles Version 1–4), Bulk Reader &amp; Google Drive Result Publisher</small>
-  </div>
-  <div><a class="btn b-gold sm" href="college-login.html">← Back to College Login</a></div>
-</div>
-
-<div class="wrap">
-  <!-- Config & Ink-Saver OMR Generator Strip -->
-  <div class="cfg-banner" style="flex-direction:column;align-items:stretch;gap:10px">
-    <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px">
-      <div id="cfgSummary">Loading settings…</div>
-      <button type="button" class="btn b-gold sm" id="btnSettings">⚙️ Drive API &amp; Settings</button>
+<div class="app-shell">
+  <!-- LOCKED TOP HEADER -->
+  <div class="topbar" id="topHdr">
+    <div>
+      <h1>PRAGATHI P.U. COLLEGE, GURUMATKAL (KY0434) — OFFLINE OMR SUITE</h1>
+      <small id="topMetaSub">Maximum-Bubble OMR Generator, Bulk Scanner, Permanent Academic-Year Master DB &amp; Drive Publisher</small>
     </div>
-    <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding-top:8px;border-top:1px solid #c7d7f7">
-      <label for="omrTitle" style="font-size:12px;font-weight:700;color:var(--navy);white-space:nowrap">📝 OMR Sheet Title (Printed on Sheet):</label>
-      <input id="omrTitle" type="text" placeholder="Enter exact OMR title to print (e.g. WEEKLY TEST - 14 (NEET · 180 Qs) — OMR ANSWER SHEET)" style="flex:1;min-width:260px;padding:7px 10px;border:1.5px solid #93aee0;border-radius:6px;font:700 13px 'Times New Roman',Times,Georgia,serif;background:#fff;color:#000">
-      <button type="button" class="btn b-navy sm" id="btnGenPdf">🖨️ Download Ink-Saver OMR (PDF)</button>
-      <button type="button" class="btn b-out sm" id="btnGenPng">🖼️ Download OMR (PNG)</button>
+    <div class="grp">
+      <button type="button" class="btn b-dark-out sm" id="btnToggleFS">⛶ Full Screen</button>
+      <a class="btn b-dark-out sm" href="weekly-test-result.html" target="_blank" rel="noopener">🏆 Result Portal</a>
+      <a class="btn b-gold sm" href="college-login.html">← College Login</a>
     </div>
   </div>
 
-  <!-- Step 1: Exam Setup, 4-Version Keys & Master Database -->
-  <div class="card">
-    <h2>⚙️ Step 1: Weekly Exam Setup, Master Database &amp; 4-Version Answer Keys (V1–V4)</h2>
-    <div class="setup-grid">
-      <div>
-        <label>Test Name *</label>
-        <input id="examName" value="WEEKLY TEST - 14" placeholder="e.g. WEEKLY TEST - 14">
-      </div>
-      <div>
-        <label>Exam Date (DD/MM/YYYY) *</label>
-        <input id="examDate" placeholder="DD/MM/YYYY">
-      </div>
-      <div>
-        <label>Class *</label>
-        <select id="examClass">
-          <option value="II PUC">II PUC</option>
-          <option value="I PUC">I PUC</option>
-          <option value="I & II PUC">I &amp; II PUC</option>
-        </select>
-      </div>
-      <div>
-        <label>Exam Pattern *</label>
-        <select id="examType">
-          <option value="NEET">NEET — 180 Qs (+4 / -1 · Max 720)</option>
-          <option value="KCET">KCET — 100 Qs (+1 / 0 · Max 100)</option>
-          <option value="WEEKLY-60">WEEKLY-60 — 60 Qs (+1 / 0 · Max 60)</option>
-        </select>
-      </div>
+  <!-- LOCKED WORKSPACE MENU TABS -->
+  <div class="shell-tabs" id="omrMainTabs">
+    <button type="button" class="stab on" data-pane="paneEval">📁 1. Evaluate &amp; Students (<span id="tabStCnt">0</span>)</button>
+    <button type="button" class="stab" data-pane="paneSetup">⚙️ 2. Exam Setup &amp; 4-Ver Keys</button>
+    <button type="button" class="stab" data-pane="panePrint">🖨️ 3. Print Large-Bubble OMR</button>
+    <button type="button" class="stab" data-pane="paneMdb">👥 4. Settings &amp; Permanent Master DB (<span id="tabMdbCnt">0</span>)</button>
+    <div style="margin-left:auto;display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+      <span id="cfgSummary" style="font-size:12px;font-weight:700;color:var(--navy)">Loading…</span>
+      <button type="button" class="btn b-out sm" id="btnSettings">⚙️ Drive API</button>
     </div>
+  </div>
 
-    <div class="two-col">
-      <!-- Left: Master Student Database -->
-      <div class="sub-box">
-        <div class="toolbar" style="margin-bottom:6px">
-          <h3>👥 Student Master Database Excel (.xlsx)</h3>
-          <button type="button" class="btn b-green sm" id="btnDlMasterTpl">📥 Download Sample Master DB Template</button>
-        </div>
-        <p style="margin:0 0 8px;font-size:12.5px;color:var(--mut)">Upload your Student Master Database Excel so scanned SATS / Register numbers instantly pull Student Name, Father Name, Class &amp; Mobile without slow OCR.</p>
-        <div class="grp">
-          <input type="file" id="masterDbFile" accept=".xlsx,.xls,.csv" style="max-width:290px">
-          <button type="button" class="btn b-red-out sm" id="btnClearDb">Clear DB</button>
-        </div>
-        <div id="masterDbStatus" style="margin-top:8px;font-size:12.5px;font-weight:700;color:var(--navy)">No Master Database loaded yet.</div>
-      </div>
+  <!-- MAIN VIEWPORT AREA -->
+  <div class="shell-main">
 
-      <!-- Right: 4-Version Answer Keys (Excel + UI) -->
-      <div class="sub-box">
-        <div class="toolbar" style="margin-bottom:6px">
-          <h3>🔑 4-Version Answer Keys (V1, V2, V3, V4)</h3>
-          <div class="grp">
-            <button type="button" class="btn b-navy sm" id="btnDlKeyTpl">📥 Blank 4-Version Key Excel</button>
-            <label class="btn b-out sm" style="margin:0">📤 Upload Key Excel<input type="file" id="keyExcelFile" accept=".xlsx,.xls" hidden></label>
+    <!-- PANE 1: EVALUATE & STUDENTS (TOP LOCKED, ONLY STUDENT TABLE SCROLLS!) -->
+    <div class="pane active" id="paneEval">
+      <!-- Locked Top Action & Result Bar -->
+      <div class="locked-top-block">
+        <div class="dash-hero-card" style="padding:12px 16px;margin-bottom:8px">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
+            <div>
+              <h2 class="dash-hero-title" id="dashExamTitle" style="font-size:16.5px;margin:0">WEEKLY TEST - 14 (NEET) — OFFLINE OMR DASHBOARD</h2>
+              <div class="dash-hero-meta" id="dashExamMeta" style="margin:2px 0 0;font-size:12px">Class: II PUC | Questions: 180 (720 Marks) | Marking: +4 / -1</div>
+            </div>
+            <div class="dash-btn-row" style="gap:7px">
+              <button type="button" class="btn b-maroon sm" id="btnPickFiles">📂 Upload OMR Images</button>
+              <button type="button" class="btn b-dark-out sm" id="btnPickFolder">📁 Upload Folder</button>
+              <button type="button" class="btn b-dark-out sm" id="btnSelfTest">🧪 Sample Test</button>
+              <button type="button" class="btn b-gold sm" id="btnPublishDrive">🚀 Publish to Website</button>
+              <button type="button" class="btn b-red sm" id="btnDownloadMarklistPdf">📄 Marklist PDF</button>
+              <button type="button" class="btn b-green sm" id="btnExportXlsx">📥 Excel (.xlsx)</button>
+              <button type="button" class="btn b-blue sm" id="btnOpenKdeModal">📱 Parent SMS</button>
+              <a id="driveFolderLink" href="#" target="_blank" rel="noopener" class="btn b-gold sm" style="display:none">📁 Drive</a>
+              <a id="driveSheetLink" href="#" target="_blank" rel="noopener" class="btn b-dark-out sm" style="display:none">📊 Sheet</a>
+            </div>
+          </div>
+          <div id="driveLinksRow" style="display:none"></div>
+          <div id="pubBanner" class="pub-banner" style="margin-top:8px;padding:7px 11px;font-size:12.5px"></div>
+          <input type="file" id="fileInput" accept="image/*" multiple hidden>
+          <input type="file" id="folderInput" accept="image/*" webkitdirectory directory multiple hidden>
+        </div>
+
+        <!-- Compact Locked KPI + Filter Strip -->
+        <div id="dropzone" style="background:#fff;border:1.5px dashed #93aee0;border-radius:9px;padding:8px 12px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px">
+          <div class="filter-pills" id="filterPills" style="margin:0">
+            <button type="button" class="fpill on" data-f="all">All (<span id="kTotal">0</span>)</button>
+            <button type="button" class="fpill" data-f="ready_review">🟡 Review (<span id="kReview">0</span>)</button>
+            <button type="button" class="fpill" data-f="confirmed">✅ Confirmed (<span id="kConfirmed">0</span>)</button>
+            <button type="button" class="fpill" data-f="error">⚠️ Errors (<span id="kErrors">0</span>)</button>
+            <span style="font-size:11.5px;font-weight:700;color:#1d4ed8;padding:0 6px">⏳ Reading: <b id="kReading">0</b></span>
+          </div>
+          <div class="grp" style="gap:6px">
+            <input id="qSearch" type="search" placeholder="🔍 Search SATS, Reg No, Student Name…" style="padding:5px 10px;border:1.5px solid #cbd5e1;border-radius:16px;font-size:12.5px;min-width:210px">
+            <button type="button" class="btn b-navy sm" id="btnReviewNext">👁️ Review Next (<span id="revNextCnt">0</span>)</button>
+            <button type="button" class="btn b-out sm" id="btnConfirmAll">✅ Mark All OK</button>
+            <button type="button" class="btn b-red-out sm" id="btnClearQueue">🗑️ Clear</button>
           </div>
         </div>
-        <p style="margin:0 0 6px;font-size:12px;color:var(--mut)">Excel format: <b>Sheet 1 = V1, Sheet 2 = V2, Sheet 3 = V3, Sheet 4 = V4</b>. If conducting only one version (or if a student leaves Version blank), <b>V1 is used automatically</b>.</p>
-        <div class="ver-tabs" id="keyVerTabs">
-          <button type="button" class="vtab on" data-v="1">V1 <span class="vcnt" id="vc1">(0)</span></button>
-          <button type="button" class="vtab" data-v="2">V2 <span class="vcnt" id="vc2">(0)</span></button>
-          <button type="button" class="vtab" data-v="3">V3 <span class="vcnt" id="vc3">(0)</span></button>
-          <button type="button" class="vtab" data-v="4">V4 <span class="vcnt" id="vc4">(0)</span></button>
-          <button type="button" class="btn b-out sm" id="btnQuickPaste" style="margin-left:auto">📋 Quick Paste Key</button>
+      </div>
+
+      <!-- SCROLLABLE STUDENT DETAILS TABLE ONLY -->
+      <div class="table-scroll-box">
+        <table>
+          <thead>
+            <tr>
+              <th class="c">#</th>
+              <th>File</th>
+              <th>SATS / Reg No.</th>
+              <th class="c">Ver</th>
+              <th>Student Name</th>
+              <th>Father's Name</th>
+              <th>Class</th>
+              <th>Subject Scores</th>
+              <th class="c">Total</th>
+              <th class="c">%</th>
+              <th>Status</th>
+              <th class="c">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="queueTbody">
+            <tr><td colspan="12" class="c" style="padding:28px;color:var(--mut)">Drag &amp; drop OMR images onto the bar above, or click <b>📂 Upload OMR Images</b>. Permanent Master Student DB loads automatically from Google Drive.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- PANE 2: EXAM SETUP & 4-VERSION ANSWER KEYS -->
+    <div class="pane" id="paneSetup">
+      <div class="pane-scroll">
+        <div class="card">
+          <h2>⚙️ Weekly Exam Setup &amp; 4-Version Answer Keys (V1–V4)</h2>
+          <div class="setup-grid">
+            <div>
+              <label>Test Name *</label>
+              <input id="examName" value="WEEKLY TEST - 14" placeholder="e.g. WEEKLY TEST - 14">
+            </div>
+            <div>
+              <label>Exam Date (DD/MM/YYYY) *</label>
+              <input id="examDate" placeholder="DD/MM/YYYY">
+            </div>
+            <div>
+              <label>Class *</label>
+              <select id="examClass">
+                <option value="II PUC">II PUC</option>
+                <option value="I PUC">I PUC</option>
+                <option value="I & II PUC">I &amp; II PUC</option>
+              </select>
+            </div>
+            <div>
+              <label>Exam Pattern *</label>
+              <select id="examType">
+                <option value="NEET">NEET — 180 Qs (+4 / -1 · Max 720)</option>
+                <option value="KCET">KCET — 100 Qs (+1 / 0 · Max 100)</option>
+                <option value="WEEKLY-60">WEEKLY-60 — 60 Qs (+1 / 0 · Max 60)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="sub-box" style="margin-top:14px">
+            <div class="toolbar" style="margin-bottom:6px">
+              <h3>🔑 4-Version Answer Keys (V1, V2, V3, V4)</h3>
+              <div class="grp">
+                <button type="button" class="btn b-navy sm" id="btnDlKeyTpl">📥 Blank 4-Version Key Excel</button>
+                <label class="btn b-out sm" style="margin:0">📤 Upload Key Excel<input type="file" id="keyExcelFile" accept=".xlsx,.xls" hidden></label>
+              </div>
+            </div>
+            <p style="margin:0 0 6px;font-size:12px;color:var(--mut)">Excel format: <b>Sheet 1 = V1, Sheet 2 = V2, Sheet 3 = V3, Sheet 4 = V4</b>. If conducting only one version (or if a student leaves Version blank), <b>V1 is used automatically</b>.</p>
+            <div class="ver-tabs" id="keyVerTabs">
+              <button type="button" class="vtab on" data-v="1">V1 <span class="vcnt" id="vc1">(0)</span></button>
+              <button type="button" class="vtab" data-v="2">V2 <span class="vcnt" id="vc2">(0)</span></button>
+              <button type="button" class="vtab" data-v="3">V3 <span class="vcnt" id="vc3">(0)</span></button>
+              <button type="button" class="vtab" data-v="4">V4 <span class="vcnt" id="vc4">(0)</span></button>
+              <button type="button" class="btn b-out sm" id="btnQuickPaste" style="margin-left:auto">📋 Quick Paste Key</button>
+            </div>
+            <div class="key-grid" id="keyGrid" style="max-height:420px"></div>
+          </div>
         </div>
-        <div class="key-grid" id="keyGrid"></div>
-      </div>
-    </div>
-  </div>
-
-  <!-- Step 2: Bulk Upload OMR Images -->
-  <div class="card">
-    <div class="dropzone" id="dropzone">
-      <div style="font-size:32px">📂</div>
-      <h3>Step 2: Bulk Upload Scanned OMR Images (Evaluates in Background → Review Folder)</h3>
-      <p>Select multiple OMR images or an entire folder. Reads 9-digit SATS / Register No., Version (1–4, blank → V1), and all MCQ bubbles in the background.</p>
-      <div style="margin-top:10px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap">
-        <button type="button" class="btn b-maroon" id="btnPickFiles">📂 Select Multiple OMR Images</button>
-        <button type="button" class="btn b-out" id="btnPickFolder">📁 Select OMR Folder</button>
-        <button type="button" class="btn b-out" id="btnSelfTest">🧪 Test With Sample Filled OMR</button>
-      </div>
-      <input type="file" id="fileInput" accept="image/*" multiple hidden>
-      <input type="file" id="folderInput" accept="image/*" webkitdirectory directory multiple hidden>
-    </div>
-
-    <div class="kpi-row">
-      <div class="kpi"><b id="kTotal">0</b><span>Total Sheets</span></div>
-      <div class="kpi blue"><b id="kReading">0</b><span>Reading Background</span></div>
-      <div class="kpi amber"><b id="kReview">0</b><span>In Review Folder</span></div>
-      <div class="kpi green"><b id="kConfirmed">0</b><span>Confirmed (OK)</span></div>
-      <div class="kpi red"><b id="kErrors">0</b><span>Read Errors</span></div>
-    </div>
-  </div>
-
-  <!-- Step 3: Offline OMR Result Control Panel (Matches Online Exam Dashboard) -->
-  <div class="dash-hero-card">
-    <div class="dash-hero-eyebrow">PRAGATHI P.U. COLLEGE, GURUMATKAL (KY0434) — GOOGLE DRIVE LIVE SERVER</div>
-    <h2 class="dash-hero-title" id="dashExamTitle">WEEKLY TEST - 14 (NEET) — OFFLINE OMR RESULT DASHBOARD</h2>
-    <div class="dash-hero-meta" id="dashExamMeta">Class: II PUC | Date: — | Questions: 180 (720 Marks) | Marking: +4 / -1</div>
-
-    <div class="dash-btn-row">
-      <button type="button" class="btn b-gold" id="btnPublishDrive" style="box-shadow:0 2px 8px rgba(0,0,0,.25)">🚀 Publish to Website (Weekly Result)</button>
-      <button type="button" class="btn b-red" id="btnDownloadMarklistPdf">📄 Download Result Sheet (PDF)</button>
-      <button type="button" class="btn b-green" id="btnExportXlsx">📥 Download Excel (.xlsx)</button>
-      <button type="button" class="btn b-blue" id="btnOpenKdeModal">📱 Send Results to Parents (KDE Connect)</button>
-    </div>
-
-    <div class="dash-btn-row2" id="driveLinksRow" style="display:none">
-      <a id="driveFolderLink" href="#" target="_blank" rel="noopener" class="btn b-gold" style="display:none">📁 Open Drive Folder</a>
-      <a id="driveSheetLink" href="#" target="_blank" rel="noopener" class="btn b-dark-out" style="display:none">📊 Open Result Sheet</a>
-    </div>
-
-    <div id="pubBanner" class="pub-banner"></div>
-  </div>
-
-  <!-- Review Folder & Evaluated Sheets Table -->
-  <div class="card">
-    <div class="toolbar">
-      <div>
-        <h2 style="margin:0">📁 Step 3: Review Folder &amp; Evaluated OMR Sheets</h2>
-        <small style="color:var(--mut)">Review &amp; edit any sheet, click <b>OK</b> to confirm, then use the Result Control Panel above to Publish to Website, Download Subject-Wise Marklist PDF, Export Excel, or Send SMS via KDE Connect.</small>
-      </div>
-      <div class="grp">
-        <button type="button" class="btn b-navy" id="btnReviewNext">👁️ Review Next (<span id="revNextCnt">0</span>)</button>
-        <button type="button" class="btn b-out" id="btnConfirmAll">✅ Mark All Ready as OK</button>
-        <button type="button" class="btn b-red-out sm" id="btnClearQueue">🗑️ Clear All</button>
       </div>
     </div>
 
-    <div class="filter-pills" id="filterPills">
-      <button type="button" class="fpill on" data-f="all">All</button>
-      <button type="button" class="fpill" data-f="ready_review">🟡 Pending Review</button>
-      <button type="button" class="fpill" data-f="confirmed">✅ Confirmed (OK)</button>
-      <button type="button" class="fpill" data-f="error">⚠️ Errors</button>
-      <input id="qSearch" type="search" placeholder="🔍 Search SATS, Reg No, Student Name…" style="margin-left:auto;padding:5px 10px;border:1px solid #cbd5e1;border-radius:16px;font-size:12.5px;min-width:210px">
+    <!-- PANE 3: PRINT MAXIMUM-BUBBLE OMR SHEET -->
+    <div class="pane" id="panePrint">
+      <div class="pane-scroll">
+        <div class="card">
+          <h2>🖨️ Print Ink-Saver Large-Bubble OMR Answer Sheet (A4 · 300 DPI · Times New Roman)</h2>
+          <p style="margin:0 0 12px;color:var(--mut);font-size:13.5px">Upgraded with <b>maximum-size bubbles in ALL fields</b> — SATS/Register No. (3.9 mm), Paper Version 1–4 (5.4 mm), and Question Bubbles A/B/C/D (3.4 mm for NEET 180 Qs, 4.9 mm for KCET 100 Qs, 5.8 mm for Weekly-60) with zero ink-wasting color fills.</p>
+          <div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px;background:#eef4ff;border:1.5px solid #93aee0;border-radius:10px;padding:14px">
+            <label for="omrTitle" style="font-size:12.5px;font-weight:800;color:var(--navy);white-space:nowrap">📝 OMR Sheet Title:</label>
+            <input id="omrTitle" type="text" placeholder="Enter exact OMR title to print (e.g. WEEKLY TEST - 14 (NEET · 180 Qs) — OMR ANSWER SHEET)" style="flex:1;min-width:280px;padding:9px 12px;border:1.5px solid #93aee0;border-radius:7px;font:700 14px 'Times New Roman',Times,Georgia,serif;background:#fff;color:#000">
+            <button type="button" class="btn b-navy" id="btnGenPdf">🖨️ Download Large-Bubble OMR (PDF)</button>
+            <button type="button" class="btn b-out" id="btnGenPng">🖼️ Download OMR (PNG)</button>
+          </div>
+          <div id="omrPreviewBox" style="margin-top:14px;text-align:center;background:#e2e8f0;padding:12px;border-radius:10px;min-height:200px">
+            <button type="button" class="btn b-out sm" id="btnPreviewOmr" style="margin-bottom:8px">👁️ Preview Large-Bubble OMR Layout</button>
+            <div id="omrPreviewHolder"></div>
+          </div>
+        </div>
+      </div>
     </div>
 
-    <div class="scroll">
-      <table>
-        <thead>
-          <tr>
-            <th class="c">#</th>
-            <th>File</th>
-            <th>SATS / Reg No.</th>
-            <th class="c">Ver</th>
-            <th>Student Name</th>
-            <th>Father's Name</th>
-            <th>Class</th>
-            <th>Subject Scores</th>
-            <th class="c">Total</th>
-            <th class="c">%</th>
-            <th>Status</th>
-            <th class="c">Actions</th>
-          </tr>
-        </thead>
-        <tbody id="queueTbody">
-          <tr><td colspan="12" class="c" style="padding:24px;color:var(--mut)">No OMR sheets uploaded yet. Upload your 4-Version Key Excel (or enter V1 key) and bulk upload OMR images above.</td></tr>
-        </tbody>
-      </table>
+    <!-- PANE 4: SETTINGS & PERMANENT ACADEMIC-YEAR MASTER DATABASE (TOP LOCKED, SCROLL ONLY STUDENTS!) -->
+    <div class="pane" id="paneMdb">
+      <div class="locked-top-block">
+        <div class="card" style="margin-bottom:0;padding:12px 16px">
+          <div class="toolbar" style="margin-bottom:8px">
+            <div>
+              <h2 style="margin:0;font-size:16px">👥 Permanent Academic-Year Master Student Database (Shared for Both Online &amp; Offline OMR)</h2>
+              <div id="masterDbStatus" style="font-size:12.5px;font-weight:700;color:var(--navy);margin-top:2px">⏳ Loading Permanent Master Database from Google Drive…</div>
+            </div>
+            <div class="grp">
+              <button type="button" class="btn b-green sm" id="btnSavePermanentDb">💾 Save &amp; Update Permanent DB (Drive)</button>
+              <button type="button" class="btn b-navy sm" id="btnAddMdbStudent">➕ Add Student</button>
+              <label class="btn b-blue sm" style="margin:0">📤 Upload / Replace Excel<input type="file" id="masterDbFile" accept=".xlsx,.xls,.csv" hidden></label>
+              <button type="button" class="btn b-out sm" id="btnDlMasterTpl">📥 Sample Template</button>
+              <button type="button" class="btn b-out sm" id="btnReloadPermanentDb">🔄 Reload from Drive</button>
+              <button type="button" class="btn b-red-out sm" id="btnClearDb">Clear</button>
+            </div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+            <input id="mdbSearch" type="search" placeholder="🔍 Filter by Name, Father Name, SATS No, Register No, Mobile…" style="flex:1;min-width:240px;padding:6px 12px;border:1.5px solid #cbd5e1;border-radius:18px;font-size:13px">
+            <select id="mdbClassFilter" style="padding:6px 10px;border:1.5px solid #cbd5e1;border-radius:8px;font-weight:700;font-size:12.5px">
+              <option value="ALL">All Classes</option>
+              <option value="I PUC">I PUC</option>
+              <option value="II PUC">II PUC</option>
+            </select>
+            <span id="mdbSaveNote" style="font-size:12.5px;font-weight:700;color:var(--green)"></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- SCROLLABLE PERMANENT STUDENT DB TABLE -->
+      <div class="table-scroll-box">
+        <table>
+          <thead>
+            <tr>
+              <th class="c" style="width:44px">#</th>
+              <th style="width:125px">SATS No.</th>
+              <th style="width:115px">Register / Roll No.</th>
+              <th>Student Name</th>
+              <th>Father's Name</th>
+              <th style="width:95px">Class</th>
+              <th style="width:75px">Section</th>
+              <th style="width:125px">Mobile No.</th>
+              <th class="c" style="width:70px">Delete</th>
+            </tr>
+          </thead>
+          <tbody id="mdbTableBody">
+            <tr><td colspan="9" class="c" style="padding:24px;color:var(--mut)">Loading students from Permanent Master Database…</td></tr>
+          </tbody>
+        </table>
+      </div>
     </div>
+
   </div>
-</div>
 
-<!-- Bottom-Right Corner Status Box -->
-<div id="cornerStatus">
-  <div class="cs-hdr" id="csToggle"><span>⚡ Offline OMR Background Status</span><span id="csCaret">▾</span></div>
-  <div class="cs-body" id="csBody">
-    <div>
-      <div class="cs-line"><span>📖 Read OMRs</span><b id="csReadTxt">Idle (0/0)</b></div>
-      <div class="cs-bar"><div class="cs-fill read" id="csReadBar" style="width:0%"></div></div>
-      <div class="cs-sub" id="csReadSub">Waiting for OMR images…</div>
+  <!-- LOCKED BOTTOM STATUS BAR -->
+  <div class="bottom-bar" id="cornerStatus">
+    <div class="bb-grp">
+      <span>📖 OMR Reader: <b id="csReadTxt">Idle (0/0)</b></span>
+      <span class="bb-prog"><span class="bb-fill" id="csReadBar" style="width:0%"></span></span>
+      <span id="csReadSub" style="color:#cbd5e1;font-size:11.5px">Ready</span>
     </div>
-    <div class="cs-line"><span>🟡 Review Folder</span><b id="csRevTxt" style="color:#fde047">0 pending · 0 confirmed</b></div>
-    <div>
-      <div class="cs-line"><span>☁️ Publish to Drive</span><b id="csUpTxt" style="color:#86efac">Not published yet</b></div>
-      <div class="cs-bar"><div class="cs-fill up" id="csUpBar" style="width:0%"></div></div>
-      <div class="cs-sub" id="csUpSub">Saves Excel into exam subfolder &amp; updates website</div>
+    <div class="bb-grp">
+      <span>🟡 Review: <b id="csRevTxt" style="color:#fde047">0 pending · 0 confirmed</b></span>
+      <span>☁️ Drive: <b id="csUpTxt" style="color:#86efac">Ready</b></span>
+      <span style="display:none" id="csUpBar"></span>
+      <span style="display:none" id="csUpSub"></span>
+      <span style="display:none" id="csToggle"></span>
+      <span style="display:none" id="csBody"></span>
+      <span style="display:none" id="csCaret"></span>
     </div>
   </div>
 </div>
@@ -529,10 +594,13 @@ Total: {total_marks}/{max_marks} ({percentage}%) | Rank: {rank}</textarea>
   const MASTER_DB_TEMPLATE_B64 = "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";
   const DEFAULT_WEEKLY_API_URL = "https://script.google.com/macros/s/AKfycbwKcUZlSB6Dry2twvmPiT2gXS7dOcd0J3AoqNxU3arFuYECnQEdHj_OMyDQE5ZXXLscYw/exec";
 
+  // MAXIMUM-BUBBLE GEOMETRY (300 DPI A4: 2480x3508 px; 1mm = 11.811px)
+  // SATS r=23px (3.9mm dia, +106% area) | Version r=32px (5.4mm dia, +156% area)
+  // NEET Q r=20px (3.4mm dia, +78% area) | KCET Q r=29px (4.9mm dia, +110% area) | 60Q r=34px (5.8mm dia, +139% area)
   const PATTERNS = {
     NEET: {
       label: "NEET", totalQ: 180, correct: 4, wrong: -1, maxMarks: 720,
-      rowsPerCol: 45, qRowY0: 1375, qRowStepY: 42, qBubR: 15, qOptOffX: 138, qOptStepX: 78,
+      rowsPerCol: 45, qRowY0: 1303, qRowStepY: 45, qBubR: 20, qOptOffX: 124, qOptStepX: 108,
       subjects: [
         { name: "Physics", start: 1, end: 45 },
         { name: "Chemistry", start: 46, end: 90 },
@@ -542,7 +610,7 @@ Total: {total_marks}/{max_marks} ({percentage}%) | Rank: {rank}</textarea>
     },
     KCET: {
       label: "KCET", totalQ: 100, correct: 1, wrong: 0, maxMarks: 100,
-      rowsPerCol: 25, qRowY0: 1405, qRowStepY: 74, qBubR: 20, qOptOffX: 140, qOptStepX: 82,
+      rowsPerCol: 25, qRowY0: 1323, qRowStepY: 80, qBubR: 29, qOptOffX: 132, qOptStepX: 106,
       subjects: [
         { name: "Physics", start: 1, end: 25 },
         { name: "Chemistry", start: 26, end: 50 },
@@ -552,7 +620,7 @@ Total: {total_marks}/{max_marks} ({percentage}%) | Rank: {rank}</textarea>
     },
     "WEEKLY-60": {
       label: "WEEKLY-60", totalQ: 60, correct: 1, wrong: 0, maxMarks: 60,
-      rowsPerCol: 15, qRowY0: 1440, qRowStepY: 118, qBubR: 22, qOptOffX: 140, qOptStepX: 82,
+      rowsPerCol: 15, qRowY0: 1350, qRowStepY: 132, qBubR: 34, qOptOffX: 138, qOptStepX: 104,
       subjects: [
         { name: "Physics", start: 1, end: 15 },
         { name: "Chemistry", start: 16, end: 30 },
@@ -565,13 +633,13 @@ Total: {total_marks}/{max_marks} ({percentage}%) | Rank: {rank}</textarea>
   const PAGE_W = 2480, PAGE_H = 3508, FID_SIZE = 70;
   const FID = { TL: [145, 145], TR: [2335, 145], BR: [2335, 3363], BL: [145, 3363] };
   const ORIGIN_X = 145, ORIGIN_Y = 145, WARP_W = 2190, WARP_H = 3218;
-  const SATS_DIGITS = 9, SATS_BOX_X0 = 195, SATS_BOX_Y0 = 735, SATS_COL_STEP = 66, SATS_ROW_Y0 = 845, SATS_ROW_STEP = 40, SATS_BUB_R = 16;
-  const VER_OPTIONS = [1, 2, 3, 4], VER_COL_X = 935, VER_ROW_Y0 = 865, VER_ROW_STEP = 82, VER_BUB_R = 20;
-  const Q_GRID_X0 = 195, Q_COL_WIDTH = 535, Q_OPTIONS = ["A", "B", "C", "D"];
+  const SATS_DIGITS = 9, SATS_BOX_X0 = 175, SATS_BOX_Y0 = 558, SATS_COL_STEP = 76, SATS_ROW_Y0 = 648, SATS_ROW_STEP = 54, SATS_BUB_R = 23;
+  const VER_OPTIONS = [1, 2, 3, 4], VER_COL_X = 965, VER_ROW_Y0 = 730, VER_ROW_STEP = 110, VER_BUB_R = 32;
+  const Q_GRID_X0 = 165, Q_COL_WIDTH = 542, Q_OPTIONS = ["A", "B", "C", "D"];
 
   const $ = s => document.querySelector(s);
   const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-  const getSatsCenter = (col, d) => [SATS_BOX_X0 + col * SATS_COL_STEP + 26, SATS_ROW_Y0 + d * SATS_ROW_STEP];
+  const getSatsCenter = (col, d) => [SATS_BOX_X0 + col * SATS_COL_STEP + 32, SATS_ROW_Y0 + d * SATS_ROW_STEP];
   const getVerCenter = idx => [VER_COL_X, VER_ROW_Y0 + idx * VER_ROW_STEP];
   const getQCenter = (pat, qNum, oi) => {
     const col = Math.floor((qNum - 1) / pat.rowsPerCol);
@@ -789,10 +857,108 @@ Total: {total_marks}/{max_marks} ({percentage}%) | Rank: {rank}</textarea>
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
 
+  let MASTER_DB_META = { updatedAt: "", academicYear: "2026-27" };
+
   function renderMasterDbStatus() {
+    const cntEl = $("#tabMdbCnt");
+    if (cntEl) cntEl.textContent = String(MASTER_DB.length);
+    const updTxt = MASTER_DB_META.updatedAt ? ` · Last updated: ${MASTER_DB_META.updatedAt}` : "";
     $("#masterDbStatus").innerHTML = MASTER_DB.length
-      ? `✅ Loaded <b>${MASTER_DB.length}</b> students from Master Database (saved locally for instant SATS / Reg No. matching).`
-      : `ℹ️ No Master Database loaded yet. Download the sample template or upload your student Excel sheet.`;
+      ? `✅ Permanent Academic-Year Master DB (${MASTER_DB_META.academicYear}): <b>${MASTER_DB.length} students</b> loaded (shared for Online &amp; Offline OMR)${updTxt}`
+      : `ℹ️ No Permanent Master Database saved yet. Upload your Excel sheet here and click <b>Save &amp; Update Permanent DB (Drive)</b>.`;
+    renderMasterDbTable();
+  }
+
+  function renderMasterDbTable() {
+    const tb = $("#mdbTableBody");
+    if (!tb) return;
+    const q = ($("#mdbSearch") ? $("#mdbSearch").value : "").trim().toUpperCase();
+    const clsF = $("#mdbClassFilter") ? $("#mdbClassFilter").value : "ALL";
+    const indexed = MASTER_DB.map((st, idx) => ({ st, idx })).filter(({ st }) => {
+      if (clsF !== "ALL") {
+        const sc = String(st.className || "").toUpperCase();
+        if (clsF === "II PUC" && !sc.includes("II") && !sc.includes("2")) return false;
+        if (clsF === "I PUC" && (sc.includes("II") || sc.includes("2"))) return false;
+      }
+      if (q) {
+        const hay = `${st.satsNo} ${st.regNo} ${st.studentName} ${st.fatherName} ${st.className} ${st.section} ${st.mobileNo}`.toUpperCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+
+    if (!indexed.length) {
+      tb.innerHTML = `<tr><td colspan="9" class="c" style="padding:24px;color:var(--mut)">${MASTER_DB.length ? "No students match your search filter." : "No students in Permanent Master DB yet. Upload Excel or click ➕ Add Student."}</td></tr>`;
+      return;
+    }
+
+    tb.innerHTML = indexed.map(({ st, idx }, rowNum) => `
+      <tr data-midx="${idx}">
+        <td class="c"><b>${rowNum + 1}</b></td>
+        <td><input class="mdb-inline-inp" data-f="satsNo" value="${esc(st.satsNo || "")}"></td>
+        <td><input class="mdb-inline-inp" data-f="regNo" value="${esc(st.regNo || "")}"></td>
+        <td><input class="mdb-inline-inp" data-f="studentName" value="${esc(st.studentName || "")}"></td>
+        <td><input class="mdb-inline-inp" data-f="fatherName" value="${esc(st.fatherName || "")}"></td>
+        <td><input class="mdb-inline-inp" data-f="className" value="${esc(st.className || "")}"></td>
+        <td><input class="mdb-inline-inp" data-f="section" value="${esc(st.section || "")}"></td>
+        <td><input class="mdb-inline-inp" data-f="mobileNo" value="${esc(st.mobileNo || "")}"></td>
+        <td class="c"><button type="button" class="btn b-red-out sm" data-mdel="${idx}">🗑️</button></td>
+      </tr>
+    `).join("");
+  }
+
+  async function loadPermanentMasterDbFromDrive(silent = true) {
+    const api = (CFG.apiUrl || DEFAULT_WEEKLY_API_URL || "").trim();
+    if (!api) return;
+    try {
+      const r = await fetch(`${api}${api.includes("?") ? "&" : "?"}action=getMasterDb&_t=${Date.now()}`);
+      const d = await r.json();
+      if (d && d.status === "success" && Array.isArray(d.students) && d.students.length) {
+        MASTER_DB = d.students;
+        MASTER_DB_META = { updatedAt: d.updatedAt || "", academicYear: d.academicYear || "2026-27" };
+        localStorage.setItem(MASTER_KEY, JSON.stringify(MASTER_DB));
+        renderMasterDbStatus();
+        if (!silent) {
+          $("#mdbSaveNote").style.color = "#15803d";
+          $("#mdbSaveNote").textContent = `✅ Reloaded ${MASTER_DB.length} students from Google Drive.`;
+        }
+      } else {
+        renderMasterDbStatus();
+      }
+    } catch (e) {
+      if (!silent) {
+        $("#mdbSaveNote").style.color = "#b91c1c";
+        $("#mdbSaveNote").textContent = "⚠️ Could not reach Drive Master DB: " + e.message;
+      }
+    }
+  }
+
+  async function savePermanentMasterDbToDrive() {
+    const api = (CFG.apiUrl || DEFAULT_WEEKLY_API_URL || "").trim();
+    const btn = $("#btnSavePermanentDb");
+    const note = $("#mdbSaveNote");
+    if (!api) return alert("Configure Weekly Test Drive API URL in Settings first.");
+    btn.disabled = true; btn.textContent = "⏳ Saving to Drive…";
+    note.style.color = "#1d4ed8"; note.textContent = "Saving permanent Master DB to Google Drive…";
+    try {
+      const r = await fetch(api, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({ action: "saveMasterDb", academicYear: "2026-27", students: MASTER_DB })
+      });
+      const j = await r.json();
+      if (!r.ok || j.status !== "success") throw new Error(j.message || "Save failed");
+      MASTER_DB_META.updatedAt = j.updatedAt || "";
+      localStorage.setItem(MASTER_KEY, JSON.stringify(MASTER_DB));
+      renderMasterDbStatus();
+      note.style.color = "#15803d";
+      note.textContent = `✅ Saved ${j.count} students permanently to Google Drive (${j.updatedAt}) — live for both Online & Offline OMR!`;
+    } catch (err) {
+      note.style.color = "#b91c1c";
+      note.textContent = "❌ Error saving Master DB: " + err.message;
+    } finally {
+      btn.disabled = false; btn.textContent = "💾 Save & Update Permanent DB (Drive)";
+    }
   }
 
   $("#masterDbFile").onchange = async e => {
@@ -800,7 +966,8 @@ Total: {total_marks}/{max_marks} ({percentage}%) | Rank: {rank}</textarea>
     if (!f) return;
     try {
       const wb = XLSX.read(await f.arrayBuffer(), { type: "array" });
-      const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, defval: "" });
+      // raw: false preserves leading zeros in SATS Numbers (e.g. 014624167)!
+      const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, defval: "", raw: false });
       let hIdx = 0;
       for (let i = 0; i < Math.min(15, rows.length); i++) {
         const up = rows[i].map(c => String(c || "").toUpperCase());
@@ -835,6 +1002,7 @@ Total: {total_marks}/{max_marks} ({percentage}%) | Rank: {rank}</textarea>
       MASTER_DB = list;
       localStorage.setItem(MASTER_KEY, JSON.stringify(MASTER_DB));
       renderMasterDbStatus();
+      await savePermanentMasterDbToDrive();
       // Backfill any already-scanned sheets
       for (const rec of RECORDS) {
         const st = lookupMasterStudent(rec.satsNo || rec.regNo);
@@ -899,7 +1067,7 @@ Total: {total_marks}/{max_marks} ({percentage}%) | Rank: {rank}</textarea>
   }
 
   async function renderWeeklyOmrCanvas(pat, opts = {}) {
-    // Ink-Saver Monochrome (pure white bg, black outlines only) + 100% Times New Roman + Custom Title
+    // Ink-Saver Monochrome + 100% Times New Roman + MAXIMUM BUBBLE SIZES IN ALL FIELDS
     const c = document.createElement("canvas");
     c.width = PAGE_W; c.height = PAGE_H;
     const ctx = c.getContext("2d");
@@ -930,180 +1098,179 @@ Total: {total_marks}/{max_marks} ({percentage}%) | Rank: {rank}</textarea>
       ctx.fillText(txt, cx, y + Math.round((maxPx - sz) * 0.45));
       ctx.textAlign = "left";
     };
-    const circle = (cx, cy, r, fill, stroke, lw = 2.5) => {
+    const circle = (cx, cy, r, fill, stroke, lw = 2.6) => {
       ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2);
       if (fill) { ctx.fillStyle = fill; ctx.fill(); }
       if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw; ctx.stroke(); }
     };
 
-    // 1. 4 Corner Fiducial Markers (Clean solid black squares with pure white quiet zone — zero outer box)
+    // 1. 4 Corner Fiducial Markers (Clean solid black squares with white quiet zone)
     for (const [cx, cy] of Object.values(FID)) {
       const x0 = cx - (FID_SIZE + 4) / 2, y0 = cy - (FID_SIZE + 4) / 2;
       rect(x0, y0, x0 + FID_SIZE + 4, y0 + FID_SIZE + 4, BLACK, null);
     }
 
-    // 2. Header Block (Pure White Fill, Crisp Black Outlines, Monochrome Logo, 100% Times New Roman)
-    const hdrX0 = 200, hdrY0 = 115, hdrX1 = 2280, hdrY1 = 350;
+    // 2. Compact Crisp Header Block (y=100..292)
+    const hdrX0 = 200, hdrY0 = 100, hdrX1 = 2280, hdrY1 = 292;
     rect(hdrX0, hdrY0, hdrX1, hdrY1, null, BLACK, 3.5);
     const logo = await loadLogoImage();
     let logoW = 0;
     if (logo) {
-      const logoH = 200;
+      const logoH = 166;
       logoW = Math.round(logo.width * (logoH / logo.height));
       const monoLogo = toGrayscaleCanvas(logo, logoW, logoH);
-      ctx.drawImage(monoLogo, hdrX0 + 20, hdrY0 + 18, logoW, logoH);
+      ctx.drawImage(monoLogo, hdrX0 + 18, hdrY0 + 13, logoW, logoH);
     }
-    const tcx = Math.round((hdrX0 + logoW + 26 + hdrX1 - 20) / 2);
-    centerTxt(tcx, 126, "DECCAN EDUCATION SOCIETY (R.)", `bold 27px ${TNR}`, BLACK);
-    centerTxt(tcx, 160, "PRAGATHI P.U. COLLEGE, GURUMATKAL", `bold 54px ${TNR}`, BLACK);
-    centerTxt(tcx, 224, "Tq: Gurumatkal, Dist: Yadgir, Karnataka - 585214  |  College Code: KY0434", `25px ${TNR}`, BLACK);
+    const tcx = Math.round((hdrX0 + logoW + 24 + hdrX1 - 18) / 2);
+    centerTxt(tcx, 108, "DECCAN EDUCATION SOCIETY (R.)", `bold 24px ${TNR}`, BLACK);
+    centerTxt(tcx, 136, "PRAGATHI P.U. COLLEGE, GURUMATKAL", `bold 48px ${TNR}`, BLACK);
+    centerTxt(tcx, 190, "Tq: Gurumatkal, Dist: Yadgir, Karnataka - 585214  |  College Code: KY0434", `22px ${TNR}`, BLACK);
 
-    // Custom OMR Title Banner (White fill + crisp double/bold black border — ZERO solid ink fill!)
-    const banX0 = hdrX0 + logoW + 30, banX1 = hdrX1 - 22;
-    rect(banX0, 266, banX1, 336, null, BLACK, 3);
+    const banX0 = hdrX0 + logoW + 28, banX1 = hdrX1 - 20;
+    rect(banX0, 224, banX1, 282, null, BLACK, 3);
     const customTitle = (opts.customTitle || $("#omrTitle").value || defaultOmrTitle()).trim();
-    fitCenterTxt(tcx, 282, customTitle, (banX1 - banX0) - 32, 33, 20, true, BLACK);
+    fitCenterTxt(tcx, 236, customTitle, (banX1 - banX0) - 28, 31, 19, true, BLACK);
 
-    // 3. Part A: Candidate Details (EMPTY Exam Date Box, NO Room No, ZERO Color Fills)
-    rect(165, 365, 2315, 635, null, BLACK, 3);
-    rect(165, 365, 2315, 412, null, BLACK, 2.5);
-    ctx.font = `bold 25px ${TNR}`; ctx.fillStyle = BLACK;
-    ctx.fillText("PART A : CANDIDATE DETAILS (WRITE IN CAPITAL LETTERS USING BLACK / BLUE BALL PEN)", 190, 376);
+    // 3. Part A: Candidate Details (y=302..498 — Spacious writing boxes, zero ink waste)
+    rect(155, 302, 2325, 498, null, BLACK, 3);
+    rect(155, 302, 2325, 342, null, BLACK, 2.5);
+    ctx.font = `bold 23px ${TNR}`; ctx.fillStyle = BLACK;
+    ctx.fillText("PART A : CANDIDATE DETAILS (WRITE IN CAPITAL LETTERS USING BLACK / BLUE BALL PEN)", 178, 311);
 
-    ctx.font = `bold 24px ${TNR}`; ctx.fillStyle = BLACK;
-    ctx.fillText("1. STUDENT NAME :", 190, 442); rect(470, 428, 2285, 484, null, DARK, 2);
-    ctx.fillText("2. FATHER'S NAME :", 190, 510); rect(470, 496, 1540, 552, null, DARK, 2);
-    ctx.fillText("3. CLASS :", 1570, 510); rect(1735, 496, 2285, 552, null, DARK, 2);
-    ctx.fillText("4. EXAM DATE :", 190, 578); rect(430, 564, 1140, 620, null, DARK, 2);
-    ctx.fillText("5. CONTACT NO :", 1185, 578); rect(1460, 564, 2285, 620, null, DARK, 2);
+    ctx.font = `bold 22px ${TNR}`; ctx.fillStyle = BLACK;
+    ctx.fillText("1. STUDENT NAME :", 178, 360); rect(435, 350, 2300, 392, null, DARK, 2);
+    ctx.fillText("2. FATHER'S NAME :", 178, 409); rect(435, 399, 1525, 441, null, DARK, 2);
+    ctx.fillText("3. CLASS :", 1555, 409); rect(1705, 399, 2300, 441, null, DARK, 2);
+    ctx.fillText("4. EXAM DATE :", 178, 458); rect(395, 448, 1120, 490, null, DARK, 2);
+    ctx.fillText("5. CONTACT NO :", 1160, 458); rect(1410, 448, 2300, 490, null, DARK, 2);
 
-    // 4. Middle Section (y=650..1245): SATS/Reg Grid + Paper Version (1–4) + Instructions
-    const midY0 = 650, midY1 = 1245;
+    // 4. Middle Section (y=508..1175): EXTRA-LARGE SATS + PAPER VERSION + INSTRUCTIONS
+    const midY0 = 508, midY1 = 1175;
 
-    // 4A. 9-Digit SATS / Register No Grid (NO shaded row stripes)
-    rect(165, midY0, 815, midY1, null, BLACK, 3);
-    rect(165, midY0, 815, midY0 + 46, null, BLACK, 2.5);
-    centerTxt((165 + 815) / 2, midY0 + 11, "SATS / REGISTER NUMBER", `bold 24px ${TNR}`, BLACK);
-    centerTxt((165 + 815) / 2, midY0 + 54, "Write digits & darken circles completely:", `bold 20px ${TNR}`, BLACK);
+    // 4A. 9-Digit SATS / Register No Grid (Bubble r=23px = 3.9mm dia!)
+    rect(155, midY0, 875, midY1, null, BLACK, 3);
+    rect(155, midY0, 875, midY0 + 40, null, BLACK, 2.5);
+    centerTxt((155 + 875) / 2, midY0 + 8, "SATS / REGISTER NUMBER (9 DIGITS)", `bold 23px ${TNR}`, BLACK);
 
     for (let col = 0; col < SATS_DIGITS; col++) {
       const bx = SATS_BOX_X0 + col * SATS_COL_STEP;
-      rect(bx, SATS_BOX_Y0, bx + 52, SATS_BOX_Y0 + 58, null, BLACK, 2.5);
+      rect(bx, SATS_BOX_Y0, bx + 64, SATS_BOX_Y0 + 54, null, BLACK, 2.5);
       for (let d = 0; d < 10; d++) {
         const [cx, cy] = getSatsCenter(col, d);
-        circle(cx, cy, SATS_BUB_R, null, DARK, 2);
-        centerTxt(cx, cy - 10, String(d), `bold 19px ${TNR}`, BUB_TXT);
+        circle(cx, cy, SATS_BUB_R, null, DARK, 2.5);
+        centerTxt(cx, cy - 13, String(d), `bold 25px ${TNR}`, BUB_TXT);
       }
     }
 
-    // 4B. Question Paper Version (1, 2, 3, 4) — Student fills blank box & darkens circle
-    rect(835, midY0, 1295, midY1, null, BLACK, 3);
-    rect(835, midY0, 1295, midY0 + 46, null, BLACK, 2.5);
-    centerTxt((835 + 1295) / 2, midY0 + 11, "PAPER VERSION (1–4)", `bold 24px ${TNR}`, BLACK);
-    centerTxt((835 + 1295) / 2, midY0 + 58, "Write & Darken Paper Version (1–4):", `bold 20px ${TNR}`, BLACK);
-    rect(975, 745, 1155, 810, null, BLACK, 2.5);
+    // 4B. Question Paper Version (1–4) (Bubble r=32px = 5.4mm dia!)
+    rect(890, midY0, 1360, midY1, null, BLACK, 3);
+    rect(890, midY0, 1360, midY0 + 40, null, BLACK, 2.5);
+    centerTxt((890 + 1360) / 2, midY0 + 8, "PAPER VERSION (1–4)", `bold 23px ${TNR}`, BLACK);
+    centerTxt((890 + 1360) / 2, midY0 + 48, "Write & Darken Version:", `bold 20px ${TNR}`, BLACK);
+    rect(1035, 588, 1215, 652, null, BLACK, 2.5);
 
     VER_OPTIONS.forEach((vn, idx) => {
       const [cx, cy] = getVerCenter(idx);
-      rect(865, cy - 30, 1265, cy + 30, null, DARK, 1.8);
-      circle(cx, cy, VER_BUB_R, null, DARK, 2.5);
-      centerTxt(cx, cy - 11, String(vn), `bold 22px ${TNR}`, BUB_TXT);
-      ctx.font = `bold 26px ${TNR}`; ctx.fillStyle = BLACK;
-      ctx.fillText(`VERSION - ${vn}`, cx + 44, cy - 13);
+      rect(914, cy - 42, 1336, cy + 42, null, DARK, 2);
+      circle(cx, cy, VER_BUB_R, null, DARK, 3);
+      centerTxt(cx, cy - 16, String(vn), `bold 30px ${TNR}`, BUB_TXT);
+      ctx.font = `bold 30px ${TNR}`; ctx.fillStyle = BLACK;
+      ctx.fillText(`VERSION - ${vn}`, cx + 52, cy - 15);
     });
 
-    // 4C. Instructions & Signatures (NO solid fill bars)
-    rect(1315, midY0, 2315, midY1, null, BLACK, 3);
-    rect(1315, midY0, 2315, midY0 + 46, null, BLACK, 2.5);
-    centerTxt((1315 + 2315) / 2, midY0 + 11, "INSTRUCTIONS & SIGNATURES", `bold 24px ${TNR}`, BLACK);
-    ctx.font = `21px ${TNR}`; ctx.fillStyle = BLACK;
+    // 4C. Instructions & Signatures (x=1375..2325, y=508..1175)
+    rect(1375, midY0, 2325, midY1, null, BLACK, 3);
+    rect(1375, midY0, 2325, midY0 + 40, null, BLACK, 2.5);
+    centerTxt((1375 + 2325) / 2, midY0 + 8, "INSTRUCTIONS & SIGNATURES", `bold 23px ${TNR}`, BLACK);
+    ctx.font = `20px ${TNR}`; ctx.fillStyle = BLACK;
     [
       "1. Use Black or Dark Blue Ball Point Pen only. Darken circles completely.",
       "2. Darken ONLY ONE circle per question. Multiple marks are invalid.",
-      `3. Marking Scheme: +${pat.correct} for Correct, ${pat.wrong} for Wrong (Max ${pat.maxMarks} Marks).`,
+      `3. Marking: +${pat.correct} for Correct, ${pat.wrong} for Wrong (Max ${pat.maxMarks} Marks).`,
       "4. Darken your 9-digit SATS / Register No. & Paper Version (1/2/3/4).",
-      "5. Do NOT fold, staple, or write near the 4 black corner alignment squares."
-    ].forEach((ln, i) => ctx.fillText(ln, 1340, midY0 + 62 + i * 38));
+      "5. Do NOT fold, staple, or mark near the 4 black corner alignment squares."
+    ].forEach((ln, i) => ctx.fillText(ln, 1398, midY0 + 54 + i * 38));
 
-    rect(1340, 915, 2290, 1020, null, DARK, 2);
+    rect(1398, 764, 2302, 874, null, DARK, 2);
     ctx.font = `bold 21px ${TNR}`; ctx.fillStyle = BLACK;
-    ctx.fillText("CORRECT :", 1365, 955);
+    ctx.fillText("CORRECT :", 1420, 807);
     ["A", "B", "C", "D"].forEach((ch, i) => {
-      const ex = 1520 + i * 60, ey = 966;
-      if (i === 1) circle(ex, ey, 17, BLACK, BLACK, 2);
-      else { circle(ex, ey, 17, null, DARK, 2); centerTxt(ex, ey - 10, ch, `bold 19px ${TNR}`, BUB_TXT); }
+      const ex = 1568 + i * 62, ey = 819;
+      if (i === 1) circle(ex, ey, 21, BLACK, BLACK, 2.5);
+      else { circle(ex, ey, 21, null, DARK, 2.5); centerTxt(ex, ey - 12, ch, `bold 22px ${TNR}`, BUB_TXT); }
     });
-    ctx.fillStyle = BLACK; ctx.fillText("WRONG :", 1790, 955);
+    ctx.fillStyle = BLACK; ctx.fillText("WRONG :", 1825, 807);
     ["cross", "tick", "half", "dot"].forEach((m, i) => {
-      const ex = 1930 + i * 84, ey = 966;
-      circle(ex, ey, 17, null, DARK, 2);
+      const ex = 1962 + i * 82, ey = 819;
+      circle(ex, ey, 21, null, DARK, 2.5);
       ctx.strokeStyle = BLACK; ctx.fillStyle = BLACK; ctx.lineWidth = 3;
-      if (m === "cross") { ctx.beginPath(); ctx.moveTo(ex - 11, ey - 11); ctx.lineTo(ex + 11, ey + 11); ctx.moveTo(ex - 11, ey + 11); ctx.lineTo(ex + 11, ey - 11); ctx.stroke(); }
-      else if (m === "tick") { ctx.beginPath(); ctx.moveTo(ex - 10, ey); ctx.lineTo(ex - 2, ey + 9); ctx.lineTo(ex + 12, ey - 9); ctx.stroke(); }
-      else if (m === "half") { ctx.beginPath(); ctx.arc(ex, ey, 17, Math.PI / 2, Math.PI * 1.5); ctx.closePath(); ctx.fill(); }
-      else circle(ex, ey, 6, BLACK, null);
+      if (m === "cross") { ctx.beginPath(); ctx.moveTo(ex - 13, ey - 13); ctx.lineTo(ex + 13, ey + 13); ctx.moveTo(ex - 13, ey + 13); ctx.lineTo(ex + 13, ey - 13); ctx.stroke(); }
+      else if (m === "tick") { ctx.beginPath(); ctx.moveTo(ex - 12, ey); ctx.lineTo(ex - 2, ey + 11); ctx.lineTo(ex + 14, ey - 11); ctx.stroke(); }
+      else if (m === "half") { ctx.beginPath(); ctx.arc(ex, ey, 21, Math.PI / 2, Math.PI * 1.5); ctx.closePath(); ctx.fill(); }
+      else circle(ex, ey, 7, BLACK, null);
     });
 
-    const sigY0 = 1045, sigY1 = 1228, midSig = 1815;
-    rect(1340, sigY0, midSig - 12, sigY1, null, BLACK, 2);
-    rect(1340, sigY1 - 40, midSig - 12, sigY1, null, BLACK, 2);
-    centerTxt((1340 + midSig - 12) / 2, sigY1 - 31, "CANDIDATE'S SIGNATURE", `bold 20px ${TNR}`, BLACK);
-    rect(midSig + 12, sigY0, 2290, sigY1, null, BLACK, 2);
-    rect(midSig + 12, sigY1 - 40, 2290, sigY1, null, BLACK, 2);
-    centerTxt((midSig + 12 + 2290) / 2, sigY1 - 31, "INVIGILATOR'S SIGNATURE", `bold 20px ${TNR}`, BLACK);
+    const sigY0 = 900, sigY1 = 1158, midSig = 1850;
+    rect(1398, sigY0, midSig - 12, sigY1, null, BLACK, 2);
+    rect(1398, sigY1 - 44, midSig - 12, sigY1, null, BLACK, 2);
+    centerTxt((1398 + midSig - 12) / 2, sigY1 - 34, "CANDIDATE'S SIGNATURE", `bold 20px ${TNR}`, BLACK);
+    rect(midSig + 12, sigY0, 2302, sigY1, null, BLACK, 2);
+    rect(midSig + 12, sigY1 - 44, 2302, sigY1, null, BLACK, 2);
+    centerTxt((midSig + 12 + 2302) / 2, sigY1 - 34, "INVIGILATOR'S SIGNATURE", `bold 20px ${TNR}`, BLACK);
 
-    // 5. Part B: Answer Bubble Grid (60 / 100 / 180 Questions — Pure White, Zero Color Fills)
-    rect(165, 1265, 2315, 3295, null, BLACK, 3);
-    rect(165, 1265, 2315, 1312, null, BLACK, 2.5);
+    // 5. Part B: MAXIMUM-BUBBLE Answer Grid (y=1190..3325)
+    rect(155, 1190, 2325, 3325, null, BLACK, 3);
+    rect(155, 1190, 2325, 1232, null, BLACK, 2.5);
     ctx.font = `bold 24px ${TNR}`; ctx.fillStyle = BLACK;
-    ctx.fillText(`PART B : ANSWERS FOR ${pat.totalQ} QUESTIONS (DARKEN ONLY ONE CIRCLE A, B, C, OR D)`, 190, 1277);
+    ctx.fillText(`PART B : ANSWERS FOR ${pat.totalQ} QUESTIONS (DARKEN ONLY ONE CIRCLE A, B, C, OR D)`, 178, 1200);
 
     const bubR = pat.qBubR;
-    const fQ = pat.totalQ === 180 ? `bold 22px ${TNR}` : `bold 25px ${TNR}`;
-    const fB = pat.totalQ === 180 ? `bold 18px ${TNR}` : `bold 22px ${TNR}`;
-    const yOffB = pat.totalQ === 180 ? 9 : 11;
+    const fQ = pat.totalQ === 180 ? `bold 25px ${TNR}` : (pat.totalQ === 100 ? `bold 28px ${TNR}` : `bold 32px ${TNR}`);
+    const fB = pat.totalQ === 180 ? `bold 22px ${TNR}` : (pat.totalQ === 100 ? `bold 28px ${TNR}` : `bold 32px ${TNR}`);
+    const yOffQ = pat.totalQ === 180 ? 12 : (pat.totalQ === 100 ? 14 : 16);
+    const yOffB = pat.totalQ === 180 ? 11 : (pat.totalQ === 100 ? 14 : 16);
 
     for (let col = 0; col < 4; col++) {
-      const cx0 = Q_GRID_X0 + col * Q_COL_WIDTH, cx1 = cx0 + Q_COL_WIDTH - 22;
+      const cx0 = Q_GRID_X0 + col * Q_COL_WIDTH - 6;
+      const cx1 = cx0 + 534;
       const subj = pat.subjects[col] || { name: `Section ${col + 1}`, start: col * pat.rowsPerCol + 1, end: (col + 1) * pat.rowsPerCol };
-      rect(cx0 - 8, 1320, cx1, 3278, null, DARK, 2);
-      rect(cx0 - 8, 1320, cx1, 1354, null, DARK, 2);
-      centerTxt((cx0 - 8 + cx1) / 2, 1326, `${subj.name.toUpperCase()} (Q${subj.start}–Q${subj.end})`, `bold 21px ${TNR}`, BLACK);
+      rect(cx0, 1240, cx1, 3316, null, DARK, 2.2);
+      rect(cx0, 1240, cx1, 1278, null, DARK, 2.2);
+      centerTxt((cx0 + cx1) / 2, 1248, `${subj.name.toUpperCase()} (Q${subj.start}–Q${subj.end})`, `bold 22px ${TNR}`, BLACK);
 
       for (let r = 0; r < pat.rowsPerCol; r++) {
         const qNum = col * pat.rowsPerCol + r + 1;
         const [, cy] = getQCenter(pat, qNum, 0);
-        // Subtle light hairline every 5 questions for easy eye tracking (zero ink fill!)
         if (r > 0 && r % 5 === 0) {
-          ctx.strokeStyle = "#b0b0b0"; ctx.lineWidth = 1;
+          ctx.strokeStyle = "#9ca3af"; ctx.lineWidth = 1.2;
           ctx.beginPath();
           const ly = cy - Math.floor(pat.qRowStepY / 2);
-          ctx.moveTo(cx0 - 4, ly); ctx.lineTo(cx1 - 4, ly);
+          ctx.moveTo(cx0 + 4, ly); ctx.lineTo(cx1 - 4, ly);
           ctx.stroke();
         }
         ctx.font = fQ; ctx.fillStyle = BLACK;
-        ctx.fillText(String(qNum).padStart(3, "0"), cx0 + 16, cy - (pat.totalQ === 180 ? 11 : 13));
+        ctx.fillText(String(qNum).padStart(3, "0"), cx0 + 12, cy - yOffQ);
         Q_OPTIONS.forEach((ch, oi) => {
           const [bx, by] = getQCenter(pat, qNum, oi);
-          circle(bx, by, bubR, null, DARK, 2);
+          circle(bx, by, bubR, null, DARK, 2.5);
           centerTxt(bx, by - yOffB, ch, fB, BUB_TXT);
         });
       }
     }
 
-    centerTxt(PAGE_W / 2, 3318, "PRAGATHI P.U. COLLEGE, GURUMATKAL  •  OFFLINE WEEKLY TEST OMR SYSTEM  •  DO NOT FOLD", `bold 22px ${TNR}`, BLACK);
+    centerTxt(PAGE_W / 2, 3340, "PRAGATHI P.U. COLLEGE, GURUMATKAL  •  OFFLINE WEEKLY TEST OMR SYSTEM  •  DO NOT FOLD", `bold 22px ${TNR}`, BLACK);
 
-    // Optional synthetic filled test overlay
+    // Optional synthetic filled test overlay (matching new maximum-size bubbles)
     if (opts.sampleFill) {
       const sf = opts.sampleFill;
-      ctx.font = `bold 28px ${TNR}`; ctx.fillStyle = "#111111";
-      ctx.fillText(sf.name || "TEST STUDENT", 485, 442);
-      ctx.fillText(sf.father || "FATHER NAME", 485, 510);
+      ctx.font = `bold 26px ${TNR}`; ctx.fillStyle = "#111111";
+      ctx.fillText(sf.name || "TEST STUDENT", 450, 358);
+      ctx.fillText(sf.father || "FATHER NAME", 450, 407);
       const satsStr = String(sf.sats || "179937017").padStart(9, "0").slice(0, 9);
       for (let i = 0; i < 9; i++) {
         const d = parseInt(satsStr[i], 10);
         const [bx, by] = getSatsCenter(i, d);
-        ctx.fillText(satsStr[i], SATS_BOX_X0 + i * SATS_COL_STEP + 16, SATS_BOX_Y0 + 16);
+        ctx.fillText(satsStr[i], SATS_BOX_X0 + i * SATS_COL_STEP + 20, SATS_BOX_Y0 + 14);
         circle(bx, by, SATS_BUB_R - 1, "#111116", null);
       }
       if (sf.version >= 1 && sf.version <= 4) {
@@ -1581,23 +1748,24 @@ Total: {total_marks}/{max_marks} ({percentage}%) | Rank: {rank}</textarea>
   }
 
   function computeSectionBoxes(wGray) {
-    const [sx0, sx1] = snapEdgePair(wGray, "v", 20, 670, 560, 1050, 50);
-    const [sy0, sy1] = snapEdgePair(wGray, "h", 505, 1100, 80, 610, 50);
-    const [vx0, vx1] = snapEdgePair(wGray, "v", 690, 1150, 560, 1050, 50);
-    const [vy0, vy1] = snapEdgePair(wGray, "h", 505, 1100, 740, 1100, 50);
+    // Synchronized with Maximum-Bubble OMR geometry (SATS: x=155..875, Ver: x=890..1360, midY=508..1175, PartB cols: y=1278..3316)
+    const [sx0, sx1] = snapEdgePair(wGray, "v", 10, 730, 420, 990, 50);
+    const [sy0, sy1] = snapEdgePair(wGray, "h", 363, 1030, 70, 670, 50);
+    const [vx0, vx1] = snapEdgePair(wGray, "v", 745, 1215, 420, 990, 50);
+    const [vy0, vy1] = snapEdgePair(wGray, "h", 363, 1030, 790, 1160, 50);
     const cols = [];
     for (let c = 0; c < 4; c++) {
-      const nx0 = 42 + c * 535, nx1 = 563 + c * 535;
-      let cy0 = findLineSide(wGray, "h", 1209, nx0 + 50, nx1 - 50, 50, "bottom");
-      let cy1 = findLineSide(wGray, "h", 3133, nx0 + 50, nx1 - 50, 50, "top");
-      if (cy1 - cy0 < 1800 || cy1 - cy0 > 2040) { cy0 = 1209; cy1 = 3133; }
+      const nx0 = 14 + c * 542, nx1 = 548 + c * 542;
+      let cy0 = findLineSide(wGray, "h", 1133, nx0 + 50, nx1 - 50, 50, "bottom");
+      let cy1 = findLineSide(wGray, "h", 3171, nx0 + 50, nx1 - 50, 50, "top");
+      if (cy1 - cy0 < 1900 || cy1 - cy0 > 2180) { cy0 = 1133; cy1 = 3171; }
       const bands = [];
       for (let b = 0; b < 4; b++) {
         const by0 = cy0 + (cy1 - cy0) * (b / 4) + 25;
         const by1 = cy0 + (cy1 - cy0) * ((b + 1) / 4) - 25;
         let bx0 = findLineSide(wGray, "v", nx0, by0, by1, 45, "right");
         let bx1 = findLineSide(wGray, "v", nx1, by0, by1, 45, c < 3 ? "left" : "closest");
-        if (bx1 - bx0 < 465 || bx1 - bx0 > 575) { bx0 = nx0; bx1 = nx1; }
+        if (bx1 - bx0 < 475 || bx1 - bx0 > 590) { bx0 = nx0; bx1 = nx1; }
         bands.push([0.5 * (by0 + by1), bx0, bx1]);
       }
       cols.push({ nx0, nx1, cy0, cy1, bands });
@@ -1614,7 +1782,7 @@ Total: {total_marks}/{max_marks} ({percentage}%) | Rank: {rank}</textarea>
   }
 
   function mapInCol(wx, wy, cb) {
-    const fy = (wy - 1209) / (3133 - 1209);
+    const fy = (wy - 1133) / (3171 - 1133);
     const ay = cb.cy0 + fy * (cb.cy1 - cb.cy0);
     const bs = cb.bands;
     let ax0 = bs[0][1], ax1 = bs[0][2];
@@ -1677,7 +1845,7 @@ Total: {total_marks}/{max_marks} ({percentage}%) | Rank: {rank}</textarea>
       const fills = [];
       for (let d = 0; d < 10; d++) {
         const [nwx, nwy] = pageToWarped(getSatsCenter(col, d));
-        const [wx, wy] = mapInBox(nwx, nwy, 20, 670, 505, 1100, boxes.sats);
+        const [wx, wy] = mapInBox(nwx, nwy, 10, 730, 363, 1030, boxes.sats);
         fills.push([measureBubbleLocal(wGray, wx, wy, SATS_BUB_R), d, wx, wy]);
       }
       fills.sort((a, b) => b[0] - a[0]);
@@ -1693,7 +1861,7 @@ Total: {total_marks}/{max_marks} ({percentage}%) | Rank: {rank}</textarea>
     // 2. Read Paper Version (1..4) — snapped to local Version box; blank defaults to V1!
     const vFills = VER_OPTIONS.map((vn, idx) => {
       const [nwx, nwy] = pageToWarped(getVerCenter(idx));
-      const [wx, wy] = mapInBox(nwx, nwy, 690, 1150, 505, 1100, boxes.ver);
+      const [wx, wy] = mapInBox(nwx, nwy, 745, 1215, 363, 1030, boxes.ver);
       return [measureBubbleLocal(wGray, wx, wy, VER_BUB_R), String(vn), wx, wy];
     }).sort((a, b) => b[0] - a[0]);
     let detectedVer = "1", verNote = "";
@@ -2696,7 +2864,73 @@ Total: {total_marks}/{max_marks} ({percentage}%) | Rank: {rank}</textarea>
     }
   };
 
-  // Boot
+  // Locked Workspace Tabs + Full-Screen Toggle + Permanent Master DB Inline Edit Events
+  $("#omrMainTabs").onclick = e => {
+    const b = e.target.closest("button[data-pane]");
+    if (!b) return;
+    $("#omrMainTabs").querySelectorAll("button[data-pane]").forEach(x => x.classList.toggle("on", x === b));
+    document.querySelectorAll(".pane").forEach(p => p.classList.toggle("active", p.id === b.dataset.pane));
+  };
+  $("#btnToggleFS").onclick = async () => {
+    try {
+      if (!document.fullscreenElement) await document.documentElement.requestFullscreen();
+      else await document.exitFullscreen();
+    } catch {}
+  };
+  $("#btnPreviewOmr").onclick = async () => {
+    const pat = curPat();
+    const c = await renderWeeklyOmrCanvas(pat, { customTitle: getEnteredOmrTitle() });
+    const h = $("#omrPreviewHolder");
+    h.innerHTML = "";
+    const img = document.createElement("img");
+    img.src = c.toDataURL("image/png");
+    img.style.cssText = "max-width:740px;width:100%;border:1px solid #94a3b8;box-shadow:0 4px 16px rgba(0,0,0,.18);background:#fff";
+    h.appendChild(img);
+  };
+  $("#mdbSearch").oninput = renderMasterDbTable;
+  $("#mdbClassFilter").onchange = renderMasterDbTable;
+  $("#btnSavePermanentDb").onclick = savePermanentMasterDbToDrive;
+  $("#btnReloadPermanentDb").onclick = () => loadPermanentMasterDbFromDrive(false);
+  $("#btnAddMdbStudent").onclick = () => {
+    MASTER_DB.unshift({ satsNo: "", regNo: "", studentName: "", fatherName: "", className: $("#examClass").value || "II PUC", section: "", mobileNo: "" });
+    localStorage.setItem(MASTER_KEY, JSON.stringify(MASTER_DB));
+    renderMasterDbStatus();
+    $("#mdbSaveNote").style.color = "#b45309";
+    $("#mdbSaveNote").textContent = "✏️ Blank row added at top — type details and click 💾 Save & Update Permanent DB (Drive).";
+  };
+  $("#mdbTableBody").oninput = e => {
+    const inp = e.target.closest("input[data-f]");
+    if (!inp) return;
+    const tr = inp.closest("tr[data-midx]");
+    if (!tr) return;
+    const idx = parseInt(tr.dataset.midx, 10);
+    if (!MASTER_DB[idx]) return;
+    MASTER_DB[idx][inp.dataset.f] = inp.value;
+    localStorage.setItem(MASTER_KEY, JSON.stringify(MASTER_DB));
+    $("#mdbSaveNote").style.color = "#b45309";
+    $("#mdbSaveNote").textContent = "⚠️ Unsaved changes — click 💾 Save & Update Permanent DB (Drive) to sync permanently.";
+  };
+  $("#mdbTableBody").onclick = e => {
+    const delBtn = e.target.closest("button[data-mdel]");
+    if (!delBtn) return;
+    const idx = parseInt(delBtn.dataset.mdel, 10);
+    if (!confirm(`Remove ${MASTER_DB[idx]?.studentName || "this student"} from Master DB?`)) return;
+    MASTER_DB.splice(idx, 1);
+    localStorage.setItem(MASTER_KEY, JSON.stringify(MASTER_DB));
+    renderMasterDbStatus();
+    $("#mdbSaveNote").style.color = "#b45309";
+    $("#mdbSaveNote").textContent = "⚠️ Student removed locally — click 💾 Save & Update Permanent DB (Drive) to apply.";
+  };
+
+  // Update tab student count whenever renderAll runs
+  const _origRenderAll = renderAll;
+  renderAll = function() {
+    _origRenderAll();
+    const tc = $("#tabStCnt");
+    if (tc) tc.textContent = String(RECORDS.length);
+  };
+
+  // Boot: load local records & permanently synced Master DB from Google Drive
   (async () => {
     renderMasterDbStatus();
     renderKeyGrid();
@@ -2706,6 +2940,7 @@ Total: {total_marks}/{max_marks} ({percentage}%) | Rank: {rank}</textarea>
       RECORDS = saved;
     } catch {}
     renderAll();
+    loadPermanentMasterDbFromDrive(true);
   })();
 })();
 </script>
