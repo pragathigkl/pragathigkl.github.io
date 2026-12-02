@@ -29,46 +29,51 @@
       --sans: "Lato", "Segoe UI", Tahoma, Arial, sans-serif;
     }
     * { box-sizing: border-box; font-family: var(--sans); }
-    body { margin: 0; background: var(--bg); color: var(--ink); }
+    html, body { height: 100%; margin: 0; overflow: hidden; background: var(--bg); color: var(--ink); }
+
+    .app-shell { display: flex; flex-direction: column; height: 100vh; width: 100%; overflow: hidden; }
 
     header {
+      flex-shrink: 0;
       background: linear-gradient(135deg, #1F3864 0%, #152644 100%);
-      color: #fff; padding: 14px 26px; display: flex; justify-content: space-between;
-      align-items: center; flex-wrap: wrap; gap: 14px; border-bottom: 4px solid var(--gold);
+      color: #fff; padding: 9px 20px; display: flex; justify-content: space-between;
+      align-items: center; flex-wrap: wrap; gap: 10px; border-bottom: 3px solid var(--gold); z-index: 30;
     }
-    .hdr-left { display: flex; align-items: center; gap: 14px; }
-    .hdr-logo { width: 52px; height: 52px; background: #fff; border-radius: 50%; padding: 3px; object-fit: contain; }
-    .society { font-size: 11px; font-weight: 700; color: var(--gold); letter-spacing: 1.2px; font-family: var(--serif); }
-    .college { font-size: 21px; font-weight: 800; color: #fff; font-family: var(--serif); margin: 1px 0; }
-    .sub-hdr { font-size: 12.5px; color: #93c5fd; font-weight: 600; }
+    .hdr-left { display: flex; align-items: center; gap: 12px; }
+    .hdr-logo { width: 42px; height: 42px; background: #fff; border-radius: 50%; padding: 2px; object-fit: contain; }
+    .society { font-size: 10px; font-weight: 700; color: var(--gold); letter-spacing: 1px; font-family: var(--serif); }
+    .college { font-size: 18px; font-weight: 800; color: #fff; font-family: var(--serif); margin: 1px 0; }
+    .sub-hdr { font-size: 11.5px; color: #93c5fd; font-weight: 600; }
 
-    .nav-links { display: flex; gap: 10px; align-items: center; }
+    .nav-links { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
     .nav-btn {
-      padding: 8px 14px; border-radius: 8px; text-decoration: none; font-weight: 700;
-      font-size: 13px; border: 1.5px solid rgba(255,255,255,0.25); color: #fff; background: rgba(255,255,255,0.08);
+      padding: 6px 12px; border-radius: 7px; text-decoration: none; font-weight: 700;
+      font-size: 12.5px; border: 1.5px solid rgba(255,255,255,0.28); color: #fff; background: rgba(255,255,255,0.08); cursor: pointer;
     }
     .nav-btn:hover { background: var(--maroon); border-color: var(--gold); }
 
-    .container { max-width: 1360px; margin: 22px auto; padding: 0 18px 50px; }
+    .container { flex: 1; min-height: 0; display: flex; flex-direction: column; width: 100%; overflow: hidden; }
 
     /* Login Card */
+    #loginSection { flex: 1; overflow-y: auto; padding: 24px 16px; }
     .login-card {
-      max-width: 460px; margin: 45px auto; background: #fff; border-radius: 16px;
-      padding: 28px 32px; box-shadow: 0 12px 32px rgba(0,0,0,0.1); border-top: 6px solid var(--maroon);
+      max-width: 460px; margin: 20px auto; background: #fff; border-radius: 16px;
+      padding: 26px 30px; box-shadow: 0 12px 32px rgba(0,0,0,0.1); border-top: 6px solid var(--maroon);
       text-align: center;
     }
-    .inp-group { text-align: left; margin-bottom: 14px; }
-    .inp-group label { display: block; font-size: 11.5px; font-weight: 800; color: var(--navy); text-transform: uppercase; margin-bottom: 5px; }
+    .inp-group { text-align: left; margin-bottom: 12px; }
+    .inp-group label { display: block; font-size: 11px; font-weight: 800; color: var(--navy); text-transform: uppercase; margin-bottom: 4px; }
     .inp-group input, .inp-group select, .inp-group textarea {
-      width: 100%; padding: 10px 12px; border: 1.5px solid #cbd5e1; border-radius: 9px;
-      font-size: 14px; font-weight: 600; color: var(--ink);
+      width: 100%; padding: 9px 11px; border: 1.5px solid #cbd5e1; border-radius: 8px;
+      font-size: 13.5px; font-weight: 600; color: var(--ink);
     }
     .inp-group input:focus, .inp-group select:focus { border-color: var(--navy); outline: none; background: #f8fafc; }
 
     .btn {
-      padding: 11px 18px; border-radius: 9px; border: none; font-weight: 800;
-      font-size: 13.5px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; text-decoration: none;
+      padding: 8px 14px; border-radius: 8px; border: none; font-weight: 800;
+      font-size: 12.5px; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; text-decoration: none;
     }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
     .btn-primary { background: var(--navy); color: #fff; }
     .btn-primary:hover { background: #162847; }
     .btn-green { background: var(--green); color: #fff; }
@@ -79,40 +84,66 @@
     .btn-blue:hover { background: #1d4ed8; }
     .btn-gold { background: var(--gold); color: #1e293b; }
 
-    /* Invigilator Module Tabs */
-    .module-tabs { display: flex; gap: 10px; margin-bottom: 18px; flex-wrap: wrap; }
-    .m-tab {
-      padding: 11px 20px; border-radius: 10px; border: 1.5px solid #cbd5e1;
-      background: #fff; color: var(--navy); font-weight: 800; font-size: 14px; cursor: pointer;
+    /* Locked Invigilator Workspace Shell */
+    #invigilatorSection { flex: 1; min-height: 0; display: none; flex-direction: column; overflow: hidden; }
+    .module-tabs {
+      flex-shrink: 0; background: #fff; border-bottom: 1.5px solid var(--line);
+      padding: 7px 18px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; z-index: 25;
     }
+    .m-tab {
+      padding: 7px 15px; border-radius: 8px; border: 1.5px solid #cbd5e1;
+      background: #f8fafc; color: var(--navy); font-weight: 800; font-size: 13px; cursor: pointer;
+    }
+    .m-tab:hover { background: #eef4ff; }
     .m-tab.active { background: var(--navy); color: #fff; border-color: var(--navy); }
 
-    .panel-card {
-      background: #fff; border: 1px solid #e2e8f0; border-radius: 14px;
-      padding: 22px 26px; box-shadow: 0 4px 14px rgba(0,0,0,0.05); margin-bottom: 20px;
+    .workspace-body { flex: 1; min-height: 0; display: flex; flex-direction: column; overflow: hidden; padding: 10px 16px; }
+    .tab-pane { display: none; flex: 1; min-height: 0; flex-direction: column; overflow: hidden; }
+    .tab-pane.active { display: flex; }
+    .pane-scroll { flex: 1; min-height: 0; overflow-y: auto; padding-right: 4px; }
+    .locked-top { flex-shrink: 0; margin-bottom: 8px; }
+    .table-scroll-box {
+      flex: 1; min-height: 0; overflow: auto; background: #fff;
+      border: 1px solid #cbd5e1; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.04);
     }
-    .setup-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .table-scroll-box table thead th { position: sticky; top: 0; z-index: 5; background: #1F3864; color: #fff; }
+
+    .panel-card {
+      background: #fff; border: 1px solid #e2e8f0; border-radius: 12px;
+      padding: 14px 18px; box-shadow: 0 3px 10px rgba(0,0,0,0.04); margin-bottom: 10px;
+    }
+    .setup-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
     @media (max-width: 820px) { .setup-grid { grid-template-columns: 1fr; } }
 
     .ip-banner {
-      background: #eff6ff; border: 2px solid #3b82f6; border-radius: 12px;
-      padding: 14px 18px; margin-bottom: 18px; display: flex; justify-content: space-between;
-      align-items: center; flex-wrap: wrap; gap: 12px;
+      background: #eff6ff; border: 2px solid #3b82f6; border-radius: 10px;
+      padding: 11px 16px; margin-bottom: 12px; display: flex; justify-content: space-between;
+      align-items: center; flex-wrap: wrap; gap: 10px;
     }
 
-    /* Dashboard Table & Stats */
-    .stats-bar { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; margin-bottom: 18px; }
+    /* Compact Locked Stats Strip */
+    .stats-bar { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-bottom: 8px; }
     @media (max-width: 820px) { .stats-bar { grid-template-columns: repeat(2, 1fr); } }
-    .stat-card { background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 14px 16px; }
-    .stat-card .lbl { font-size: 11px; color: #64748b; font-weight: 800; text-transform: uppercase; }
-    .stat-card .val { font-size: 21px; font-weight: 900; color: var(--navy); margin-top: 4px; }
+    .stat-card { background: #fff; border: 1px solid #e2e8f0; border-radius: 9px; padding: 7px 12px; display: flex; justify-content: space-between; align-items: center; }
+    .stat-card .lbl { font-size: 10.5px; color: #64748b; font-weight: 800; text-transform: uppercase; }
+    .stat-card .val { font-size: 17px; font-weight: 900; color: var(--navy); }
 
-    table { width: 100%; border-collapse: collapse; background: #fff; border-radius: 12px; overflow: hidden; }
-    th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid #e2e8f0; font-size: 13px; }
-    th { background: #e2e8f0; font-weight: 800; color: #1e293b; text-transform: uppercase; font-size: 11.5px; }
-    .pill-live { background: #dcfce7; color: #166534; padding: 3px 9px; border-radius: 999px; font-weight: 800; font-size: 11.5px; }
-    .pill-done { background: #dbeafe; color: #1e40af; padding: 3px 9px; border-radius: 999px; font-weight: 800; font-size: 11.5px; }
-    .timer-cell { font-family: monospace; font-size: 14px; font-weight: 900; color: #0369a1; }
+    table { width: 100%; border-collapse: collapse; background: #fff; }
+    th, td { padding: 8px 10px; text-align: left; border-bottom: 1px solid #e2e8f0; font-size: 12.5px; }
+    th { background: #e2e8f0; font-weight: 800; color: #1e293b; text-transform: uppercase; font-size: 11px; white-space: nowrap; }
+    .pill-live { background: #dcfce7; color: #166534; padding: 2px 8px; border-radius: 999px; font-weight: 800; font-size: 11px; }
+    .pill-done { background: #dbeafe; color: #1e40af; padding: 2px 8px; border-radius: 999px; font-weight: 800; font-size: 11px; }
+    .timer-cell { font-family: monospace; font-size: 13.5px; font-weight: 900; color: #0369a1; }
+
+    .mdb-inline-inp { width: 100%; padding: 4px 6px; border: 1px solid #cbd5e1; border-radius: 5px; font: 600 12.5px var(--sans); }
+    .mdb-inline-inp:focus { outline: none; border-color: var(--navy); background: #eff6ff; }
+
+    /* Locked Bottom Status Bar */
+    .bottom-bar {
+      flex-shrink: 0; background: #0c2047; color: #fff; border-top: 2.5px solid var(--gold);
+      padding: 7px 18px; display: flex; align-items: center; justify-content: space-between;
+      flex-wrap: wrap; gap: 10px; font-size: 12px; z-index: 30;
+    }
 
     /* KDE Connect Modal */
     #kdeModal {
@@ -145,238 +176,315 @@
   </style>
 </head>
 <body>
-
-<header>
-  <div class="hdr-left">
-    <img src="media/logo-pragathi.png" alt="Logo" class="hdr-logo" onerror="this.style.display='none'" />
-    <div>
-      <div class="society">DECCAN EDUCATION SOCIETY (R.)</div>
-      <div class="college">PRAGATHI P.U. COLLEGE, GURUMATKAL (KY0434)</div>
-      <div class="sub-hdr">College Login — Invigilator Online Examination Control Panel</div>
-    </div>
-  </div>
-  <div class="nav-links">
-    <a href="college-login.html" class="nav-btn">← Back to College Login</a>
-    <a href="index.html" class="nav-btn">🏠 Home Page</a>
-    <a href="online-exam.html" class="nav-btn" style="background:var(--green); border-color:#86efac;">📝 Student Exam Portal</a>
-  </div>
-</header>
-
-<div class="container">
-
-  <!-- STEP 1: INVIGILATOR LOGIN -->
-  <div id="loginSection" class="login-card">
-    <div style="font-size:38px;">🔐</div>
-    <h2 style="margin:6px 0 4px 0; color:var(--navy); font-family:var(--serif);">College Invigilator Login</h2>
-    <p style="font-size:13px; color:var(--muted); margin-bottom:18px;">Sign in to configure Online Exams, set Allowed Internet IP, and monitor live results on Google Drive.</p>
-
-    <div class="inp-group">
-      <label>Google Apps Script Web App URL *</label>
-      <input type="text" id="apiUrlInput" placeholder="https://script.google.com/macros/s/.../exec" />
-    </div>
-
-    <div class="inp-group">
-      <label>Invigilator Passcode *</label>
-      <input type="password" id="passcodeInput" placeholder="Enter Invigilator Passcode"
-             onkeydown="if(event.key==='Enter'){ loginInvigilator(); }" />
-    </div>
-
-    <button type="button" id="loginBtn" class="btn btn-primary" style="width:100%; justify-content:center; padding:13px;" onclick="loginInvigilator()">
-      🔓 Login to Invigilator Module
-    </button>
-    <div id="loginMsg" style="margin-top:10px; font-size:13px; font-weight:700; color:#dc2626;"></div>
-
-    <div style="margin-top:18px; padding-top:14px; border-top:1px dashed #cbd5e1; text-align:center;">
-      <div style="font-size:11.5px; font-weight:800; color:var(--navy); text-transform:uppercase; margin-bottom:8px;">
-        📥 Excel Templates (Question Papers &amp; Student Database)
-      </div>
-      <div style="display:flex; gap:8px; justify-content:center; flex-wrap:wrap;">
-        <button type="button" class="btn btn-gold" style="padding:8px 12px; font-size:12px;" onclick="downloadQuestionTemplate('NEET')">
-          📥 NEET Template (180 Qs)
-        </button>
-        <button type="button" class="btn btn-blue" style="padding:8px 12px; font-size:12px;" onclick="downloadQuestionTemplate('KCET')">
-          📥 KCET Template (100 Qs)
-        </button>
-        <button type="button" class="btn btn-green" style="padding:8px 12px; font-size:12px;" onclick="downloadDatabaseTemplate()">
-          📥 Student Database Template (.xlsx)
-        </button>
+<div class="app-shell">
+  <!-- LOCKED TOP HEADER -->
+  <header>
+    <div class="hdr-left">
+      <img src="media/logo-pragathi.png" alt="Logo" class="hdr-logo" onerror="this.style.display='none'" />
+      <div>
+        <div class="society">DECCAN EDUCATION SOCIETY (R.)</div>
+        <div class="college">PRAGATHI P.U. COLLEGE, GURUMATKAL (KY0434) — ONLINE EXAM SUITE</div>
+        <div class="sub-hdr">Option A High-Speed PIN Mode · Permanent Academic-Year Master DB · Auto Report-Card Solutions</div>
       </div>
     </div>
-  </div>
-
-  <!-- STEP 2: INVIGILATOR ONLINE EXAM MODULE -->
-  <div id="invigilatorSection" style="display:none;">
-    <div class="module-tabs">
-      <button type="button" id="tabSetupBtn" class="m-tab active" onclick="switchModuleTab('setup')">⚙️ 1. Online Exam Setup (Excel &amp; Exam PIN)</button>
-      <button type="button" id="tabDashBtn" class="m-tab" onclick="switchModuleTab('dashboard')">📊 2. Live Invigilator Dashboard &amp; Results</button>
+    <div class="nav-links">
+      <button type="button" class="nav-btn" onclick="toggleFullScreenMode()">⛶ Full Screen</button>
+      <a href="online-exam.html" target="_blank" rel="noopener" class="nav-btn" style="background:var(--green); border-color:#86efac;">📝 Student Exam Portal</a>
+      <a href="weekly-test-result.html" target="_blank" rel="noopener" class="nav-btn" style="background:#2563eb; border-color:#93c5fd;">🏆 Result Portal</a>
+      <a href="college-login.html" class="nav-btn">← College Login</a>
     </div>
+  </header>
 
-    <!-- TAB 1: ONLINE EXAM SETUP -->
-    <div id="setupPanel" class="panel-card">
-      <div class="ip-banner" style="background:#f0fdf4; border-color:#16a34a;">
-        <div>
-          <div style="font-size:11.5px; font-weight:800; color:#166534; text-transform:uppercase;">🔑 Instant 4-Digit Exam Access PIN (Zero IP Delays · Option A High-Speed Mode):</div>
-          <div style="display:flex; align-items:center; gap:12px; margin-top:4px; flex-wrap:wrap;">
-            <span id="setupPinPreview" style="font-size:26px; font-weight:900; color:var(--navy); font-family:monospace; letter-spacing:4px; background:#fff; padding:2px 12px; border-radius:8px; border:2px solid #16a34a;">4829</span>
-            <span style="font-size:12.5px; color:#334155;">Write this 4-digit PIN on the lab board when starting the exam. Students log in instantly (&lt;1 sec) with zero IP errors!</span>
+  <div class="container">
+    <!-- STEP 1: INVIGILATOR LOGIN -->
+    <div id="loginSection">
+      <div class="login-card">
+        <div style="font-size:38px;">🔐</div>
+        <h2 style="margin:6px 0 4px 0; color:var(--navy); font-family:var(--serif);">College Invigilator Login</h2>
+        <p style="font-size:13px; color:var(--muted); margin-bottom:16px;">Sign in to configure Online Exams, manage the Permanent Master DB, and monitor live results on Google Drive.</p>
+
+        <div class="inp-group">
+          <label>Google Apps Script Web App URL *</label>
+          <input type="text" id="apiUrlInput" placeholder="https://script.google.com/macros/s/.../exec" />
+        </div>
+
+        <div class="inp-group">
+          <label>Invigilator Passcode *</label>
+          <input type="password" id="passcodeInput" placeholder="Enter Invigilator Passcode"
+                 onkeydown="if(event.key==='Enter'){ loginInvigilator(); }" />
+        </div>
+
+        <button type="button" id="loginBtn" class="btn btn-primary" style="width:100%; justify-content:center; padding:12px;" onclick="loginInvigilator()">
+          🔓 Login to Invigilator Module
+        </button>
+        <div id="loginMsg" style="margin-top:10px; font-size:13px; font-weight:700; color:#dc2626;"></div>
+
+        <div style="margin-top:16px; padding-top:12px; border-top:1px dashed #cbd5e1; text-align:center;">
+          <div style="font-size:11px; font-weight:800; color:var(--navy); text-transform:uppercase; margin-bottom:8px;">
+            📥 Excel Templates (Question Papers &amp; Student Database)
+          </div>
+          <div style="display:flex; gap:8px; justify-content:center; flex-wrap:wrap;">
+            <button type="button" class="btn btn-gold" onclick="downloadQuestionTemplate('NEET')">📥 NEET (180 Qs)</button>
+            <button type="button" class="btn btn-blue" onclick="downloadQuestionTemplate('KCET')">📥 KCET (100 Qs)</button>
+            <button type="button" class="btn btn-green" onclick="downloadDatabaseTemplate()">📥 Student DB Template</button>
           </div>
         </div>
-        <button type="button" class="btn btn-green" onclick="generateRandomPin()">🎲 Generate New PIN</button>
-      </div>
-
-      <div style="background:#fefce8; border:1.5px solid #eab308; border-radius:12px; padding:12px 16px; margin-bottom:16px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
-        <div>
-          <div style="font-size:12px; font-weight:800; color:#854d0e; text-transform:uppercase;">📄 Download Blank Excel Templates (Question Papers &amp; Student Database)</div>
-          <div style="font-size:12px; color:#713f12;">Pre-formatted sheets ready to fill and upload directly to the Online Exam portal.</div>
-        </div>
-        <div style="display:flex; gap:8px; flex-wrap:wrap;">
-          <button type="button" class="btn btn-primary" style="padding:8px 14px; font-size:12.5px;" onclick="downloadQuestionTemplate('NEET')">📥 NEET 180 Qs (.xlsx)</button>
-          <button type="button" class="btn btn-blue" style="padding:8px 14px; font-size:12.5px;" onclick="downloadQuestionTemplate('KCET')">📥 KCET 100 Qs (.xlsx)</button>
-          <button type="button" class="btn btn-green" style="padding:8px 14px; font-size:12.5px;" onclick="downloadDatabaseTemplate()">📥 Student Database Template (.xlsx)</button>
-        </div>
-      </div>
-
-      <div class="setup-grid">
-        <div class="inp-group">
-          <label>1. Question Paper Excel (.xlsx) * <small style="font-weight:500; color:#64748b;">(Sheets = Subjects, Cols 1-8)</small></label>
-          <input type="file" id="qExcelFile" accept=".xlsx,.xls" />
-          <div id="qFileStatus" style="font-size:12px; font-weight:700; color:var(--green); margin-top:4px;"></div>
-        </div>
-
-        <div class="inp-group">
-          <label style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
-            <span>2. Student Master Database Excel (.xlsx) * <small style="font-weight:500; color:#64748b;">(MASTER DATA BASE)</small></span>
-            <button type="button" class="btn btn-green" style="padding:4px 10px; font-size:11.5px;" onclick="downloadDatabaseTemplate()">📥 Download DB Template</button>
-          </label>
-          <input type="file" id="mExcelFile" accept=".xlsx,.xls" />
-          <div id="mFileStatus" style="font-size:12px; font-weight:700; color:var(--green); margin-top:4px;"></div>
-        </div>
-
-        <div class="inp-group">
-          <label>3. Exam Name * <small style="font-weight:500; color:#64748b;">(Creates folder with this name in Google Drive)</small></label>
-          <input type="text" id="examNameInput" value="WEEKLY TEST - 06" placeholder="e.g. WEEKLY TEST - 06" />
-        </div>
-
-        <div class="inp-group">
-          <label>4. Select Exam Type *</label>
-          <select id="examTypeSelect" onchange="onExamTypeChange()">
-            <option value="NEET">NEET (180 Questions / 720 Marks | +4 Correct, -1 Wrong)</option>
-            <option value="KCET">KCET (100 Questions / 100 Marks | +1 Correct, 0 No Negative)</option>
-          </select>
-        </div>
-
-        <div class="inp-group">
-          <label>5. Exam Date *</label>
-          <input type="text" id="examDateInput" />
-        </div>
-
-        <div class="inp-group">
-          <label>6. Class *</label>
-          <select id="examClassSelect">
-            <option value="II PUC">II PUC</option>
-            <option value="I PUC">I PUC</option>
-            <option value="I & II PUC">I &amp; II PUC</option>
-          </select>
-        </div>
-
-        <div class="inp-group">
-          <label>7. Duration (Minutes) *</label>
-          <input type="number" id="durationInput" value="180" min="5" max="360" />
-        </div>
-
-        <div class="inp-group">
-          <label>8. 4-Digit Exam Access PIN * <small style="font-weight:500; color:#64748b;">(Students enter this PIN + SATS No.)</small></label>
-          <input type="text" id="accessPinInput" maxlength="6" placeholder="e.g. 4829" oninput="document.getElementById('setupPinPreview').innerText = this.value.trim() || '----'" />
-          <label style="display:flex; align-items:center; gap:8px; margin-top:8px; font-size:12.5px; color:var(--maroon); cursor:pointer; text-transform:none;">
-            <input type="checkbox" id="remoteOpenChk" style="width:auto;" />
-            Open Mode (No PIN required — SATS Number only)
-          </label>
-        </div>
-      </div>
-
-      <div style="margin-top:16px; display:flex; gap:12px; align-items:center; flex-wrap:wrap;">
-        <button type="button" id="startExamBtn" class="btn btn-green" style="padding:14px 26px; font-size:15.5px;" onclick="processAndStartExam()">
-          🚀 Start Exam &amp; Save to Google Drive
-        </button>
-        <div id="setupProgressMsg" style="font-size:13.5px; font-weight:700; color:var(--navy);"></div>
       </div>
     </div>
 
-    <!-- TAB 2: LIVE INVIGILATOR DASHBOARD -->
-    <div id="dashboardPanel" style="display:none;">
-      <div class="panel-card" style="background:linear-gradient(135deg, #1F3864 0%, #152644 100%); color:#fff; border-bottom:4px solid var(--gold);">
-        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:14px;">
-          <div>
-            <div style="font-size:11px; color:var(--gold); font-weight:700; letter-spacing:1.2px;">PRAGATHI P.U. COLLEGE, GURUMATKAL (KY0434) — GOOGLE DRIVE LIVE SERVER</div>
-            <h2 id="dashExamTitle" style="margin:4px 0; font-family:var(--serif);">LIVE INVIGILATOR DASHBOARD</h2>
-            <div id="dashExamMeta" style="font-size:13px; color:#cbd5e1; font-weight:600;">Loading active exam details...</div>
-          </div>
+    <!-- STEP 2: LOCKED INVIGILATOR WORKSPACE -->
+    <div id="invigilatorSection">
+      <!-- LOCKED WORKSPACE MENU TABS -->
+      <div class="module-tabs">
+        <button type="button" id="tabSetupBtn" class="m-tab active" onclick="switchModuleTab('setup')">⚙️ 1. Online Exam Setup (Excel &amp; Exam PIN)</button>
+        <button type="button" id="tabDashBtn" class="m-tab" onclick="switchModuleTab('dashboard')">📊 2. Live Invigilator Dashboard (<span id="tabLiveCnt">0</span>)</button>
+        <button type="button" id="tabMdbBtn" class="m-tab" onclick="switchModuleTab('mdb')">👥 3. Settings &amp; Permanent Master DB (<span id="tabMdbCnt">0</span>)</button>
+        <div style="margin-left:auto; display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+          <span id="topMdbBadge" style="font-size:12px; font-weight:800; color:#15803d; background:#dcfce7; padding:4px 10px; border-radius:16px; border:1px solid #86efac;">⏳ Loading Permanent DB…</span>
+        </div>
+      </div>
 
-          <div style="display:flex; gap:9px; flex-wrap:wrap;">
-            <button type="button" id="btnPublishOnlineWeb" class="btn btn-gold" style="box-shadow:0 2px 8px rgba(0,0,0,.25);" onclick="publishOnlineExamToWebsite()">🚀 Publish to Website (Weekly Result)</button>
-            <label class="btn btn-primary" style="border:1px solid #93c5fd; cursor:pointer;" title="Optional: Attach Question Paper Excel if exam was started on another PC so students see full Questions & Options in their Report Card">📎 Attach Q-Paper (.xlsx)<input type="file" id="dashQPaperFile" accept=".xlsx,.xls" hidden onchange="attachDashQuestionPaper(this)"></label>
-            <button type="button" class="btn btn-red" onclick="generateAndDownloadMarklistPDF()">📄 Download Result Sheet (PDF)</button>
-            <button type="button" class="btn btn-green" onclick="downloadResultsExcel()">📥 Download Excel (.xlsx)</button>
-            <button type="button" class="btn btn-blue" onclick="openKdeModal()">📱 Send Results to Parents (KDE Connect)</button>
-            <a id="driveFolderLink" href="#" target="_blank" class="btn btn-gold" style="display:none;">📁 Open Drive Folder</a>
-            <a id="driveSheetLink" href="#" target="_blank" class="btn btn-primary" style="display:none; border:1px solid #93c5fd;">📊 Open Result Sheet</a>
+      <div class="workspace-body">
+        <!-- TAB 1: ONLINE EXAM SETUP -->
+        <div id="setupPanel" class="tab-pane active">
+          <div class="pane-scroll">
+            <div class="panel-card">
+              <div class="ip-banner" style="background:#f0fdf4; border-color:#16a34a;">
+                <div>
+                  <div style="font-size:11px; font-weight:800; color:#166534; text-transform:uppercase;">🔑 Instant 4-Digit Exam Access PIN (Zero IP Delays · Option A High-Speed Mode):</div>
+                  <div style="display:flex; align-items:center; gap:12px; margin-top:4px; flex-wrap:wrap;">
+                    <span id="setupPinPreview" style="font-size:24px; font-weight:900; color:var(--navy); font-family:monospace; letter-spacing:4px; background:#fff; padding:2px 12px; border-radius:8px; border:2px solid #16a34a;">4829</span>
+                    <span style="font-size:12.5px; color:#334155;">Write this 4-digit PIN on the lab board. The attached Question Paper automatically powers BOTH the Online Exam and the Student Report Card Solutions!</span>
+                  </div>
+                </div>
+                <button type="button" class="btn btn-green" onclick="generateRandomPin()">🎲 Generate New PIN</button>
+              </div>
+
+              <div style="background:#fefce8; border:1.5px solid #eab308; border-radius:10px; padding:10px 14px; margin-bottom:14px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+                <div>
+                  <div style="font-size:11.5px; font-weight:800; color:#854d0e; text-transform:uppercase;">📄 Blank Excel Templates</div>
+                  <div style="font-size:12px; color:#713f12;">Optional Column 9 ("Explanation") in Question Paper Excel is automatically shown in Student Report Card Solutions.</div>
+                </div>
+                <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                  <button type="button" class="btn btn-primary" onclick="downloadQuestionTemplate('NEET')">📥 NEET 180 Qs</button>
+                  <button type="button" class="btn btn-blue" onclick="downloadQuestionTemplate('KCET')">📥 KCET 100 Qs</button>
+                  <button type="button" class="btn btn-green" onclick="downloadDatabaseTemplate()">📥 Student DB Template</button>
+                </div>
+              </div>
+
+              <div class="setup-grid">
+                <div class="inp-group">
+                  <label>1. Question Paper Excel (.xlsx) * <small style="font-weight:500; color:#64748b;">(Used for Exam AND auto-shown in Student Report Card — no re-attach needed!)</small></label>
+                  <input type="file" id="qExcelFile" accept=".xlsx,.xls" />
+                  <div id="qFileStatus" style="font-size:12px; font-weight:700; color:var(--green); margin-top:4px;"></div>
+                </div>
+
+                <div class="inp-group">
+                  <label style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+                    <span>2. Student Master Database (Permanent for 2026–27)</span>
+                    <button type="button" class="btn btn-primary" style="padding:3px 9px; font-size:11px;" onclick="switchModuleTab('mdb')">⚙️ Modify / Update in Settings</button>
+                  </label>
+                  <div id="setupPermanentDbBox" style="background:#f0fdf4; border:1.5px solid #86efac; border-radius:8px; padding:9px 11px; font-size:12.5px; color:#14532d; font-weight:700;">
+                    ⏳ Loading Permanent Academic-Year Master DB from Google Drive…
+                  </div>
+                  <details style="margin-top:6px; font-size:12px; color:#475569;">
+                    <summary style="cursor:pointer; font-weight:700;">Optional: Use a different Excel file for this exam only</summary>
+                    <input type="file" id="mExcelFile" accept=".xlsx,.xls" style="margin-top:5px;" />
+                    <div id="mFileStatus" style="font-size:12px; font-weight:700; color:var(--green); margin-top:4px;"></div>
+                  </details>
+                </div>
+
+                <div class="inp-group">
+                  <label>3. Exam Name * <small style="font-weight:500; color:#64748b;">(Creates folder with this name in Google Drive)</small></label>
+                  <input type="text" id="examNameInput" value="WEEKLY TEST - 23" placeholder="e.g. WEEKLY TEST - 23" />
+                </div>
+
+                <div class="inp-group">
+                  <label>4. Select Exam Type *</label>
+                  <select id="examTypeSelect" onchange="onExamTypeChange()">
+                    <option value="NEET">NEET (180 Questions / 720 Marks | +4 Correct, -1 Wrong)</option>
+                    <option value="KCET">KCET (100 Questions / 100 Marks | +1 Correct, 0 No Negative)</option>
+                  </select>
+                </div>
+
+                <div class="inp-group">
+                  <label>5. Exam Date *</label>
+                  <input type="text" id="examDateInput" />
+                </div>
+
+                <div class="inp-group">
+                  <label>6. Class *</label>
+                  <select id="examClassSelect">
+                    <option value="II PUC">II PUC</option>
+                    <option value="I PUC">I PUC</option>
+                    <option value="I & II PUC">I &amp; II PUC</option>
+                  </select>
+                </div>
+
+                <div class="inp-group">
+                  <label>7. Duration (Minutes) *</label>
+                  <input type="number" id="durationInput" value="180" min="5" max="360" />
+                </div>
+
+                <div class="inp-group">
+                  <label>8. 4-Digit Exam Access PIN * <small style="font-weight:500; color:#64748b;">(Students enter this PIN + SATS No.)</small></label>
+                  <input type="text" id="accessPinInput" maxlength="6" placeholder="e.g. 4829" oninput="document.getElementById('setupPinPreview').innerText = this.value.trim() || '----'" />
+                  <label style="display:flex; align-items:center; gap:8px; margin-top:6px; font-size:12px; color:var(--maroon); cursor:pointer; text-transform:none;">
+                    <input type="checkbox" id="remoteOpenChk" style="width:auto;" />
+                    Open Mode (No PIN required — SATS Number only)
+                  </label>
+                </div>
+              </div>
+
+              <div style="margin-top:12px; display:flex; gap:12px; align-items:center; flex-wrap:wrap;">
+                <button type="button" id="startExamBtn" class="btn btn-green" style="padding:12px 24px; font-size:15px;" onclick="processAndStartExam()">
+                  🚀 Start Exam &amp; Save to Google Drive
+                </button>
+                <div id="setupProgressMsg" style="font-size:13px; font-weight:700; color:var(--navy);"></div>
+              </div>
+            </div>
           </div>
         </div>
 
-        <!-- Live Exam PIN Control Bar -->
-        <div style="margin-top:14px; padding-top:12px; border-top:1px solid rgba(255,255,255,0.18); display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
-          <span style="font-size:12.5px; font-weight:800; color:var(--gold);">🔑 Active Exam PIN:</span>
-          <input type="text" id="dashAccessPin" maxlength="6" style="padding:6px 12px; border-radius:7px; border:2px solid var(--gold); font-weight:900; font-size:15px; font-family:monospace; letter-spacing:3px; width:110px; text-align:center;" />
-          <label style="font-size:12px; font-weight:700; display:flex; align-items:center; gap:5px; cursor:pointer;">
-            <input type="checkbox" id="dashRemoteOpenChk" /> Open Mode (No PIN)
-          </label>
-          <button type="button" class="btn btn-blue" style="padding:6px 12px; font-size:12px;" onclick="updateLiveAccessRule()">💾 Update PIN</button>
-          <button type="button" class="btn btn-primary" style="padding:6px 12px; font-size:12px; border:1px solid #93c5fd;" onclick="refreshDashboardData()">🔄 Refresh Now</button>
-          <button type="button" class="btn btn-red" style="padding:6px 12px; font-size:12px; margin-left:auto;" onclick="endActiveExam()">🛑 End Exam</button>
-        </div>
-        <!-- Attach Questions & Solutions to Any Already-Published Weekly Test (Works even if Live Dashboard has 0 active students) -->
-        <div style="margin-top:12px; padding:10px 12px; background:rgba(255,255,255,0.10); border:1px solid rgba(255,255,255,0.22); border-radius:9px; display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
-          <span style="font-size:12px; font-weight:800; color:#fde047;">📖 Update Existing Published Test with Q-Paper:</span>
-          <select id="pubExamTargetSel" style="padding:6px 10px; border-radius:7px; border:none; font-weight:700; font-size:12.5px; color:#0f172a; max-width:360px;">
-            <option value="">⏳ Loading published tests...</option>
-          </select>
-          <button type="button" id="btnAttachToPublished" class="btn btn-green" style="padding:6px 14px; font-size:12.5px;" onclick="attachPaperToSelectedPublishedTest()">💾 Save Q-Paper &amp; Solutions to Selected Test</button>
-        </div>
-        <div id="onlinePubStatus" style="display:none; margin-top:10px; padding:9px 13px; border-radius:7px; font-size:13px; font-weight:700;"></div>
-      </div>
+        <!-- TAB 2: LIVE INVIGILATOR DASHBOARD (TOP LOCKED, ONLY STUDENTS SCROLL!) -->
+        <div id="dashboardPanel" class="tab-pane">
+          <div class="locked-top">
+            <div class="panel-card" style="background:linear-gradient(135deg, #1F3864 0%, #152644 100%); color:#fff; border-bottom:3px solid var(--gold); padding:12px 16px; margin-bottom:8px;">
+              <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+                <div>
+                  <h2 id="dashExamTitle" style="margin:0; font-size:16px; font-family:var(--serif);">LIVE INVIGILATOR DASHBOARD</h2>
+                  <div id="dashExamMeta" style="font-size:12px; color:#cbd5e1; font-weight:600; margin-top:2px;">Loading active exam details...</div>
+                </div>
+                <div style="display:flex; gap:7px; flex-wrap:wrap;">
+                  <button type="button" id="btnPublishOnlineWeb" class="btn btn-gold" onclick="publishOnlineExamToWebsite()">🚀 Publish to Website (Auto Q&amp;A)</button>
+                  <button type="button" class="btn btn-red" onclick="generateAndDownloadMarklistPDF()">📄 Marklist PDF</button>
+                  <button type="button" class="btn btn-green" onclick="downloadResultsExcel()">📥 Excel (.xlsx)</button>
+                  <button type="button" class="btn btn-blue" onclick="openKdeModal()">📱 Parent SMS</button>
+                  <a id="driveFolderLink" href="#" target="_blank" class="btn btn-gold" style="display:none;">📁 Drive</a>
+                  <a id="driveSheetLink" href="#" target="_blank" class="btn btn-primary" style="display:none; border:1px solid #93c5fd;">📊 Sheet</a>
+                </div>
+              </div>
 
-      <div class="stats-bar">
-        <div class="stat-card"><div class="lbl">Total Connected</div><div class="val" id="cntTotal">0</div></div>
-        <div class="stat-card"><div class="lbl">🟢 Currently Writing</div><div class="val" style="color:var(--green);" id="cntActive">0</div></div>
-        <div class="stat-card"><div class="lbl">✅ Submitted</div><div class="val" style="color:#2563eb;" id="cntSub">0</div></div>
-        <div class="stat-card"><div class="lbl">Duration</div><div class="val" id="dashDurationVal">—</div></div>
-        <div class="stat-card"><div class="lbl">Drive Sync</div><div class="val" style="font-size:15px;" id="lastUpd">—</div></div>
-      </div>
+              <!-- Live Exam PIN Control Bar + Search Students -->
+              <div style="margin-top:10px; padding-top:9px; border-top:1px solid rgba(255,255,255,0.18); display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                <span style="font-size:12px; font-weight:800; color:var(--gold);">🔑 Active PIN:</span>
+                <input type="text" id="dashAccessPin" maxlength="6" style="padding:4px 9px; border-radius:6px; border:2px solid var(--gold); font-weight:900; font-size:14px; font-family:monospace; letter-spacing:2px; width:92px; text-align:center;" />
+                <label style="font-size:11.5px; font-weight:700; display:flex; align-items:center; gap:4px; cursor:pointer;">
+                  <input type="checkbox" id="dashRemoteOpenChk" /> Open Mode
+                </label>
+                <button type="button" class="btn btn-blue" style="padding:5px 10px; font-size:11.5px;" onclick="updateLiveAccessRule()">💾 Update PIN</button>
+                <button type="button" class="btn btn-primary" style="padding:5px 10px; font-size:11.5px; border:1px solid #93c5fd;" onclick="refreshDashboardData()">🔄 Refresh</button>
+                <input type="search" id="liveStudentSearch" placeholder="🔍 Search student / SATS / Roll…" oninput="renderLiveTableRows()" style="padding:5px 10px; border-radius:16px; border:none; font-size:12px; font-weight:600; min-width:190px; color:#0f172a;" />
+                <button type="button" class="btn btn-primary" style="padding:5px 10px; font-size:11.5px; border:1px solid rgba(255,255,255,0.3);" onclick="togglePatchOldBar()">📎 Patch Old Test</button>
+                <button type="button" class="btn btn-red" style="padding:5px 10px; font-size:11.5px; margin-left:auto;" onclick="endActiveExam()">🛑 End Exam</button>
+              </div>
 
-      <div class="panel-card" style="padding:0; overflow-x:auto;">
-        <table>
-          <thead>
-            <tr>
-              <th>#</th>
-              <th>SATS No</th>
-              <th>Roll No</th>
-              <th>Student Name</th>
-              <th>Father Name</th>
-              <th>Contact No</th>
-              <th>Status</th>
-              <th>Time Remaining</th>
-              <th>Answered</th>
-              <th>Warnings</th>
-              <th>Subject Scores</th>
-              <th>Total Score</th>
-            </tr>
-          </thead>
-          <tbody id="liveTableBody">
-            <tr><td colspan="12" style="text-align:center; padding:30px; color:#64748b;">Waiting for students to log in from the website...</td></tr>
-          </tbody>
-        </table>
+              <!-- Collapsible Patch-Old-Test Bar (Hidden by default so dashboard stays compact!) -->
+              <div id="patchOldTestBar" style="display:none; margin-top:9px; padding:8px 10px; background:rgba(255,255,255,0.10); border:1px solid rgba(255,255,255,0.25); border-radius:8px; align-items:center; gap:8px; flex-wrap:wrap;">
+                <span style="font-size:11.5px; font-weight:800; color:#fde047;">📖 Patch Older Published Test:</span>
+                <label class="btn btn-primary" style="padding:5px 10px; font-size:11.5px; border:1px solid #93c5fd; cursor:pointer;">📎 Attach Q-Paper (.xlsx)<input type="file" id="dashQPaperFile" accept=".xlsx,.xls" hidden onchange="attachDashQuestionPaper(this)"></label>
+                <select id="pubExamTargetSel" style="padding:5px 9px; border-radius:6px; border:none; font-weight:700; font-size:12px; color:#0f172a; max-width:340px;">
+                  <option value="">⏳ Loading published tests...</option>
+                </select>
+                <button type="button" id="btnAttachToPublished" class="btn btn-green" style="padding:5px 12px; font-size:11.5px;" onclick="attachPaperToSelectedPublishedTest()">💾 Save Q-Paper to Selected Test</button>
+              </div>
+              <div id="onlinePubStatus" style="display:none; margin-top:8px; padding:7px 11px; border-radius:7px; font-size:12.5px; font-weight:700;"></div>
+            </div>
+
+            <div class="stats-bar">
+              <div class="stat-card"><span class="lbl">Connected</span><span class="val" id="cntTotal">0</span></div>
+              <div class="stat-card"><span class="lbl">🟢 Writing</span><span class="val" style="color:var(--green);" id="cntActive">0</span></div>
+              <div class="stat-card"><span class="lbl">✅ Submitted</span><span class="val" style="color:#2563eb;" id="cntSub">0</span></div>
+              <div class="stat-card"><span class="lbl">Duration</span><span class="val" id="dashDurationVal">—</span></div>
+              <div class="stat-card"><span class="lbl">Sync</span><span class="val" style="font-size:13.5px;" id="lastUpd">—</span></div>
+            </div>
+          </div>
+
+          <!-- ONLY STUDENT LIVE TABLE SCROLLS! -->
+          <div class="table-scroll-box">
+            <table>
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>SATS No</th>
+                  <th>Roll No</th>
+                  <th>Student Name</th>
+                  <th>Father Name</th>
+                  <th>Contact No</th>
+                  <th>Status</th>
+                  <th>Time Left</th>
+                  <th>Answered</th>
+                  <th>Warnings</th>
+                  <th>Subject Scores</th>
+                  <th>Total Score</th>
+                </tr>
+              </thead>
+              <tbody id="liveTableBody">
+                <tr><td colspan="12" style="text-align:center; padding:30px; color:#64748b;">Waiting for students to log in from the website...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- TAB 3: SETTINGS & PERMANENT ACADEMIC-YEAR MASTER STUDENT DB (TOP LOCKED, ONLY STUDENTS SCROLL!) -->
+        <div id="mdbPanel" class="tab-pane">
+          <div class="locked-top">
+            <div class="panel-card" style="padding:12px 16px; margin-bottom:0;">
+              <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:8px;">
+                <div>
+                  <h2 style="margin:0; font-size:15.5px; color:var(--navy);">👥 Permanent Academic-Year Master Student Database (Shared for Both Online &amp; Offline OMR)</h2>
+                  <div id="mdbSettingsStatus" style="font-size:12px; font-weight:700; color:#475569; margin-top:2px;">⏳ Loading Permanent Master DB from Google Drive…</div>
+                </div>
+                <div style="display:flex; gap:7px; flex-wrap:wrap;">
+                  <button type="button" id="btnSavePermMdb" class="btn btn-green" onclick="savePermanentMasterDb()">💾 Save &amp; Update Permanent DB (Drive)</button>
+                  <button type="button" class="btn btn-primary" onclick="addPermanentMdbRow()">➕ Add Student</button>
+                  <label class="btn btn-blue" style="cursor:pointer;">📤 Upload / Replace Excel<input type="file" id="permMdbUpload" accept=".xlsx,.xls" hidden onchange="uploadPermanentMdbExcel(this)"></label>
+                  <button type="button" class="btn btn-gold" onclick="downloadDatabaseTemplate()">📥 Sample Template</button>
+                  <button type="button" class="btn btn-primary" style="background:#475569;" onclick="loadPermanentMasterDb(false)">🔄 Reload</button>
+                </div>
+              </div>
+              <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+                <input type="search" id="permMdbSearch" placeholder="🔍 Search Name, Father, SATS No, Register No, Mobile…" oninput="renderPermanentMdbTable()" style="flex:1; min-width:240px; padding:6px 12px; border:1.5px solid #cbd5e1; border-radius:18px; font-size:12.5px; font-weight:600;" />
+                <select id="permMdbClassFlt" onchange="renderPermanentMdbTable()" style="padding:6px 10px; border:1.5px solid #cbd5e1; border-radius:8px; font-weight:700; font-size:12.5px;">
+                  <option value="ALL">All Classes</option>
+                  <option value="I PUC">I PUC</option>
+                  <option value="II PUC">II PUC</option>
+                </select>
+                <span id="permMdbNote" style="font-size:12px; font-weight:700; color:var(--green);"></span>
+              </div>
+            </div>
+          </div>
+
+          <!-- ONLY PERMANENT STUDENT DB TABLE SCROLLS! -->
+          <div class="table-scroll-box">
+            <table>
+              <thead>
+                <tr>
+                  <th style="width:44px; text-align:center;">#</th>
+                  <th style="width:125px;">SATS No.</th>
+                  <th style="width:115px;">Register / Roll No.</th>
+                  <th>Student Name</th>
+                  <th>Father's Name</th>
+                  <th style="width:95px;">Class</th>
+                  <th style="width:75px;">Section</th>
+                  <th style="width:125px;">Mobile No.</th>
+                  <th style="width:68px; text-align:center;">Delete</th>
+                </tr>
+              </thead>
+              <tbody id="permMdbTbody">
+                <tr><td colspan="9" style="text-align:center; padding:26px; color:#64748b;">Loading Permanent Master Student Database…</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
       </div>
     </div>
+  </div>
+
+  <!-- LOCKED BOTTOM STATUS BAR -->
+  <div class="bottom-bar">
+    <div>⚡ <b>Option A Lock-Free Engine</b> &nbsp;|&nbsp; Permanent Master DB: <b id="bbMdbCnt" style="color:#86efac;">0 students</b></div>
+    <div>📝 Question Paper auto-linked to Student Report Cards &nbsp;|&nbsp; Live: <b id="bbLiveStatus" style="color:#fde047;">Ready</b></div>
   </div>
 </div>
 
@@ -530,7 +638,8 @@ Total: {total_marks}/{max_marks} ({percentage}%) | Rank: {rank}</textarea>
       if (sessionStorage.getItem("pragathi-reg-key")) {
         ADMIN_PASSCODE = "PRAGATHI@KY0434";
         document.getElementById("loginSection").style.display = "none";
-        document.getElementById("invigilatorSection").style.display = "block";
+        document.getElementById("invigilatorSection").style.display = "flex";
+        loadPermanentMasterDb(true);
         generateRandomPin();
         refreshDashboardData();
       }
@@ -585,7 +694,8 @@ Total: {total_marks}/{max_marks} ({percentage}%) | Rank: {rank}</textarea>
       if (res.ok) {
         ADMIN_PASSCODE = pass;
         document.getElementById("loginSection").style.display = "none";
-        document.getElementById("invigilatorSection").style.display = "block";
+        document.getElementById("invigilatorSection").style.display = "flex";
+        loadPermanentMasterDb(true);
         generateRandomPin();
         refreshDashboardData();
       } else {
@@ -598,19 +708,35 @@ Total: {total_marks}/{max_marks} ({percentage}%) | Rank: {rank}</textarea>
     }
   }
 
+  function toggleFullScreenMode() {
+    try {
+      if (!document.fullscreenElement) document.documentElement.requestFullscreen();
+      else document.exitFullscreen();
+    } catch (e) {}
+  }
+
+  function togglePatchOldBar() {
+    const bar = document.getElementById("patchOldTestBar");
+    if (!bar) return;
+    const opening = bar.style.display === "none";
+    bar.style.display = opening ? "flex" : "none";
+    if (opening) loadPublishedTestsDropdown();
+  }
+
   function switchModuleTab(tab) {
-    if (tab === "setup") {
-      document.getElementById("setupPanel").style.display = "block";
-      document.getElementById("dashboardPanel").style.display = "none";
-      document.getElementById("tabSetupBtn").classList.add("active");
-      document.getElementById("tabDashBtn").classList.remove("active");
-    } else {
-      document.getElementById("setupPanel").style.display = "none";
-      document.getElementById("dashboardPanel").style.display = "block";
-      document.getElementById("tabSetupBtn").classList.remove("active");
-      document.getElementById("tabDashBtn").classList.add("active");
+    const panes = { setup: "setupPanel", dashboard: "dashboardPanel", mdb: "mdbPanel" };
+    const btns = { setup: "tabSetupBtn", dashboard: "tabDashBtn", mdb: "tabMdbBtn" };
+    Object.keys(panes).forEach(k => {
+      const p = document.getElementById(panes[k]);
+      const b = document.getElementById(btns[k]);
+      if (p) p.classList.toggle("active", k === tab);
+      if (b) b.classList.toggle("active", k === tab);
+    });
+    if (tab === "dashboard") {
       refreshDashboardData();
       loadPublishedTestsDropdown();
+    } else if (tab === "mdb") {
+      renderPermanentMdbTable();
     }
   }
 
@@ -1076,7 +1202,11 @@ Total: {total_marks}/{max_marks} ({percentage}%) | Rank: {rank}</textarea>
     const btn = document.getElementById("startExamBtn");
 
     if (!qFile) { alert("⚠️ Please select the Question Paper Excel (.xlsx) file!"); return; }
-    if (!mFile) { alert("⚠️ Please select the Student Master Database Excel (.xlsx) file!"); return; }
+    if (!mFile && (!PERMANENT_MASTER_DB || !PERMANENT_MASTER_DB.length)) {
+      alert("⚠️ No Permanent Master Database loaded yet! Open Tab 3 (Settings & Permanent Master DB) to upload/save your student database once for the academic year.");
+      switchModuleTab("mdb");
+      return;
+    }
     if (!examName) { alert("⚠️ Please enter an Exam Name!"); return; }
     if (!remoteOpen && !accessPin) {
       alert("⚠️ Please enter a 4-digit Exam Access PIN (or check 'Open Mode').");
@@ -1092,9 +1222,29 @@ Total: {total_marks}/{max_marks} ({percentage}%) | Rank: {rank}</textarea>
       document.getElementById("qFileStatus").innerText =
         `✅ Loaded ${qData.questions.length} MCQs across [${qData.subjects.join(", ")}] (${Object.keys(qData.imagesDict).length} diagrams)`;
 
-      statusEl.innerText = "Reading Student Master Database...";
-      const students = await parseMasterDatabaseExcel(mFile, examClass);
-      document.getElementById("mFileStatus").innerText = `✅ Loaded ${students.length} Students from Master DB`;
+      let students = [];
+      if (mFile) {
+        statusEl.innerText = "Reading Override Student Excel...";
+        students = await parseMasterDatabaseExcel(mFile, examClass);
+        document.getElementById("mFileStatus").innerText = `✅ Using ${students.length} Students from uploaded Excel`;
+      } else {
+        statusEl.innerText = `Using Permanent Academic-Year Master DB (${PERMANENT_MASTER_DB.length} students)...`;
+        students = PERMANENT_MASTER_DB.map(s => {
+          const cls = s.className || examClass;
+          const sec = s.section || "";
+          return {
+            sats_no: String(s.satsNo || "").trim(),
+            reg_no: String(s.regNo || "").trim(),
+            student_name: String(s.studentName || "").trim(),
+            father_name: String(s.fatherName || "").trim(),
+            contact_no: String(s.mobileNo || "").trim(),
+            class: cls,
+            section: sec,
+            group: cls ? cls.replace("PUC", "PU").trim() : examClass,
+            batch: sec ? `${cls} (${sec})` : cls
+          };
+        });
+      }
 
       statusEl.innerText = "Creating Exam Folder & Saving to Google Drive...";
       const res = await callBackend({
@@ -1132,9 +1282,10 @@ Total: {total_marks}/{max_marks} ({percentage}%) | Rank: {rank}</textarea>
         };
         CACHED_ONLINE_PAPER = paperBundle;
         try { await savePaperToLocalCache(paperBundle); } catch (e1) {}
-        // Also stage Question Paper + Diagrams in Weekly Result Drive Folder for cross-PC publishing
+        // Reliably sync Question Paper + Diagrams + Explanations to Weekly Result Drive Folder (zero re-attach needed!)
+        statusEl.innerText = "Syncing Question Paper & Solutions to Student Report Card Portal...";
         try {
-          fetch(WEEKLY_RESULT_API_URL, {
+          await fetch(WEEKLY_RESULT_API_URL, {
             method: "POST",
             headers: { "Content-Type": "text/plain;charset=utf-8" },
             body: JSON.stringify({
@@ -1144,10 +1295,10 @@ Total: {total_marks}/{max_marks} ({percentage}%) | Rank: {rank}</textarea>
               questions: qData.questions,
               images: qData.imagesDict
             })
-          }).catch(() => {});
+          });
         } catch (e2) {}
         statusEl.style.color = "#0E9F48";
-        statusEl.innerText = `✅ Exam '${examName}' is LIVE on Google Drive! Switching to Live Dashboard...`;
+        statusEl.innerText = `✅ Exam '${examName}' is LIVE (${qData.questions.length} Qs auto-linked to Report Cards)! Switching to Live Dashboard...`;
         setTimeout(() => switchModuleTab("dashboard"), 900);
       } else {
         throw new Error(res.error || "Failed to start exam on Google Drive");
@@ -1210,42 +1361,16 @@ Total: {total_marks}/{max_marks} ({percentage}%) | Rank: {rank}</textarea>
       document.getElementById("cntActive").innerText = CACHED_LIVE_STUDENTS.filter(r => r.status === "In Progress").length;
       document.getElementById("cntSub").innerText = CACHED_LIVE_STUDENTS.filter(r => r.status === "Submitted").length;
 
-      const tbody = document.getElementById("liveTableBody");
-      if (!CACHED_LIVE_STUDENTS.length) {
-        tbody.innerHTML = '<tr><td colspan="12" style="text-align:center; padding:30px; color:#64748b;">Waiting for students to log in from the website...</td></tr>';
-        return;
-      }
-
-      let rowsHtml = "";
-      CACHED_LIVE_STUDENTS.forEach((st, idx) => {
-        const badge = st.status === "Submitted"
-          ? '<span class="pill-done">✅ Submitted</span>'
-          : '<span class="pill-live">🟢 In Progress</span>';
-        const remTime = st.status === "Submitted" ? "Finished" : fmtSec(st.remaining_seconds);
-        const warnColor = (st.violations || 0) > 0 ? "#dc2626" : "#64748b";
-        rowsHtml += `
-          <tr>
-            <td>${idx + 1}</td>
-            <td><strong>${st.sats_no}</strong></td>
-            <td>${st.reg_no || "—"}</td>
-            <td><strong>${st.student_name}</strong></td>
-            <td>${st.father_name || "—"}</td>
-            <td>${st.contact_no || "—"}</td>
-            <td>${badge}</td>
-            <td class="timer-cell">${remTime}</td>
-            <td>${st.answered || 0} / ${ACTIVE_CONFIG.total_questions}</td>
-            <td style="color:${warnColor}; font-weight:800;">${st.violations || 0}</td>
-            <td style="font-size:12px;">${st.subject_summary || "—"}</td>
-            <td style="background:#eef2ff; font-weight:900; color:#1F3864; font-size:14.5px;">${st.total_score_display || "—"}</td>
-          </tr>
-        `;
-      });
-      tbody.innerHTML = rowsHtml;
+      const tabCnt = document.getElementById("tabLiveCnt");
+      if (tabCnt) tabCnt.innerText = String(CACHED_LIVE_STUDENTS.length);
+      const bbLive = document.getElementById("bbLiveStatus");
+      if (bbLive) bbLive.innerText = `${ACTIVE_CONFIG.exam_name} · PIN: ${ACTIVE_CONFIG.access_pin || "OPEN"} · ${CACHED_LIVE_STUDENTS.filter(r => r.status === "Submitted").length}/${CACHED_LIVE_STUDENTS.length} Submitted`;
+      renderLiveTableRows();
     } catch (e) {}
   }
 
   setInterval(() => {
-    if (document.getElementById("dashboardPanel").style.display === "block") {
+    if (document.getElementById("dashboardPanel").classList.contains("active")) {
       refreshDashboardData();
     }
   }, 8000);
@@ -1919,6 +2044,209 @@ Total: {total_marks}/{max_marks} ({percentage}%) | Rank: {rank}</textarea>
     document.getElementById("kdeProgressText").innerText = `✅ Completed! Sent ${sentCount} of ${selected.length} messages.`;
     btn.disabled = false;
     btn.innerText = "🚀 Send SMS via KDE Connect";
+  }
+
+// ============================================================================
+  // LIVE TABLE FILTER + PERMANENT ACADEMIC-YEAR MASTER DB MANAGER (SHARED DRIVE)
+  // ============================================================================
+  const PERM_MDB_LOCAL_KEY = "pragathi_weekly_master_db_v1";
+  let PERMANENT_MASTER_DB = (() => {
+    try { return JSON.parse(localStorage.getItem(PERM_MDB_LOCAL_KEY) || "[]"); } catch (e) { return []; }
+  })();
+  let PERMANENT_MASTER_META = { updatedAt: "", academicYear: "2026-27" };
+
+  function renderLiveTableRows() {
+    const tbody = document.getElementById("liveTableBody");
+    if (!tbody) return;
+    const q = (document.getElementById("liveStudentSearch")?.value || "").trim().toLowerCase();
+    const list = CACHED_LIVE_STUDENTS.filter(st => {
+      if (!q) return true;
+      return `${st.sats_no} ${st.reg_no} ${st.student_name} ${st.father_name} ${st.contact_no}`.toLowerCase().includes(q);
+    });
+    if (!list.length) {
+      tbody.innerHTML = `<tr><td colspan="12" style="text-align:center; padding:26px; color:#64748b;">${CACHED_LIVE_STUDENTS.length ? "No students match your search." : "Waiting for students to log in from the website..."}</td></tr>`;
+      return;
+    }
+    const totQ = (ACTIVE_CONFIG && ACTIVE_CONFIG.total_questions) || 0;
+    tbody.innerHTML = list.map((st, idx) => {
+      const badge = st.status === "Submitted"
+        ? '<span class="pill-done">✅ Submitted</span>'
+        : '<span class="pill-live">🟢 Writing</span>';
+      const remTime = st.status === "Submitted" ? "Finished" : fmtSec(st.remaining_seconds);
+      const warnColor = (st.violations || 0) > 0 ? "#dc2626" : "#64748b";
+      return `<tr>
+        <td>${idx + 1}</td>
+        <td><strong>${escapeHtml(st.sats_no)}</strong></td>
+        <td>${escapeHtml(st.reg_no || "—")}</td>
+        <td><strong>${escapeHtml(st.student_name)}</strong></td>
+        <td>${escapeHtml(st.father_name || "—")}</td>
+        <td>${escapeHtml(st.contact_no || "—")}</td>
+        <td>${badge}</td>
+        <td class="timer-cell">${remTime}</td>
+        <td>${st.answered || 0} / ${totQ}</td>
+        <td style="color:${warnColor}; font-weight:800;">${st.violations || 0}</td>
+        <td style="font-size:11.5px;">${escapeHtml(st.subject_summary || "—")}</td>
+        <td style="background:#eef2ff; font-weight:900; color:#1F3864; font-size:13.5px;">${escapeHtml(st.total_score_display || "—")}</td>
+      </tr>`;
+    }).join("");
+  }
+
+  function updatePermanentMdbBadges() {
+    const n = PERMANENT_MASTER_DB.length;
+    const upd = PERMANENT_MASTER_META.updatedAt ? ` · Updated: ${PERMANENT_MASTER_META.updatedAt}` : "";
+    const elTab = document.getElementById("tabMdbCnt"); if (elTab) elTab.innerText = String(n);
+    const elBb = document.getElementById("bbMdbCnt"); if (elBb) elBb.innerText = `${n} students`;
+    const elTop = document.getElementById("topMdbBadge");
+    if (elTop) {
+      elTop.innerText = n ? `✅ Permanent DB: ${n} students` : "⚠️ Upload Permanent DB in Settings";
+      elTop.style.background = n ? "#dcfce7" : "#fef3c7";
+      elTop.style.color = n ? "#15803d" : "#92400e";
+    }
+    const elSetup = document.getElementById("setupPermanentDbBox");
+    if (elSetup) {
+      elSetup.innerHTML = n
+        ? `✅ Permanent Academic-Year DB Ready: <b>${n} students</b> loaded automatically (shared with Offline OMR)${escapeHtml(upd)}`
+        : `⚠️ No Permanent Master DB saved yet. Click <b>⚙️ Modify / Update in Settings</b> to upload once for 2026–27.`;
+    }
+    const elSetSt = document.getElementById("mdbSettingsStatus");
+    if (elSetSt) {
+      elSetSt.innerHTML = n
+        ? `✅ Active Academic Year (${escapeHtml(PERMANENT_MASTER_META.academicYear)}): <b>${n} students</b> stored permanently on Google Drive${escapeHtml(upd)}`
+        : `ℹ️ Upload your 2026–27 Student Master Excel once and click <b>💾 Save &amp; Update Permanent DB (Drive)</b>.`;
+    }
+  }
+
+  function renderPermanentMdbTable() {
+    updatePermanentMdbBadges();
+    const tb = document.getElementById("permMdbTbody");
+    if (!tb) return;
+    const q = (document.getElementById("permMdbSearch")?.value || "").trim().toUpperCase();
+    const cf = document.getElementById("permMdbClassFlt")?.value || "ALL";
+    const filtered = PERMANENT_MASTER_DB.map((st, idx) => ({ st, idx })).filter(({ st }) => {
+      if (cf !== "ALL") {
+        const sc = String(st.className || "").toUpperCase();
+        if (cf === "II PUC" && !sc.includes("II") && !sc.includes("2")) return false;
+        if (cf === "I PUC" && (sc.includes("II") || sc.includes("2"))) return false;
+      }
+      if (q) {
+        const hay = `${st.satsNo} ${st.regNo} ${st.studentName} ${st.fatherName} ${st.className} ${st.section} ${st.mobileNo}`.toUpperCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+    if (!filtered.length) {
+      tb.innerHTML = `<tr><td colspan="9" style="text-align:center; padding:26px; color:#64748b;">${PERMANENT_MASTER_DB.length ? "No students match your filter." : "No students in Permanent Master DB yet. Upload Excel or click ➕ Add Student."}</td></tr>`;
+      return;
+    }
+    tb.innerHTML = filtered.map(({ st, idx }, rNum) => `
+      <tr>
+        <td style="text-align:center;"><b>${rNum + 1}</b></td>
+        <td><input class="mdb-inline-inp" value="${escapeHtml(st.satsNo || "")}" oninput="editPermMdbField(${idx},'satsNo',this.value)"></td>
+        <td><input class="mdb-inline-inp" value="${escapeHtml(st.regNo || "")}" oninput="editPermMdbField(${idx},'regNo',this.value)"></td>
+        <td><input class="mdb-inline-inp" value="${escapeHtml(st.studentName || "")}" oninput="editPermMdbField(${idx},'studentName',this.value)"></td>
+        <td><input class="mdb-inline-inp" value="${escapeHtml(st.fatherName || "")}" oninput="editPermMdbField(${idx},'fatherName',this.value)"></td>
+        <td><input class="mdb-inline-inp" value="${escapeHtml(st.className || "")}" oninput="editPermMdbField(${idx},'className',this.value)"></td>
+        <td><input class="mdb-inline-inp" value="${escapeHtml(st.section || "")}" oninput="editPermMdbField(${idx},'section',this.value)"></td>
+        <td><input class="mdb-inline-inp" value="${escapeHtml(st.mobileNo || "")}" oninput="editPermMdbField(${idx},'mobileNo',this.value)"></td>
+        <td style="text-align:center;"><button type="button" class="btn btn-red" style="padding:4px 8px; font-size:11px;" onclick="deletePermMdbRow(${idx})">🗑️</button></td>
+      </tr>
+    `).join("");
+  }
+
+  function editPermMdbField(idx, field, val) {
+    if (!PERMANENT_MASTER_DB[idx]) return;
+    PERMANENT_MASTER_DB[idx][field] = val;
+    localStorage.setItem(PERM_MDB_LOCAL_KEY, JSON.stringify(PERMANENT_MASTER_DB));
+    const n = document.getElementById("permMdbNote");
+    if (n) { n.style.color = "#b45309"; n.innerText = "⚠️ Unsaved changes — click 💾 Save & Update Permanent DB (Drive)"; }
+  }
+
+  function addPermanentMdbRow() {
+    PERMANENT_MASTER_DB.unshift({ satsNo: "", regNo: "", studentName: "", fatherName: "", className: "II PUC", section: "", mobileNo: "" });
+    localStorage.setItem(PERM_MDB_LOCAL_KEY, JSON.stringify(PERMANENT_MASTER_DB));
+    renderPermanentMdbTable();
+    const n = document.getElementById("permMdbNote");
+    if (n) { n.style.color = "#b45309"; n.innerText = "✏️ Blank row added at top — edit & click 💾 Save & Update Permanent DB (Drive)."; }
+  }
+
+  function deletePermMdbRow(idx) {
+    if (!confirm(`Remove ${PERMANENT_MASTER_DB[idx]?.studentName || "this student"} from Permanent Master DB?`)) return;
+    PERMANENT_MASTER_DB.splice(idx, 1);
+    localStorage.setItem(PERM_MDB_LOCAL_KEY, JSON.stringify(PERMANENT_MASTER_DB));
+    renderPermanentMdbTable();
+    const n = document.getElementById("permMdbNote");
+    if (n) { n.style.color = "#b45309"; n.innerText = "⚠️ Removed locally — click 💾 Save & Update Permanent DB (Drive) to sync."; }
+  }
+
+  async function loadPermanentMasterDb(silent = true) {
+    try {
+      const r = await fetch(`${WEEKLY_RESULT_API_URL}?action=getMasterDb&_t=${Date.now()}`);
+      const d = await r.json();
+      if (d && d.status === "success" && Array.isArray(d.students) && d.students.length) {
+        PERMANENT_MASTER_DB = d.students;
+        PERMANENT_MASTER_META = { updatedAt: d.updatedAt || "", academicYear: d.academicYear || "2026-27" };
+        localStorage.setItem(PERM_MDB_LOCAL_KEY, JSON.stringify(PERMANENT_MASTER_DB));
+      }
+      renderPermanentMdbTable();
+      if (!silent) {
+        const n = document.getElementById("permMdbNote");
+        if (n) { n.style.color = "#15803d"; n.innerText = `✅ Reloaded ${PERMANENT_MASTER_DB.length} students from Drive.`; }
+      }
+    } catch (e) {
+      renderPermanentMdbTable();
+      if (!silent) {
+        const n = document.getElementById("permMdbNote");
+        if (n) { n.style.color = "#dc2626"; n.innerText = "⚠️ Could not reach Drive DB: " + e.message; }
+      }
+    }
+  }
+
+  async function savePermanentMasterDb() {
+    const btn = document.getElementById("btnSavePermMdb");
+    const n = document.getElementById("permMdbNote");
+    btn.disabled = true; btn.innerText = "⏳ Saving to Drive…";
+    if (n) { n.style.color = "#2563eb"; n.innerText = "Saving Permanent Master DB to Google Drive…"; }
+    try {
+      const r = await fetch(WEEKLY_RESULT_API_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({ action: "saveMasterDb", academicYear: "2026-27", students: PERMANENT_MASTER_DB })
+      });
+      const j = await r.json();
+      if (!r.ok || j.status !== "success") throw new Error(j.message || "Save failed");
+      PERMANENT_MASTER_META.updatedAt = j.updatedAt || "";
+      localStorage.setItem(PERM_MDB_LOCAL_KEY, JSON.stringify(PERMANENT_MASTER_DB));
+      renderPermanentMdbTable();
+      if (n) { n.style.color = "#15803d"; n.innerText = `✅ Saved ${j.count} students permanently (${j.updatedAt}) — live for Online & Offline OMR!`; }
+    } catch (err) {
+      if (n) { n.style.color = "#dc2626"; n.innerText = "❌ Save failed: " + err.message; }
+    } finally {
+      btn.disabled = false; btn.innerText = "💾 Save & Update Permanent DB (Drive)";
+    }
+  }
+
+  async function uploadPermanentMdbExcel(inputEl) {
+    const f = inputEl && inputEl.files && inputEl.files[0];
+    if (!f) return;
+    try {
+      const parsed = await parseMasterDatabaseExcel(f, "II PUC");
+      PERMANENT_MASTER_DB = parsed.map(s => ({
+        satsNo: s.sats_no,
+        regNo: s.reg_no,
+        studentName: s.student_name,
+        fatherName: s.father_name,
+        className: s.class,
+        section: s.section,
+        mobileNo: s.contact_no
+      }));
+      localStorage.setItem(PERM_MDB_LOCAL_KEY, JSON.stringify(PERMANENT_MASTER_DB));
+      renderPermanentMdbTable();
+      await savePermanentMasterDb();
+    } catch (err) {
+      alert("❌ Excel Error: " + err.message);
+    } finally {
+      inputEl.value = "";
+    }
   }
 </script>
 </body>

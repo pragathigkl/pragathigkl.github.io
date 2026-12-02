@@ -185,7 +185,6 @@ function bindPgtseSubTabs(){
 const examSubTabs=sub=>`<div class="subtabs" id="exSubTabs">
  <button data-sub="online" class="${sub==="online"?"on":""}">🖥️ Online Exam (Invigilator)</button>
  <button data-sub="offline" class="${sub==="offline"?"on":""}">📄 Offline Exam (OMR Based)</button>
- <button data-sub="qselector" class="${sub==="qselector"?"on":""}">📋 Question Selector (Admin)</button>
 </div>`;
 
 function bindExamSubTabs(){
@@ -194,7 +193,6 @@ function bindExamSubTabs(){
   const b=e.target.closest("button[data-sub]");
   if(!b)return;
   if(b.dataset.sub==="online")onlineExamView();
-  else if(b.dataset.sub==="qselector")questionSelectorView();
   else offlineExamView();
  };
 }
@@ -204,6 +202,7 @@ const tabs=a=>`<div class="tabs" id="vt">
  <button data-v="pgres" class="${a==="pgres"?"on":""}">🏆 PGTSE-2027</button>
  <button data-v="reg" class="${a==="reg"?"on":""}">📚 Admission Register (${ALL.length})</button>
  <button data-v="exam" class="${a==="exam"?"on":""}">📝 Exam</button>
+ <button data-v="settings" class="${a==="settings"?"on":""}">⚙️ Settings &amp; Master DB</button>
 </div>`;
 
 function bindTabs(){
@@ -221,8 +220,10 @@ function bindTabs(){
   }
   else if(v==="reg")regDash();
   else if(v==="exam"){
-   if(EXAM_ACTIVE_SUB==="offline")offlineExamView();
-   else onlineExamView();
+   examHubView();
+  }
+  else if(v==="settings"){
+   settingsMasterDbView();
   }
  };
 }
@@ -266,7 +267,7 @@ function homeDash(){
   usedCats.map(cat=>`<td class="c"><b><a href="#" class="cell" style="color:#fff" data-y="" data-c="" data-cat="${cat}">${grand[cat]}</a></b></td>`).join("")+
   `<td class="c" style="background:var(--gold);color:#000"><b><a href="#" class="cell" style="color:#000" data-y="" data-c="" data-cat="">${ALL.length}</a></b></td></tr>`;
 
- app.innerHTML=tabs("dash")+hd("College Dashboard & Overview",`<button class="btn b3 sm" style="background:#0e9f48" id="goOnlineExam">🖥️ Online Exam</button> <button class="btn b3 sm" style="background:var(--maroon)" id="goOfflineExam">📄 Offline Exam (OMR)</button> <button class="btn b3 sm" style="background:#4f46e5" id="goQSelector">📋 Question Selector</button> <button class="btn b3 sm" id="goPgtseOmr">📷 Read OMR</button> <button class="btn b3 sm" id="goPgtseRes">🏆 PGTSE-2027 Results</button> <button class="btn b4 sm" id="goReg">📚 Admission Register</button>`)+`
+ app.innerHTML=tabs("dash")+hd("College Dashboard & Overview",`<button class="btn b3 sm" style="background:#0e9f48" id="goOnlineExam">🖥️ Online Exam</button> <button class="btn b3 sm" style="background:var(--maroon)" id="goOfflineExam">📄 Offline Exam (OMR)</button> <button class="btn b3 sm" id="goPgtseOmr">📷 Read OMR</button> <button class="btn b3 sm" id="goPgtseRes">🏆 PGTSE-2027 Results</button> <button class="btn b4 sm" id="goReg">📚 Admission Register</button>`)+`
  <div class="kpi-grid">
   <div class="kpi-card"><small>Total Register Students</small><b>${ALL.length}</b><span>Across ${yrs.length} academic years (${yrs[0]} to ${yrs[yrs.length-1]})</span></div>
   <div class="kpi-card maroon"><small>Boys / Girls Strength</small><b>${boys} / ${girls}</b><span>Boys: ${boys} · Girls: ${girls}</span></div>
@@ -293,7 +294,6 @@ function homeDash(){
 
  bindTabs();
  $("#lo").onclick=out;
- $("#goQSelector").onclick=questionSelectorView;
  $("#goPgtseOmr").onclick=pgOmrView;
  $("#goPgtseRes").onclick=pgResView;
  $("#dashOpenResBtn").onclick=pgResView;
@@ -301,8 +301,8 @@ function homeDash(){
  $("#dashPgtseCard").style.cursor="pointer";
  $("#dashPgtseCard").onclick=pgResView;
  $("#goReg").onclick=regDash;
- $("#goOnlineExam").onclick=onlineExamView;
- $("#goOfflineExam").onclick=offlineExamView;
+ $("#goOnlineExam").onclick=()=>window.open("online-exam-admin.html","_blank","noopener");
+ $("#goOfflineExam").onclick=()=>window.open("offline-omr-exam.html","_blank","noopener");
  app.querySelectorAll("a.cell").forEach(a=>{
   a.onclick=e=>{
    e.preventDefault();
@@ -1025,42 +1025,310 @@ function pgPrint(){
 }
 
 /* =========================================================================
-   6. ONLINE EXAM INVIGILATOR MODULE (EMBEDDED + FULL-SCREEN OPTION)
+   6. EXAM HUB (OPENS ONLINE / OFFLINE OMR IN FULL-SCREEN NEW TAB + LECTURER NOTIFICATIONS)
    ========================================================================= */
+const WEEKLY_API_URL = (typeof C!=="undefined"&&C.weeklyResult) || "https://script.google.com/macros/s/AKfycbwKcUZlSB6Dry2twvmPiT2gXS7dOcd0J3AoqNxU3arFuYECnQEdHj_OMyDQE5ZXXLscYw/exec";
+
 function onlineExamView(){
- EXAM_ACTIVE_SUB="online";
- hideOmrDock();
- app.innerHTML=tabs("exam")+examSubTabs("online")+hd("Online Exam — Invigilator Module",`<a class="btn b3 sm" href="online-exam-admin.html" target="_blank" rel="noopener">↗ Open Full Screen</a> <a class="btn b4 sm" href="online-exam.html" target="_blank" rel="noopener">📝 Student Exam Link</a>`)+`
- <div style="background:#fff;border:1px solid var(--line);border-radius:10px;overflow:hidden;box-shadow:0 2px 10px rgba(0,0,0,.06)">
-  <iframe src="online-exam-admin.html?embed=1" title="Online Exam Invigilator Module" style="width:100%;height:88vh;min-height:780px;border:none;display:block"></iframe>
- </div>`;
- bindTabs();
- bindExamSubTabs();
- $("#lo").onclick=out;
+ window.open("online-exam-admin.html","_blank","noopener");
+ examHubView("Opened Online Exam (Invigilator) in a new full-screen tab.");
 }
 
 function offlineExamView(){
- EXAM_ACTIVE_SUB="offline";
- hideOmrDock();
- app.innerHTML=tabs("exam")+examSubTabs("offline")+hd("Offline Exam (OMR Based) — 4-Version Evaluator & Publisher",`<a class="btn b3 sm" href="offline-omr-exam.html" target="_blank" rel="noopener">↗ Open Full Screen</a> <a class="btn b4 sm" href="weekly-test-result.html" target="_blank" rel="noopener">📊 Weekly Test Result Page</a>`);
- bindTabs();
- bindExamSubTabs();
- $("#lo").onclick=out;
- const dock=ensureOfflineOmrDock();
- dock.style.display="block";
- updateParentCornerPill();
+ window.open("offline-omr-exam.html","_blank","noopener");
+ examHubView("Opened Offline Exam (OMR Based) in a new full-screen tab.");
 }
 
-function questionSelectorView(){
- EXAM_ACTIVE_SUB="qselector";
+function examHubView(launchNote=""){
  hideOmrDock();
- app.innerHTML=tabs("exam")+examSubTabs("qselector")+hd("Question Selector — Admin Exam & Weekly Drive Builder",`<a class="btn b3 sm" href="question-selector.html?mode=admin" target="_blank" rel="noopener">↗ Open Full Screen</a> <a class="btn b4 sm" href="question-selector.html?mode=lecturer" target="_blank" rel="noopener">👨‍🏫 Lecturer Login Link</a>`)+`
- <div style="background:#fff;border:1px solid var(--line);border-radius:10px;overflow:hidden;box-shadow:0 2px 10px rgba(0,0,0,.06)">
-  <iframe src="question-selector.html?mode=admin" title="Question Selector Admin Module" style="width:100%;height:88vh;min-height:780px;border:none;display:block"></iframe>
+ app.innerHTML=tabs("exam")+hd("Examination Control Center",`<button class="btn b4 sm" id="exGoSettings">⚙️ Permanent Master DB</button>`)+`
+ ${launchNote?`<div style="background:#dcfce7;border:1.5px solid #4ade80;color:#14532d;padding:10px 14px;border-radius:8px;font-weight:700;margin-bottom:14px;">✅ ${esc(launchNote)}</div>`:""}
+ <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:16px;margin-bottom:20px;">
+  <div class="card" style="background:#fff;border-top:4px solid #0e9f48;display:flex;flex-direction:column;justify-content:space-between;">
+   <div>
+    <h3 style="margin-top:0;color:var(--navy);">🖥️ Online Exam (Invigilator)</h3>
+    <p style="color:var(--mut);font-size:13.5px;line-height:1.5;">Opens in a <b>new full-screen tab</b> with locked menus (scroll only students), instant 4-digit Exam PIN, Permanent Master DB, and auto-linked Report Card Questions &amp; Solutions.</p>
+   </div>
+   <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">
+    <a class="btn b3" style="background:#0e9f48;margin:0" href="online-exam-admin.html" target="_blank" rel="noopener">↗ Open Online Exam (Full Screen)</a>
+    <a class="btn b4 sm" style="margin:0" href="online-exam.html" target="_blank" rel="noopener">📝 Student Link</a>
+   </div>
+  </div>
+
+  <div class="card" style="background:#fff;border-top:4px solid var(--maroon);display:flex;flex-direction:column;justify-content:space-between;">
+   <div>
+    <h3 style="margin-top:0;color:var(--navy);">📄 Offline Exam (OMR Based)</h3>
+    <p style="color:var(--mut);font-size:13.5px;line-height:1.5;">Opens in a <b>new full-screen tab</b> with locked menus, <b>Maximum-Size OMR Bubbles</b> (NEET 180 / KCET 100 / 60 Qs), 4-Version Keys, Permanent Master DB, Marklist PDF, KDE SMS &amp; Drive Publisher.</p>
+   </div>
+   <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">
+    <a class="btn b3" style="background:var(--maroon);margin:0" href="offline-omr-exam.html" target="_blank" rel="noopener">↗ Open Offline OMR (Full Screen)</a>
+    <a class="btn b4 sm" style="margin:0" href="weekly-test-result.html" target="_blank" rel="noopener">🏆 Results Page</a>
+   </div>
+  </div>
+
+  <div class="card" style="background:#fff;border-top:4px solid #2563eb;display:flex;flex-direction:column;justify-content:space-between;">
+   <div>
+    <h3 style="margin-top:0;color:var(--navy);">📋 Question Paper Selector &amp; Lecturer Alerts</h3>
+    <p style="color:var(--mut);font-size:13.5px;line-height:1.5;">Open the Question Paper Selector in a new tab or send an instant <b>Mobile App Notification</b> to Subject Lecturers for question submission.</p>
+   </div>
+   <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">
+    <a class="btn b3" style="background:#2563eb;margin:0" href="question-selector.html" target="_blank" rel="noopener">↗ Question Paper Selector</a>
+    <button type="button" class="btn b1 sm" style="margin:0" id="btnOpenNotifyFromExam">🔔 Notify Lecturers</button>
+   </div>
+  </div>
+ </div>
+
+ <!-- Direct Lecturer Mobile App Notification Composer -->
+ <div class="card" id="exNotifyCard" style="background:#fff;border-top:4px solid var(--gold);">
+  <h3 style="margin-top:0;color:var(--navy);">🔔 Send Notification to Lecturers (Installed Mobile App)</h3>
+  <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:10px;">
+   <div>
+    <label style="display:block;font-size:11.5px;font-weight:700;color:var(--navy);margin-bottom:4px;">Target Lecturers</label>
+    <select id="exNotifSubj" style="width:100%;padding:8px;border:1.5px solid #cbd5e1;border-radius:7px;font-weight:700;">
+     <option value="ALL">All Subject Lecturers</option>
+     <option value="PHYSICS">Physics Lecturers</option>
+     <option value="CHEMISTRY">Chemistry Lecturers</option>
+     <option value="MATHEMATICS">Mathematics Lecturers</option>
+     <option value="BIOLOGY">Biology (Botany / Zoology)</option>
+    </select>
+   </div>
+   <div>
+    <label style="display:block;font-size:11.5px;font-weight:700;color:var(--navy);margin-bottom:4px;">Weekly Test Name</label>
+    <input id="exNotifTest" type="text" placeholder="e.g. WEEKLY TEST - 23 (NEET)" style="width:100%;padding:8px;border:1.5px solid #cbd5e1;border-radius:7px;font-weight:600;">
+   </div>
+   <div>
+    <label style="display:block;font-size:11.5px;font-weight:700;color:var(--navy);margin-bottom:4px;">Deadline</label>
+    <input id="exNotifDue" type="text" placeholder="e.g. Today 5:00 PM" style="width:100%;padding:8px;border:1.5px solid #cbd5e1;border-radius:7px;font-weight:600;">
+   </div>
+  </div>
+  <div style="margin-bottom:10px;">
+   <label style="display:block;font-size:11.5px;font-weight:700;color:var(--navy);margin-bottom:4px;">Notification Title</label>
+   <input id="exNotifTitle" type="text" value="Question Paper Selection Required" style="width:100%;padding:8px;border:1.5px solid #cbd5e1;border-radius:7px;font-weight:700;">
+  </div>
+  <div style="margin-bottom:10px;">
+   <label style="display:block;font-size:11.5px;font-weight:700;color:var(--navy);margin-bottom:4px;">Message</label>
+   <textarea id="exNotifMsg" rows="3" placeholder="Dear Lecturers, please select and submit your questions in the Question Paper Selector mobile app…" style="width:100%;padding:8px;border:1.5px solid #cbd5e1;border-radius:7px;font-weight:600;"></textarea>
+  </div>
+  <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+   <span id="exNotifStatus" style="font-size:13px;font-weight:700;"></span>
+   <button type="button" class="btn b3" style="background:#0e9f48;margin:0" id="exNotifSendBtn">🚀 Send Notification to Lecturers</button>
+  </div>
+  <div id="exNotifHist" style="margin-top:14px;border-top:1px solid var(--line);padding-top:10px;font-size:13px;color:var(--mut);">Loading recent notifications…</div>
  </div>`;
+
  bindTabs();
- bindExamSubTabs();
  $("#lo").onclick=out;
+ $("#exGoSettings").onclick=settingsMasterDbView;
+ $("#btnOpenNotifyFromExam").onclick=()=>$("#exNotifyCard").scrollIntoView({behavior:"smooth"});
+
+ const loadExNotifHist=async()=>{
+  try{
+   const r=await fetch(`${WEEKLY_API_URL}?action=getLecturerNotifications&_t=${Date.now()}`);
+   const d=await r.json();
+   const list=(d&&d.notifications)||[];
+   $("#exNotifHist").innerHTML=list.length
+    ? `<b>Recent Sent Notifications:</b>`+list.slice(0,8).map(n=>`<div style="padding:7px 10px;margin-top:6px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:7px;"><b>${esc(n.title)}</b> <span style="color:#1e40af;font-size:11.5px;font-weight:700;">[${esc(n.targetSubject)}]</span> <span style="float:right;font-size:11.5px;">${esc(n.sentAt)}</span><div style="margin-top:2px;color:#334155;">${esc(n.message)}</div><div style="font-size:11.5px;color:#15803d;font-weight:700;margin-top:2px;">✅ Acknowledged: ${Array.isArray(n.ackedBy)&&n.ackedBy.length?esc(n.ackedBy.join(", ")):"0 yet"}</div></div>`).join("")
+    : "No lecturer notifications sent yet.";
+  }catch{$("#exNotifHist").textContent="Could not load notification history.";}
+ };
+ loadExNotifHist();
+
+ $("#exNotifSendBtn").onclick=async()=>{
+  const title=$("#exNotifTitle").value.trim(), message=$("#exNotifMsg").value.trim();
+  const targetSubject=$("#exNotifSubj").value, testName=$("#exNotifTest").value.trim(), dueDate=$("#exNotifDue").value.trim();
+  const st=$("#exNotifStatus"), btn=$("#exNotifSendBtn");
+  if(!title||!message){st.style.color="#dc2626";st.textContent="⚠️ Enter Title and Message.";return}
+  btn.disabled=true;btn.textContent="⏳ Sending…";st.style.color="#1d4ed8";st.textContent="Sending to lecturer mobile app…";
+  try{
+   const r=await fetch(WEEKLY_API_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({action:"sendLecturerNotification",title,message,targetSubject,testName,dueDate,sender:"Exam Coordinator"})});
+   const j=await r.json();
+   if(!r.ok||j.status!=="success")throw new Error((j&&j.message)||"Failed");
+   st.style.color="#15803d";st.textContent=`✅ Notification sent to ${targetSubject} lecturers!`;
+   loadExNotifHist();
+  }catch(err){st.style.color="#dc2626";st.textContent="❌ "+err.message;}
+  finally{btn.disabled=false;btn.textContent="🚀 Send Notification to Lecturers";}
+ };
+}
+
+/* =========================================================================
+   7. SETTINGS MENU — PERMANENT ACADEMIC-YEAR MASTER STUDENT DATABASE (ONLINE & OFFLINE)
+   ========================================================================= */
+let SET_MDB=[], SET_MDB_META={updatedAt:"",academicYear:"2026-27"};
+
+function ensureXlsxLib(){
+ return new Promise((res,rej)=>{
+  if(typeof XLSX!=="undefined")return res();
+  const s=document.createElement("script");
+  s.src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js";
+  s.onload=res;s.onerror=()=>rej(new Error("Could not load Excel parser library."));
+  document.head.appendChild(s);
+ });
+}
+
+async function settingsMasterDbView(){
+ hideOmrDock();
+ app.innerHTML=tabs("settings")+hd("Settings — Permanent Academic-Year Master Student Database (2026–27)",`<button class="btn b3 sm" style="background:#0e9f48" id="setMdbSaveBtn">💾 Save &amp; Update Permanent DB (Drive)</button> <button class="btn b4 sm" id="setMdbReloadBtn">🔄 Reload</button>`)+`
+ <div class="card" style="background:#fff;padding:16px;">
+  <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:10px;">
+   <div>
+    <h3 style="margin:0;color:var(--navy);">👥 Shared Student Master DB (Loaded Permanently by Both Online &amp; Offline OMR)</h3>
+    <div id="setMdbInfo" style="font-size:13px;font-weight:700;color:var(--mut);margin-top:2px;">⏳ Loading Permanent Master DB from Google Drive…</div>
+   </div>
+   <div style="display:flex;gap:8px;flex-wrap:wrap;">
+    <button type="button" class="btn b3 sm" id="setMdbAddBtn">➕ Add Student</button>
+    <label class="btn b4 sm" style="margin:0;cursor:pointer;">📤 Upload / Replace Excel (.xlsx)<input type="file" id="setMdbExcelFile" accept=".xlsx,.xls" hidden></label>
+   </div>
+  </div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px;">
+   <input id="setMdbSearch" type="search" placeholder="🔍 Search SATS No, Register No, Name, Father Name, Mobile…" style="flex:1;min-width:240px;padding:7px 12px;border:1.5px solid #cbd5e1;border-radius:18px;font-size:13px;">
+   <select id="setMdbClassFlt" style="padding:7px 10px;border:1.5px solid #cbd5e1;border-radius:8px;font-weight:700;">
+    <option value="ALL">All Classes</option>
+    <option value="I PUC">I PUC</option>
+    <option value="II PUC">II PUC</option>
+   </select>
+   <span id="setMdbNote" style="font-size:12.5px;font-weight:700;"></span>
+  </div>
+  <div class="scroll" style="max-height:62vh;overflow-y:auto;border:1px solid var(--line);border-radius:8px;">
+   <table>
+    <thead>
+     <tr>
+      <th class="c" style="position:sticky;top:0;z-index:4">#</th>
+      <th style="position:sticky;top:0;z-index:4">SATS No.</th>
+      <th style="position:sticky;top:0;z-index:4">Register / Roll No.</th>
+      <th style="position:sticky;top:0;z-index:4">Student Name</th>
+      <th style="position:sticky;top:0;z-index:4">Father's Name</th>
+      <th style="position:sticky;top:0;z-index:4">Class</th>
+      <th style="position:sticky;top:0;z-index:4">Section</th>
+      <th style="position:sticky;top:0;z-index:4">Mobile No.</th>
+      <th class="c" style="position:sticky;top:0;z-index:4">Delete</th>
+     </tr>
+    </thead>
+    <tbody id="setMdbTbody"><tr><td colspan="9" class="c" style="padding:24px;color:var(--mut)">Loading…</td></tr></tbody>
+   </table>
+  </div>
+ </div>`;
+
+ bindTabs();
+ $("#lo").onclick=out;
+
+ const renderRows=()=>{
+  const q=($("#setMdbSearch").value||"").trim().toUpperCase();
+  const cf=$("#setMdbClassFlt").value;
+  $("#setMdbInfo").innerHTML=SET_MDB.length
+   ? `✅ Loaded <b>${SET_MDB.length} students</b> (${esc(SET_MDB_META.academicYear)})${SET_MDB_META.updatedAt?" · Last Updated: "+esc(SET_MDB_META.updatedAt):""}`
+   : "ℹ️ No Permanent Master DB saved yet. Upload your Master Database Excel (.xlsx) and click Save & Update.";
+  const list=SET_MDB.map((st,idx)=>({st,idx})).filter(({st})=>{
+   if(cf!=="ALL"){
+    const sc=String(st.className||"").toUpperCase();
+    if(cf==="II PUC"&&!sc.includes("II")&&!sc.includes("2"))return false;
+    if(cf==="I PUC"&&(sc.includes("II")||sc.includes("2")))return false;
+   }
+   if(q&&!`${st.satsNo} ${st.regNo} ${st.studentName} ${st.fatherName} ${st.className} ${st.section} ${st.mobileNo}`.toUpperCase().includes(q))return false;
+   return true;
+  });
+  const tb=$("#setMdbTbody");
+  if(!list.length){tb.innerHTML=`<tr><td colspan="9" class="c" style="padding:24px;color:var(--mut)">${SET_MDB.length?"No matching students.":"No students in Permanent DB yet."}</td></tr>`;return}
+  tb.innerHTML=list.map(({st,idx},n)=>`<tr data-si="${idx}">
+   <td class="c"><b>${n+1}</b></td>
+   <td><input data-f="satsNo" value="${esc(st.satsNo||"")}" style="width:115px;padding:4px 6px;border:1px solid #cbd5e1;border-radius:4px;font-weight:700"></td>
+   <td><input data-f="regNo" value="${esc(st.regNo||"")}" style="width:105px;padding:4px 6px;border:1px solid #cbd5e1;border-radius:4px"></td>
+   <td><input data-f="studentName" value="${esc(st.studentName||"")}" style="width:100%;min-width:155px;padding:4px 6px;border:1px solid #cbd5e1;border-radius:4px;font-weight:700"></td>
+   <td><input data-f="fatherName" value="${esc(st.fatherName||"")}" style="width:100%;min-width:140px;padding:4px 6px;border:1px solid #cbd5e1;border-radius:4px"></td>
+   <td><input data-f="className" value="${esc(st.className||"")}" style="width:76px;padding:4px 6px;border:1px solid #cbd5e1;border-radius:4px"></td>
+   <td><input data-f="section" value="${esc(st.section||"")}" style="width:58px;padding:4px 6px;border:1px solid #cbd5e1;border-radius:4px"></td>
+   <td><input data-f="mobileNo" value="${esc(st.mobileNo||"")}" style="width:110px;padding:4px 6px;border:1px solid #cbd5e1;border-radius:4px"></td>
+   <td class="c"><button type="button" class="btn b4 sm" data-sdel="${idx}" style="color:#b91c1c;margin:0">🗑️</button></td>
+  </tr>`).join("");
+ };
+
+ const loadFromDrive=async()=>{
+  $("#setMdbInfo").textContent="⏳ Loading Permanent Master DB from Google Drive…";
+  try{
+   const r=await fetch(`${WEEKLY_API_URL}?action=getMasterDb&_t=${Date.now()}`);
+   const d=await r.json();
+   if(d&&d.status==="success"&&Array.isArray(d.students)){
+    SET_MDB=d.students;
+    SET_MDB_META={updatedAt:d.updatedAt||"",academicYear:d.academicYear||"2026-27"};
+    localStorage.setItem("pragathi_weekly_master_db_v1",JSON.stringify(SET_MDB));
+   }
+  }catch{
+   try{SET_MDB=JSON.parse(localStorage.getItem("pragathi_weekly_master_db_v1")||"[]")}catch{SET_MDB=[]}
+  }
+  renderRows();
+ };
+
+ const saveToDrive=async()=>{
+  const btn=$("#setMdbSaveBtn"), note=$("#setMdbNote");
+  btn.disabled=true;btn.textContent="⏳ Saving…";note.style.color="#1d4ed8";note.textContent="Saving to Google Drive…";
+  try{
+   const r=await fetch(WEEKLY_API_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({action:"saveMasterDb",academicYear:"2026-27",students:SET_MDB})});
+   const j=await r.json();
+   if(!r.ok||j.status!=="success")throw new Error((j&&j.message)||"Save failed");
+   SET_MDB_META.updatedAt=j.updatedAt||"";
+   localStorage.setItem("pragathi_weekly_master_db_v1",JSON.stringify(SET_MDB));
+   note.style.color="#15803d";note.textContent=`✅ Saved ${j.count} students permanently (${j.updatedAt}) — active for Online & Offline OMR!`;
+   renderRows();
+  }catch(err){note.style.color="#dc2626";note.textContent="❌ "+err.message;}
+  finally{btn.disabled=false;btn.textContent="💾 Save & Update Permanent DB (Drive)";}
+ };
+
+ $("#setMdbSearch").oninput=renderRows;
+ $("#setMdbClassFlt").onchange=renderRows;
+ $("#setMdbReloadBtn").onclick=loadFromDrive;
+ $("#setMdbSaveBtn").onclick=saveToDrive;
+ $("#setMdbAddBtn").onclick=()=>{
+  SET_MDB.unshift({satsNo:"",regNo:"",studentName:"",fatherName:"",className:"II PUC",section:"",mobileNo:""});
+  $("#setMdbNote").style.color="#b45309";$("#setMdbNote").textContent="✏️ Blank row added at top — enter details & click Save & Update.";
+  renderRows();
+ };
+ $("#setMdbTbody").oninput=e=>{
+  const inp=e.target.closest("input[data-f]");if(!inp)return;
+  const tr=inp.closest("tr[data-si]");if(!tr)return;
+  SET_MDB[+tr.dataset.si][inp.dataset.f]=inp.value;
+  $("#setMdbNote").style.color="#b45309";$("#setMdbNote").textContent="⚠️ Unsaved edits — click 💾 Save & Update Permanent DB (Drive).";
+ };
+ $("#setMdbTbody").onclick=e=>{
+  const b=e.target.closest("button[data-sdel]");if(!b)return;
+  const idx=+b.dataset.sdel;
+  if(!confirm(`Remove ${SET_MDB[idx]?.studentName||"this student"}?`))return;
+  SET_MDB.splice(idx,1);
+  $("#setMdbNote").style.color="#b45309";$("#setMdbNote").textContent="⚠️ Removed locally — click 💾 Save & Update Permanent DB (Drive).";
+  renderRows();
+ };
+ $("#setMdbExcelFile").onchange=async e=>{
+  const f=e.target.files[0];if(!f)return;
+  try{
+   await ensureXlsxLib();
+   const wb=XLSX.read(await f.arrayBuffer(),{type:"array"});
+   const rows=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,defval:"",raw:false});
+   let hi=0;
+   for(let i=0;i<Math.min(15,rows.length);i++){
+    const up=rows[i].map(c=>String(c||"").toUpperCase());
+    if(up.some(v=>v.includes("SATS")||v.includes("REG")||v.includes("ROLL"))&&up.some(v=>v.includes("NAME"))){hi=i;break}
+   }
+   const hdr=rows[hi].map(c=>String(c||"").trim().toUpperCase());
+   const iS=hdr.findIndex(h=>h.includes("SATS")), iR=hdr.findIndex(h=>h.includes("REGISTER")||h.includes("ROLL"));
+   const iN=hdr.findIndex(h=>h.includes("STUDENT NAME")||h==="NAME"), iF=hdr.findIndex(h=>h.includes("FATHER"));
+   const iM=hdr.findIndex(h=>h.includes("MOBILE")||h.includes("CONTACT")||h.includes("PHONE"));
+   const iC=hdr.findIndex(h=>h.includes("CLASS")), iSec=hdr.findIndex(h=>h.includes("SECTION"));
+   if(iN===-1||(iS===-1&&iR===-1))throw new Error("Excel must have 'STUDENT NAME' and 'SATS NO' or 'REGISTER NO'.");
+   const out=[];
+   for(let r=hi+1;r<rows.length;r++){
+    const row=rows[r], nm=String(row[iN]||"").trim().toUpperCase();
+    const sa=iS!==-1?String(row[iS]||"").trim().replace(/\.0+$/,"").replace(/\s+/g,""):"";
+    const rg=iR!==-1?String(row[iR]||"").trim().replace(/\.0+$/,"").replace(/\s+/g,""):"";
+    if(!nm||(!sa&&!rg))continue;
+    out.push({satsNo:sa,regNo:rg,studentName:nm,fatherName:iF!==-1?String(row[iF]||"").trim().toUpperCase():"",mobileNo:iM!==-1?String(row[iM]||"").trim().replace(/\.0+$/,""):"",className:iC!==-1?String(row[iC]||"").trim():"",section:iSec!==-1?String(row[iSec]||"").trim():""});
+   }
+   if(!out.length)throw new Error("No valid student rows found.");
+   SET_MDB=out;
+   renderRows();
+   await saveToDrive();
+  }catch(err){alert("❌ Master DB Excel Error: "+err.message);}
+  finally{e.target.value="";}
+ };
+
+ await loadFromDrive();
 }
 
 restore().then(ok=>ok?start():gate());
