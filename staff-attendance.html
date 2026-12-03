@@ -1,0 +1,747 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Staff Attendance Management — Pragathi P.U. College, Gurumatkal</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: "Times New Roman", Times, Georgia, serif;
+    }
+
+    body {
+      margin: 0;
+      padding: 18px;
+      background-color: #ffffff;
+      color: #111111;
+      font-size: 16px;
+      line-height: 1.45;
+    }
+
+    .page-wrap {
+      max-width: 1180px;
+      margin: 0 auto;
+    }
+
+    .college-header {
+      text-align: center;
+      border-bottom: 2px solid #1b365d;
+      padding-bottom: 10px;
+      margin-bottom: 16px;
+    }
+
+    .college-header .society {
+      font-size: 14px;
+      letter-spacing: 0.4px;
+      color: #333333;
+    }
+
+    .college-header h1 {
+      margin: 3px 0;
+      font-size: 23px;
+      color: #1b365d;
+      font-weight: bold;
+    }
+
+    .college-header .subtitle {
+      font-size: 16px;
+      font-weight: bold;
+      color: #111111;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: flex-end;
+      background: #f7f7f7;
+      border: 1px solid #bdbdbd;
+      padding: 12px;
+      margin-bottom: 14px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .field label {
+      font-size: 14px;
+      font-weight: bold;
+      color: #222222;
+    }
+
+    input[type="text"],
+    input[type="url"],
+    input[type="month"],
+    input[type="date"],
+    input[type="time"],
+    select {
+      font-size: 15px;
+      padding: 7px 10px;
+      border: 1px solid #888888;
+      background: #ffffff;
+      color: #111111;
+      border-radius: 2px;
+    }
+
+    .btn {
+      font-size: 15px;
+      font-weight: bold;
+      padding: 8px 14px;
+      border: 1px solid #1b365d;
+      background: #ffffff;
+      color: #1b365d;
+      cursor: pointer;
+      border-radius: 2px;
+    }
+
+    .btn:hover {
+      background: #eef2f7;
+    }
+
+    .btn-primary {
+      background: #1b365d;
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background: #122642;
+    }
+
+    .btn-danger {
+      border-color: #8b0000;
+      color: #8b0000;
+      padding: 4px 8px;
+      font-size: 14px;
+    }
+
+    .btn-small {
+      padding: 4px 8px;
+      font-size: 14px;
+    }
+
+    .status-line {
+      font-size: 15px;
+      padding: 8px 12px;
+      border: 1px solid #cccccc;
+      background: #fafafa;
+      margin-bottom: 14px;
+    }
+
+    .view-tabs {
+      display: flex;
+      border-bottom: 1px solid #1b365d;
+      margin-bottom: 14px;
+      gap: 4px;
+    }
+
+    .view-tab {
+      padding: 8px 18px;
+      font-size: 16px;
+      font-weight: bold;
+      border: 1px solid #bdbdbd;
+      border-bottom: none;
+      background: #f4f4f4;
+      color: #333333;
+      cursor: pointer;
+    }
+
+    .view-tab.active {
+      background: #1b365d;
+      color: #ffffff;
+      border-color: #1b365d;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 18px;
+      font-size: 15px;
+    }
+
+    th, td {
+      border: 1px solid #888888;
+      padding: 7px 10px;
+      text-align: left;
+    }
+
+    th {
+      background: #e9eef5;
+      color: #111111;
+      font-weight: bold;
+    }
+
+    tr:nth-child(even) td {
+      background: #fcfcfc;
+    }
+
+    .num {
+      text-align: right;
+    }
+
+    .center {
+      text-align: center;
+    }
+
+    .late-text {
+      color: #8b0000;
+      font-weight: bold;
+    }
+
+    .ontime-text {
+      color: #1b5e20;
+      font-weight: bold;
+    }
+
+    .section-row td {
+      background: #e9eef5 !important;
+      font-weight: bold;
+      color: #1b365d;
+    }
+
+    .manual-box {
+      border: 1px solid #bdbdbd;
+      background: #fafafa;
+      padding: 14px;
+      margin-bottom: 16px;
+      display: none;
+    }
+
+    .manual-box h3 {
+      margin: 0 0 10px 0;
+      font-size: 17px;
+      color: #1b365d;
+    }
+
+    .manual-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: flex-end;
+    }
+
+    .summary-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-bottom: 14px;
+      font-size: 16px;
+    }
+
+    .summary-item {
+      border: 1px solid #bdbdbd;
+      padding: 8px 14px;
+      background: #ffffff;
+    }
+
+    @media print {
+      @page {
+        size: A4 landscape;
+        margin: 10mm;
+      }
+      .no-print {
+        display: none !important;
+      }
+      body {
+        padding: 0;
+        font-size: 13px;
+      }
+      table {
+        font-size: 13px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-wrap">
+    <div class="college-header">
+      <div class="society">DECCAN EDUCATION SOCIETY (R.)</div>
+      <h1>PRAGATHI P.U. COLLEGE, GURUMATKAL (KY0434)</h1>
+      <div class="subtitle" id="reportSubtitle">Staff Attendance Register (First-IN / Last-OUT — Official Timing: 9:00 AM)</div>
+    </div>
+
+    <!-- Script URL & Filters -->
+    <div class="toolbar no-print">
+      <div class="field" style="flex: 2; min-width: 260px;">
+        <label for="scriptUrlInput">Google Apps Script Web App URL (/exec)</label>
+        <input type="url" id="scriptUrlInput" placeholder="https://script.google.com/macros/s/.../exec" />
+      </div>
+      <div class="field">
+        <label for="monthInput">Month</label>
+        <input type="month" id="monthInput" />
+      </div>
+      <div class="field">
+        <label for="lecturerFilter">Search Lecturer</label>
+        <input type="text" id="lecturerFilter" placeholder="All lecturers" />
+      </div>
+      <button class="btn btn-primary" id="btnLoad">Fetch Attendance</button>
+      <button class="btn" id="btnToggleManual">Add / Edit Punch</button>
+      <button class="btn" id="btnExportCsv">Export CSV</button>
+      <button class="btn" id="btnPrint">Print A4</button>
+    </div>
+
+    <!-- Manual Add / Edit Box -->
+    <div class="manual-box no-print" id="manualBox">
+      <h3 id="manualTitle">Add / Correct Attendance Punch</h3>
+      <div class="manual-grid">
+        <div class="field">
+          <label for="mDate">Date</label>
+          <input type="date" id="mDate" />
+        </div>
+        <div class="field" style="min-width: 200px;">
+          <label for="mLecturer">Lecturer Name</label>
+          <input type="text" id="mLecturer" placeholder="Full Name" />
+        </div>
+        <div class="field">
+          <label for="mFirstIn">First IN (24h)</label>
+          <input type="time" id="mFirstIn" step="1" />
+        </div>
+        <div class="field">
+          <label for="mLastOut">Last OUT (24h)</label>
+          <input type="time" id="mLastOut" step="1" />
+        </div>
+        <button class="btn btn-primary" id="btnSaveManual">Save to Google Sheet</button>
+        <button class="btn" id="btnCancelManual">Cancel</button>
+      </div>
+    </div>
+
+    <div class="status-line no-print" id="statusLine">
+      Enter your Google Apps Script Web App URL above and click <strong>Fetch Attendance</strong>.
+    </div>
+
+    <div class="summary-strip" id="summaryStrip" style="display:none;"></div>
+
+    <!-- Tabs -->
+    <div class="view-tabs no-print">
+      <button class="view-tab active" id="tabDaily">Daily Attendance Register</button>
+      <button class="view-tab" id="tabMonthly">Monthly Lecturer Summary</button>
+    </div>
+
+    <!-- Daily Register Table -->
+    <div id="viewDaily">
+      <table>
+        <thead>
+          <tr>
+            <th class="center" style="width: 48px;">Sl.</th>
+            <th style="width: 115px;">Date</th>
+            <th>Lecturer Name</th>
+            <th class="center" style="width: 105px;">First IN</th>
+            <th class="center" style="width: 105px;">Last OUT</th>
+            <th class="center" style="width: 120px;">Late (&gt; 9:00 AM)</th>
+            <th class="center" style="width: 105px;">Status</th>
+            <th class="center no-print" style="width: 135px;">Actions</th>
+          </tr>
+        </thead>
+        <tbody id="dailyTbody">
+          <tr><td colspan="8" class="center">No records loaded yet.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Monthly Summary Table -->
+    <div id="viewMonthly" style="display:none;">
+      <table>
+        <thead>
+          <tr>
+            <th class="center" style="width: 48px;">Sl.</th>
+            <th>Lecturer Name</th>
+            <th class="num" style="width: 120px;">Days Present</th>
+            <th class="num" style="width: 110px;">On-Time Days</th>
+            <th class="num" style="width: 110px;">Late Days</th>
+            <th class="num" style="width: 150px;">Total Late Time</th>
+          </tr>
+        </thead>
+        <tbody id="monthlyTbody">
+          <tr><td colspan="6" class="center">No records loaded yet.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      // Paste your deployed Google Apps Script Web App URL here once so it auto-loads:
+      const DEFAULT_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzx5jA-pT7gvM1O8IbncsHbbiDUysATtbBuhHzVj8kIys2ne4nG5G10mkT2pxMdZ6Q/exec";
+      const STORAGE_KEY_URL = "pragathi_attendance_script_url";
+      const PART_TIME_LECTURERS = ["balgopal krishna", "madiha taskeen"];
+
+      let allRecords = [];
+
+      const els = {
+        scriptUrl: document.getElementById("scriptUrlInput"),
+        month: document.getElementById("monthInput"),
+        lecturerFilter: document.getElementById("lecturerFilter"),
+        statusLine: document.getElementById("statusLine"),
+        summaryStrip: document.getElementById("summaryStrip"),
+        reportSubtitle: document.getElementById("reportSubtitle"),
+        dailyTbody: document.getElementById("dailyTbody"),
+        monthlyTbody: document.getElementById("monthlyTbody"),
+        viewDaily: document.getElementById("viewDaily"),
+        viewMonthly: document.getElementById("viewMonthly"),
+        tabDaily: document.getElementById("tabDaily"),
+        tabMonthly: document.getElementById("tabMonthly"),
+        manualBox: document.getElementById("manualBox"),
+        manualTitle: document.getElementById("manualTitle"),
+        mDate: document.getElementById("mDate"),
+        mLecturer: document.getElementById("mLecturer"),
+        mFirstIn: document.getElementById("mFirstIn"),
+        mLastOut: document.getElementById("mLastOut")
+      };
+
+      function init() {
+        const now = new Date();
+        const yyyy = now.getFullYear();
+        const mm = String(now.getMonth() + 1).padStart(2, "0");
+        const dd = String(now.getDate()).padStart(2, "0");
+        els.month.value = yyyy + "-" + mm;
+        els.mDate.value = yyyy + "-" + mm + "-" + dd;
+
+        const savedUrl = localStorage.getItem(STORAGE_KEY_URL) || DEFAULT_SCRIPT_URL;
+        if (savedUrl) {
+          els.scriptUrl.value = savedUrl;
+          fetchAttendance();
+        }
+
+        document.getElementById("btnLoad").addEventListener("click", fetchAttendance);
+        document.getElementById("btnExportCsv").addEventListener("click", exportCsv);
+        document.getElementById("btnPrint").addEventListener("click", function () { window.print(); });
+        document.getElementById("btnToggleManual").addEventListener("click", function () {
+          els.manualTitle.textContent = "Add / Correct Attendance Punch";
+          els.manualBox.style.display = els.manualBox.style.display === "block" ? "none" : "block";
+        });
+        document.getElementById("btnCancelManual").addEventListener("click", function () {
+          els.manualBox.style.display = "none";
+        });
+        document.getElementById("btnSaveManual").addEventListener("click", saveManualPunch);
+
+        els.lecturerFilter.addEventListener("input", renderAll);
+        els.month.addEventListener("change", fetchAttendance);
+
+        els.tabDaily.addEventListener("click", function () { switchTab("daily"); });
+        els.tabMonthly.addEventListener("click", function () { switchTab("monthly"); });
+      }
+
+      function switchTab(name) {
+        const isDaily = name === "daily";
+        els.tabDaily.classList.toggle("active", isDaily);
+        els.tabMonthly.classList.toggle("active", !isDaily);
+        els.viewDaily.style.display = isDaily ? "block" : "none";
+        els.viewMonthly.style.display = isDaily ? "none" : "block";
+      }
+
+      function getScriptUrl() {
+        const url = (els.scriptUrl.value || "").trim();
+        if (url) localStorage.setItem(STORAGE_KEY_URL, url);
+        return url;
+      }
+
+      async function fetchAttendance() {
+        const url = getScriptUrl();
+        if (!url) {
+          setStatus("Please paste your Google Apps Script Web App URL (/exec) first.", true);
+          return;
+        }
+
+        const monthVal = els.month.value || "";
+        const query = url + (url.includes("?") ? "&" : "?") + "action=list" +
+          (monthVal ? "&month=" + encodeURIComponent(monthVal) : "");
+
+        setStatus("Fetching attendance records from Google Sheets...");
+
+        try {
+          const resp = await fetch(query, { method: "GET" });
+          const json = await resp.json();
+          if (json.status !== "ok") {
+            setStatus("Error from Apps Script: " + (json.message || "Unknown error"), true);
+            return;
+          }
+          allRecords = Array.isArray(json.records) ? json.records : [];
+          els.reportSubtitle.textContent =
+            "Staff Attendance Register — " + (monthVal || "All Months") + " (Official Timing: 9:00 AM)";
+          setStatus("Loaded " + allRecords.length + " attendance record(s) from Google Sheet.");
+          renderAll();
+        } catch (err) {
+          setStatus("Failed to connect to Apps Script URL. Check deployment access ('Anyone'). Error: " + err.message, true);
+        }
+      }
+
+      function getFilteredRecords() {
+        const q = (els.lecturerFilter.value || "").trim().toLowerCase();
+        if (!q) return allRecords;
+        return allRecords.filter(function (r) {
+          return (r.lecturerName || "").toLowerCase().includes(q);
+        });
+      }
+
+      function formatMinutes(mins) {
+        if (!mins || mins <= 0) return "On Time";
+        const h = Math.floor(mins / 60);
+        const m = mins % 60;
+        if (h > 0) return h + "h " + m + "m";
+        return m + " min";
+      }
+
+      function isPartTime(name) {
+        return PART_TIME_LECTURERS.includes((name || "").trim().toLowerCase());
+      }
+
+      function renderAll() {
+        const records = getFilteredRecords();
+        renderSummaryStrip(records);
+        renderDailyTable(records);
+        renderMonthlyTable(records);
+      }
+
+      function renderSummaryStrip(records) {
+        if (!records.length) {
+          els.summaryStrip.style.display = "none";
+          return;
+        }
+        const uniqueLecturers = new Set(records.map(function (r) { return r.lecturerName; })).size;
+        const lateCount = records.filter(function (r) { return (r.lateMinutes || 0) > 0; }).length;
+        const onTimeCount = records.length - lateCount;
+
+        els.summaryStrip.style.display = "flex";
+        els.summaryStrip.innerHTML =
+          '<div class="summary-item"><strong>Total Records:</strong> ' + records.length + '</div>' +
+          '<div class="summary-item"><strong>Lecturers:</strong> ' + uniqueLecturers + '</div>' +
+          '<div class="summary-item"><strong>On-Time Punches:</strong> <span class="ontime-text">' + onTimeCount + '</span></div>' +
+          '<div class="summary-item"><strong>Late Punches (&gt; 9:00 AM):</strong> <span class="late-text">' + lateCount + '</span></div>';
+      }
+
+      function renderDailyTable(records) {
+        if (!records.length) {
+          els.dailyTbody.innerHTML = '<tr><td colspan="8" class="center">No attendance records found for this filter.</td></tr>';
+          return;
+        }
+
+        els.dailyTbody.innerHTML = records.map(function (r, idx) {
+          const lateMins = Number(r.lateMinutes || 0);
+          const lateCell = lateMins > 0
+            ? '<span class="late-text">' + formatMinutes(lateMins) + '</span>'
+            : '<span class="ontime-text">On Time</span>';
+
+          return '<tr>' +
+            '<td class="center">' + (idx + 1) + '</td>' +
+            '<td>' + escapeHtml(r.date) + '</td>' +
+            '<td>' + escapeHtml(r.lecturerName) + '</td>' +
+            '<td class="center">' + escapeHtml(r.firstIn || "--") + '</td>' +
+            '<td class="center">' + escapeHtml(r.lastOut || "--") + '</td>' +
+            '<td class="center">' + lateCell + '</td>' +
+            '<td class="center">' + escapeHtml(r.status || "") + '</td>' +
+            '<td class="center no-print">' +
+              '<button class="btn btn-small" onclick="window.__editPunch(' + idx + ')">Edit</button> ' +
+              '<button class="btn btn-danger" onclick="window.__deletePunch(' + idx + ')">Delete</button>' +
+            '</td>' +
+          '</tr>';
+        }).join("");
+      }
+
+      function renderMonthlyTable(records) {
+        if (!records.length) {
+          els.monthlyTbody.innerHTML = '<tr><td colspan="6" class="center">No attendance records found.</td></tr>';
+          return;
+        }
+
+        const map = {};
+        records.forEach(function (r) {
+          const name = r.lecturerName || "Unknown";
+          if (!map[name]) {
+            map[name] = { name: name, days: 0, lateDays: 0, onTimeDays: 0, totalLateMin: 0 };
+          }
+          map[name].days += 1;
+          const lm = Number(r.lateMinutes || 0);
+          if (lm > 0) {
+            map[name].lateDays += 1;
+            map[name].totalLateMin += lm;
+          } else {
+            map[name].onTimeDays += 1;
+          }
+        });
+
+        const fullTime = [];
+        const partTime = [];
+        Object.values(map).forEach(function (item) {
+          if (isPartTime(item.name)) partTime.push(item);
+          else fullTime.push(item);
+        });
+
+        // Sort in decreasing order of total late minutes
+        fullTime.sort(function (a, b) { return b.totalLateMin - a.totalLateMin || a.name.localeCompare(b.name); });
+        partTime.sort(function (a, b) { return b.totalLateMin - a.totalLateMin || a.name.localeCompare(b.name); });
+
+        let html = "";
+        fullTime.forEach(function (item, idx) {
+          html += renderSummaryRow(idx + 1, item);
+        });
+
+        if (partTime.length) {
+          html += '<tr class="section-row"><td colspan="6">Part Time Lecturers</td></tr>';
+          partTime.forEach(function (item, idx) {
+            html += renderSummaryRow(idx + 1, item);
+          });
+        }
+
+        els.monthlyTbody.innerHTML = html;
+      }
+
+      function renderSummaryRow(sl, item) {
+        const lateLabel = item.totalLateMin > 0
+          ? '<span class="late-text">' + formatMinutes(item.totalLateMin) + '</span>'
+          : '<span class="ontime-text">0 min</span>';
+        return '<tr>' +
+          '<td class="center">' + sl + '</td>' +
+          '<td>' + escapeHtml(item.name) + '</td>' +
+          '<td class="num">' + item.days + '</td>' +
+          '<td class="num">' + item.onTimeDays + '</td>' +
+          '<td class="num">' + item.lateDays + '</td>' +
+          '<td class="num">' + lateLabel + '</td>' +
+        '</tr>';
+      }
+
+      window.__editPunch = function (idx) {
+        const rec = getFilteredRecords()[idx];
+        if (!rec) return;
+        els.manualTitle.textContent = "Edit Attendance Punch — " + rec.lecturerName + " (" + rec.date + ")";
+        els.mDate.value = rec.date;
+        els.mLecturer.value = rec.lecturerName;
+        els.mFirstIn.value = normalizeTimeForInput(rec.firstIn);
+        els.mLastOut.value = normalizeTimeForInput(rec.lastOut);
+        els.manualBox.style.display = "block";
+        els.manualBox.scrollIntoView({ behavior: "smooth" });
+      };
+
+      window.__deletePunch = async function (idx) {
+        const rec = getFilteredRecords()[idx];
+        if (!rec) return;
+        if (!confirm("Delete attendance record for " + rec.lecturerName + " on " + rec.date + "?")) return;
+
+        const url = getScriptUrl();
+        if (!url) return;
+
+        setStatus("Deleting record...");
+        try {
+          const resp = await fetch(url, {
+            method: "POST",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify({ action: "delete", recordKey: rec.recordKey })
+          });
+          const json = await resp.json();
+          if (json.status === "deleted") {
+            setStatus("Record deleted.");
+            fetchAttendance();
+          } else {
+            setStatus("Delete response: " + JSON.stringify(json), true);
+          }
+        } catch (err) {
+          setStatus("Delete failed: " + err.message, true);
+        }
+      };
+
+      async function saveManualPunch() {
+        const url = getScriptUrl();
+        if (!url) {
+          setStatus("Please enter your Apps Script URL first.", true);
+          return;
+        }
+        const date = els.mDate.value.trim();
+        const lecturerName = els.mLecturer.value.trim();
+        const firstIn = normalizeTimeForSheet(els.mFirstIn.value);
+        const lastOut = normalizeTimeForSheet(els.mLastOut.value);
+
+        if (!date || !lecturerName) {
+          setStatus("Date and Lecturer Name are required.", true);
+          return;
+        }
+
+        setStatus("Saving record to Google Sheet...");
+        try {
+          const resp = await fetch(url, {
+            method: "POST",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify({
+              action: "upsert",
+              recordKey: date + "|" + lecturerName,
+              date: date,
+              lecturerName: lecturerName,
+              firstIn: firstIn,
+              lastOut: lastOut,
+              inCoords: "MANUAL_ADMIN",
+              outCoords: lastOut ? "MANUAL_ADMIN" : "",
+              forceOverwrite: true
+            })
+          });
+          const json = await resp.json();
+          if (json.status === "created" || json.status === "updated") {
+            els.manualBox.style.display = "none";
+            setStatus("Saved (" + json.status + ") to Google Sheet.");
+            fetchAttendance();
+          } else {
+            setStatus("Save error: " + JSON.stringify(json), true);
+          }
+        } catch (err) {
+          setStatus("Save failed: " + err.message, true);
+        }
+      }
+
+      function exportCsv() {
+        const records = getFilteredRecords();
+        if (!records.length) {
+          setStatus("No records to export.", true);
+          return;
+        }
+        const rows = [["Date", "Lecturer Name", "First IN", "Last OUT", "Late Minutes", "Status"]];
+        records.forEach(function (r) {
+          rows.push([r.date, r.lecturerName, r.firstIn, r.lastOut, r.lateMinutes || 0, r.status]);
+        });
+        const csv = rows.map(function (row) {
+          return row.map(function (cell) {
+            return '"' + String(cell == null ? "" : cell).replace(/"/g, '""') + '"';
+          }).join(",");
+        }).join("\r\n");
+
+        const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+        const link = document.createElement("a");
+        link.href = URL.createObjectURL(blob);
+        link.download = "Pragathi_Staff_Attendance_" + (els.month.value || "All") + ".csv";
+        link.click();
+      }
+
+      function normalizeTimeForInput(t) {
+        if (!t) return "";
+        const p = t.split(":");
+        if (p.length >= 3) return p[0].padStart(2, "0") + ":" + p[1].padStart(2, "0") + ":" + p[2].padStart(2, "0");
+        if (p.length === 2) return p[0].padStart(2, "0") + ":" + p[1].padStart(2, "0") + ":00";
+        return "";
+      }
+
+      function normalizeTimeForSheet(t) {
+        if (!t) return "";
+        const p = t.split(":");
+        if (p.length === 2) return p[0].padStart(2, "0") + ":" + p[1].padStart(2, "0") + ":00";
+        return t;
+      }
+
+      function setStatus(msg, isError) {
+        els.statusLine.innerHTML = msg;
+        els.statusLine.style.color = isError ? "#8b0000" : "#111111";
+      }
+
+      function escapeHtml(str) {
+        return String(str == null ? "" : str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      init();
+    })();
+  </script>
+</body>
+</html>

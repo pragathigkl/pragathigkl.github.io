@@ -1,7 +1,24 @@
+/* Apply Times New Roman across college-login.html to match staff-attendance.html (keeping Noto Sans Kannada for Kannada header) */
+(function applyCollegeLoginTnrFont(){
+ if(document.getElementById("pragathi-college-login-tnr-style"))return;
+ const st=document.createElement("style");
+ st.id="pragathi-college-login-tnr-style";
+ st.textContent=`
+  html, body, h1, h2, h3, h4, h5, h6, p, div, span, a, li, ul, ol, label,
+  button, input, select, textarea, table, thead, tbody, tr, th, td, caption, small, strong, b {
+   font-family: "Times New Roman", Times, Georgia, "Noto Sans Kannada", serif !important;
+  }
+  code, pre, #authJsonPreview {
+   font-family: Consolas, "Courier New", monospace !important;
+  }
+ `;
+ (document.head||document.documentElement).appendChild(st);
+})();
+
 const D="register-data",SK="pragathi-reg-key",PK="pragathi-pgtse-key",LK="pragathi-login-label",RK="pragathi-login-role",PRMK="pragathi-login-perms",UIDK="pragathi-login-uid",AK="pragathi-admin-secret",MARK="PRAGATI-REGISTER-OK";
 const WEEKLY_API_URL=(typeof C!=="undefined"&&C.weeklyResult)||"https://script.google.com/macros/s/AKfycbwKcUZlSB6Dry2twvmPiT2gXS7dOcd0J3AoqNxU3arFuYECnQEdHj_OMyDQE5ZXXLscYw/exec";
-const DEFAULT_TEACHER_PERMS={dash:true,pgtse:true,reg:true,exam:true,mdb:false};
-const FULL_ADMIN_PERMS={dash:true,pgtse:true,reg:true,exam:true,mdb:true};
+const DEFAULT_TEACHER_PERMS={dash:true,pgtse:true,reg:true,exam:true,att:false,mdb:false};
+const FULL_ADMIN_PERMS={dash:true,pgtse:true,reg:true,exam:true,att:true,mdb:true};
 
 let KEY=null,ALL=[],PG=[],PGRES=[],PGRES_LOADED=false,PG_LOADED=false;
 let USER_ROLE="admin",USER_PERMS={...FULL_ADMIN_PERMS},USER_UID="",ADMIN_SECRET_B64="",CLOUD_AUTH_READY=false;
@@ -213,6 +230,7 @@ function gate(msg=""){
 function openFirstAllowedTab(){
  if(canTab("dash"))return homeDash();
  if(canTab("exam"))return examHubView();
+ if(canTab("att"))return staffAttendanceView();
  if(canTab("reg"))return regDash();
  if(canTab("pgtse"))return pgResView();
  if(isAdmin()||canTab("mdb"))return settingsMasterDbView();
@@ -231,7 +249,7 @@ async function start(){
 }
 
 function out(reason=""){
- const d=$("#omrPersistentHost");if(d)d.remove();const d2=$("#offlineOmrHost");if(d2)d2.remove();const p=$("#parentOmrCorner");if(p)p.remove();OMR_LAST_STATUS=null;OFFLINE_LAST_STATUS=null;
+ const d=$("#omrPersistentHost");if(d)d.remove();const d2=$("#offlineOmrHost");if(d2)d2.remove();const d3=$("#staffAttendanceHost");if(d3)d3.remove();const p=$("#parentOmrCorner");if(p)p.remove();OMR_LAST_STATUS=null;OFFLINE_LAST_STATUS=null;
  KEY=null;ALL=[];PG=[];PGRES=[];PGRES_LOADED=false;PG_LOADED=false;
  USER_ROLE="admin";USER_PERMS={...FULL_ADMIN_PERMS};USER_UID="";ADMIN_SECRET_B64="";
  for(const u of Object.values(imgs))URL.revokeObjectURL(u);
@@ -274,9 +292,23 @@ function ensureOfflineOmrDock(){
  return dock;
 }
 
+function ensureStaffAttendanceDock(){
+ let dock=$("#staffAttendanceHost");
+ if(!dock){
+  dock=document.createElement("div");
+  dock.id="staffAttendanceHost";
+  dock.className="wrap";
+  dock.style.display="none";
+  dock.innerHTML=`<div style="background:#fff;border:1px solid var(--line);border-radius:10px;overflow:hidden;box-shadow:0 2px 10px rgba(0,0,0,.06);margin-top:4px"><iframe id="staffAttendanceFrame" src="staff-attendance.html" title="Staff Attendance Management" style="width:100%;height:86vh;min-height:760px;border:none;display:block;background:#fff"></iframe></div>`;
+  app.parentNode.insertBefore(dock, app.nextSibling);
+ }
+ return dock;
+}
+
 function hideOmrDock(){
  const d1=$("#omrPersistentHost");if(d1)d1.style.display="none";
  const d2=$("#offlineOmrHost");if(d2)d2.style.display="none";
+ const d3=$("#staffAttendanceHost");if(d3)d3.style.display="none";
  updateParentCornerPill();
 }
 
@@ -363,6 +395,7 @@ const tabs=a=>{
  if(canTab("pgtse"))btns.push(`<button data-v="pgres" class="${a==="pgres"?"on":""}">🏆 PGTSE-2027</button>`);
  if(canTab("reg"))btns.push(`<button data-v="reg" class="${a==="reg"?"on":""}">📚 Admission Register (${ALL.length})</button>`);
  if(canTab("exam"))btns.push(`<button data-v="exam" class="${a==="exam"?"on":""}">📝 Exam</button>`);
+ if(canTab("att"))btns.push(`<button data-v="att" class="${a==="att"?"on":""}">🕒 Attendance</button>`);
  if(isAdmin())btns.push(`<button data-v="settings" class="${a==="settings"?"on":""}">⚙️ Settings &amp; Logins</button>`);
  else if(canTab("mdb"))btns.push(`<button data-v="settings" class="${a==="settings"?"on":""}">👥 Master DB</button>`);
  return `<div class="tabs" id="vt">${btns.join("")}</div>`;
@@ -387,6 +420,7 @@ function bindTabs(){
   }
   else if(v==="reg"&&canTab("reg"))regDash();
   else if(v==="exam"&&canTab("exam"))examHubView();
+  else if(v==="att"&&canTab("att"))staffAttendanceView();
   else if(v==="settings"&&(isAdmin()||canTab("mdb")))settingsMasterDbView();
   else openFirstAllowedTab();
  };
@@ -442,6 +476,7 @@ function homeDash(){
  const dashQuickBtns=[
   canTab("exam")?`<button class="btn b3 sm" style="background:#0e9f48" id="goOnlineExam">🖥️ Online Exam</button> <button class="btn b3 sm" style="background:var(--maroon)" id="goOfflineExam">📄 Offline Exam (OMR)</button>`:"",
   canTab("pgtse")?`<button class="btn b3 sm" id="goPgtseOmr">📷 Read OMR</button> <button class="btn b3 sm" id="goPgtseRes">🏆 PGTSE-2027 Results</button>`:"",
+  canTab("att")?`<button class="btn b4 sm" id="goStaffAtt">🕒 Attendance</button>`:"",
   canTab("reg")?`<button class="btn b4 sm" id="goReg">📚 Admission Register</button>`:""
  ].filter(Boolean).join(" ");
  app.innerHTML=tabs("dash")+hd("College Dashboard & Overview",dashQuickBtns)+`
@@ -481,6 +516,7 @@ function homeDash(){
   if($("#dashOpenResBtn"))$("#dashOpenResBtn").style.display="none";
   if($("#dashOpenAppBtn"))$("#dashOpenAppBtn").style.display="none";
  }
+ if($("#goStaffAtt"))$("#goStaffAtt").onclick=staffAttendanceView;
  if($("#goReg"))$("#goReg").onclick=regDash;
  if($("#goOnlineExam"))$("#goOnlineExam").onclick=()=>window.open("online-exam-admin.html","_blank","noopener");
  if($("#goOfflineExam"))$("#goOfflineExam").onclick=()=>window.open("offline-omr-exam.html","_blank","noopener");
@@ -1337,6 +1373,24 @@ function examHubView(launchNote=""){
 }
 
 /* =========================================================================
+   6B. STAFF ATTENDANCE MANAGEMENT (EMBEDDED staff-attendance.html + FULL SCREEN)
+   ========================================================================= */
+function staffAttendanceView(){
+ if(!canTab("att"))return openFirstAllowedTab();
+ hideOmrDock();
+ app.innerHTML=tabs("att")+hd("Staff Attendance Management (Google Sheet Sync)",`<button type="button" class="btn b4 sm" id="attReloadBtn">🔄 Reload Sheet</button> <a class="btn b3 sm" href="staff-attendance.html" target="_blank" rel="noopener">↗ Open Full Screen</a>`);
+ bindTabs();
+ $("#lo").onclick=()=>out();
+ const dock=ensureStaffAttendanceDock();
+ dock.style.display="block";
+ $("#attReloadBtn").onclick=()=>{
+  const fr=$("#staffAttendanceFrame");
+  if(fr)fr.src="staff-attendance.html?_t="+Date.now();
+ };
+ updateParentCornerPill();
+}
+
+/* =========================================================================
    7. SETTINGS MENU — PERMANENT ACADEMIC-YEAR MASTER STUDENT DATABASE (ONLINE & OFFLINE)
    ========================================================================= */
 let SET_MDB=[], SET_MDB_META={updatedAt:"",academicYear:"2026-27"};
@@ -1635,6 +1689,7 @@ async function settingsMasterDbView(){
      <label style="display:inline-flex;align-items:center;gap:5px;cursor:pointer;"><input type="checkbox" data-tp="pgtse" ${perms.pgtse?"checked":""}> 🏆 PGTSE-2027</label>
      <label style="display:inline-flex;align-items:center;gap:5px;cursor:pointer;"><input type="checkbox" data-tp="reg" ${perms.reg?"checked":""}> 📚 Admission Register</label>
      <label style="display:inline-flex;align-items:center;gap:5px;cursor:pointer;"><input type="checkbox" data-tp="exam" ${perms.exam?"checked":""}> 📝 Exam</label>
+     <label style="display:inline-flex;align-items:center;gap:5px;cursor:pointer;"><input type="checkbox" data-tp="att" ${perms.att?"checked":""}> 🕒 Attendance</label>
      <label style="display:inline-flex;align-items:center;gap:5px;cursor:pointer;"><input type="checkbox" data-tp="mdb" ${perms.mdb?"checked":""}> 👥 Master DB</label>
      <span style="margin-left:auto;font-size:11px;color:#15803d;">🔒 Admin details always hidden</span>
     </div>`;
@@ -1768,6 +1823,7 @@ async function settingsMasterDbView(){
      pgtse:r.querySelector('[data-tp="pgtse"]').checked,
      reg:r.querySelector('[data-tp="reg"]').checked,
      exam:r.querySelector('[data-tp="exam"]').checked,
+     att:r.querySelector('[data-tp="att"]').checked,
      mdb:r.querySelector('[data-tp="mdb"]').checked
     };
     // Skip completely empty new row if Admin only wanted to change Admin password
