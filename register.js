@@ -1,7 +1,26 @@
-const D="register-data",SK="pragathi-reg-key",PK="pragathi-pgtse-key",MARK="PRAGATI-REGISTER-OK";
+const D="register-data",SK="pragathi-reg-key",PK="pragathi-pgtse-key",LK="pragathi-login-label",RK="pragathi-login-role",PRMK="pragathi-login-perms",UIDK="pragathi-login-uid",AK="pragathi-admin-secret",MARK="PRAGATI-REGISTER-OK";
+const WEEKLY_API_URL=(typeof C!=="undefined"&&C.weeklyResult)||"https://script.google.com/macros/s/AKfycbwKcUZlSB6Dry2twvmPiT2gXS7dOcd0J3AoqNxU3arFuYECnQEdHj_OMyDQE5ZXXLscYw/exec";
+const DEFAULT_TEACHER_PERMS={dash:true,pgtse:true,reg:true,exam:true,mdb:false};
+const FULL_ADMIN_PERMS={dash:true,pgtse:true,reg:true,exam:true,mdb:true};
+
 let KEY=null,ALL=[],PG=[],PGRES=[],PGRES_LOADED=false,PG_LOADED=false;
+let USER_ROLE="admin",USER_PERMS={...FULL_ADMIN_PERMS},USER_UID="",ADMIN_SECRET_B64="",CLOUD_AUTH_READY=false;
 const imgs={},crops={};
-const hex=h=>Uint8Array.from(h.match(/../g),x=>parseInt(x,16));
+const hex=h=>Uint8Array.from(String(h||"").match(/../g)||[],x=>parseInt(x,16));
+const toHex=b=>Array.from(new Uint8Array(b),x=>x.toString(16).padStart(2,"0")).join("");
+const bytesToB64=u8=>btoa(String.fromCharCode(...new Uint8Array(u8)));
+const b64ToBytes=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const isAdmin=()=>USER_ROLE==="admin";
+const canTab=k=>isAdmin()||Boolean(USER_PERMS&&USER_PERMS[k]);
+
+async function sha256Hex(str){
+ const buf=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(String(str||"")));
+ return toHex(buf);
+}
+
+async function importAdminAesKey(secretB64){
+ return crypto.subtle.importKey("raw",b64ToBytes(secretB64),"AES-GCM",false,["encrypt","decrypt"]);
+}
 
 async function dec(name){
  const r=await fetch(`${D}/${name}`);
@@ -10,27 +29,150 @@ async function dec(name){
  return crypto.subtle.decrypt({name:"AES-GCM",iv:b.slice(0,12)},KEY,b.slice(12));
 }
 
-async function unlock(u,p){
+function saveSessionState(rawKeyBytes,role,label,perms,uid,userStr,passForAdmin,adminSecB64){
+ USER_ROLE=role==="admin"?"admin":"teacher";
+ USER_PERMS=USER_ROLE==="admin"?{...FULL_ADMIN_PERMS}:{...DEFAULT_TEACHER_PERMS,...(perms||{})};
+ USER_UID=String(uid||"");
+ ADMIN_SECRET_B64=USER_ROLE==="admin"?String(adminSecB64||""):"";
  try{
-  const m=await (await fetch(`${D}/meta.json`)).json();
-  const base=await crypto.subtle.importKey("raw",new TextEncoder().encode(`${u.trim()}:${p}`),"PBKDF2",false,["deriveKey"]);
+  sessionStorage.setItem(SK,bytesToB64(rawKeyBytes));
+  sessionStorage.setItem(RK,USER_ROLE);
+  sessionStorage.setItem(LK,label||userStr||"");
+  sessionStorage.setItem(PRMK,JSON.stringify(USER_PERMS));
+  sessionStorage.setItem(UIDK,USER_UID);
+  sessionStorage.setItem("pragathi-login-user",String(userStr||"").trim());
+  if(USER_ROLE==="admin"){
+   if(passForAdmin)sessionStorage.setItem(PK,String(passForAdmin).trim());
+   if(ADMIN_SECRET_B64)sessionStorage.setItem(AK,ADMIN_SECRET_B64);
+   else sessionStorage.removeItem(AK);
+  }else{
+   sessionStorage.removeItem(AK);
+   sessionStorage.removeItem(PK);
+  }
+ }catch{}
+}
+
+async function unlock(u,p){
+ const uTrim=String(u||"").trim(), uLow=uTrim.toLowerCase();
+ // 1. Check Cloud Role-Based Auth (Admin + Controlled Teacher Logins) on Google Drive first
+ let cloudRes=null;
+ try{
+  const r=await fetch(`${WEEKLY_API_URL}?action=getCollegeAuth&_t=${Date.now()}`,{cache:"no-store"});
+  if(r.ok)cloudRes=await r.json();
+ }catch{}
+
+ if(cloudRes&&cloudRes.status==="success"&&cloudRes.configured===true&&Array.isArray(cloudRes.users)&&cloudRes.users.length){
+  CLOUD_AUTH_READY=true;
+  // Check disabled accounts first so a disabled teacher gets a clear message without ever receiving her wrapped key
+  for(const entry of cloudRes.users){
+   if(entry.enabled===false&&entry.salt&&entry.uHash){
+    const h=await sha256Hex(`${uLow}:${entry.salt}`);
+    if(h===entry.uHash){
+     return{ok:false,msg:"⛔ This login has been disabled by the Admin. Please contact the College Office."};
+    }
+   }
+  }
+  const base=await crypto.subtle.importKey("raw",new TextEncoder().encode(`${uLow}:${p}`),"PBKDF2",false,["deriveKey"]);
+  for(const entry of cloudRes.users){
+   if(entry.enabled===false||!entry.wrapped||!entry.salt||!entry.iv)continue;
+   try{
+    const kek=await crypto.subtle.deriveKey({name:"PBKDF2",salt:hex(entry.salt),iterations:entry.iter||150000,hash:"SHA-256"},base,{name:"AES-GCM",length:256},false,["decrypt"]);
+    const plainBuf=await crypto.subtle.decrypt({name:"AES-GCM",iv:hex(entry.iv)},kek,hex(entry.wrapped));
+    let rawKeyBytes=null, decLabel=uTrim, decRole=entry.role==="admin"?"admin":"teacher", decAdminSec="";
+    try{
+     const obj=JSON.parse(new TextDecoder().decode(plainBuf));
+     if(obj&&obj.masterB64){
+      rawKeyBytes=b64ToBytes(obj.masterB64);
+      decLabel=obj.label||uTrim;
+      decRole=(entry.role==="admin"&&obj.adminSecretB64)?"admin":"teacher";
+      decAdminSec=decRole==="admin"?String(obj.adminSecretB64||""):"";
+     }
+    }catch{
+     rawKeyBytes=new Uint8Array(plainBuf);
+    }
+    if(!rawKeyBytes||rawKeyBytes.length!==32)continue;
+    KEY=await crypto.subtle.importKey("raw",rawKeyBytes,"AES-GCM",true,["decrypt"]);
+    if(new TextDecoder().decode(await dec("check"))===MARK){
+     saveSessionState(rawKeyBytes,decRole,decLabel,entry.perms,entry.id,uTrim,p,decAdminSec);
+     return{ok:true};
+    }
+   }catch{}
+  }
+  KEY=null;
+  return{ok:false,msg:"Wrong username or password. Please try again or contact the Admin."};
+ }
+
+ // 2. First-time setup fallback (before Cloud Auth is configured on Drive): use register-data/meta.json
+ try{
+  const m=await (await fetch(`${D}/meta.json?_t=${Date.now()}`,{cache:"no-store"})).json();
+  if(Array.isArray(m.users)&&m.users.length){
+   const base=await crypto.subtle.importKey("raw",new TextEncoder().encode(`${uLow}:${p}`),"PBKDF2",false,["deriveKey"]);
+   for(const entry of m.users){
+    try{
+     const kek=await crypto.subtle.deriveKey({name:"PBKDF2",salt:hex(entry.salt),iterations:entry.iter||150000,hash:"SHA-256"},base,{name:"AES-GCM",length:256},false,["decrypt"]);
+     const rawKey=new Uint8Array(await crypto.subtle.decrypt({name:"AES-GCM",iv:hex(entry.iv)},kek,hex(entry.wrapped)));
+     KEY=await crypto.subtle.importKey("raw",rawKey,"AES-GCM",true,["decrypt"]);
+     if(new TextDecoder().decode(await dec("check"))===MARK){
+      saveSessionState(rawKey,"admin",entry.label||uTrim,FULL_ADMIN_PERMS,"legacy_admin",uTrim,p,"");
+      return{ok:true};
+     }
+    }catch{}
+   }
+   KEY=null;
+   return{ok:false,msg:"Wrong username or password. Please try again or call the office."};
+  }
+  const base=await crypto.subtle.importKey("raw",new TextEncoder().encode(`${uTrim}:${p}`),"PBKDF2",false,["deriveKey"]);
   KEY=await crypto.subtle.deriveKey({name:"PBKDF2",salt:hex(m.salt),iterations:m.iter,hash:"SHA-256"},base,{name:"AES-GCM",length:256},true,["decrypt"]);
   if(new TextDecoder().decode(await dec("check"))!==MARK)throw 0;
-  try{
-   sessionStorage.setItem(SK,btoa(String.fromCharCode(...new Uint8Array(await crypto.subtle.exportKey("raw",KEY)))));
-   sessionStorage.setItem(PK,p.trim());
-   sessionStorage.setItem("pragathi-login-user",u.trim());
-  }catch{}
-  return true;
- }catch{KEY=null;return false}
+  const rawKey=new Uint8Array(await crypto.subtle.exportKey("raw",KEY));
+  saveSessionState(rawKey,"admin","Admin",FULL_ADMIN_PERMS,"legacy_admin",uTrim,p,"");
+  return{ok:true};
+ }catch{
+  KEY=null;
+  return{ok:false,msg:"Wrong username or password. Please try again or call the office."};
+ }
+}
+
+async function verifyTeacherStillActive(silent=true){
+ if(isAdmin()||!USER_UID)return true;
+ try{
+  const r=await fetch(`${WEEKLY_API_URL}?action=checkTeacherSession&uid=${encodeURIComponent(USER_UID)}&_t=${Date.now()}`,{cache:"no-store"});
+  const d=await r.json();
+  if(d&&d.status==="success"){
+   if(d.active===false){
+    out("⛔ Your login has been disabled or removed by the Admin.");
+    return false;
+   }
+   if(d.perms){
+    const prevStr=JSON.stringify(USER_PERMS);
+    USER_PERMS={...DEFAULT_TEACHER_PERMS,...d.perms};
+    const nextStr=JSON.stringify(USER_PERMS);
+    try{sessionStorage.setItem(PRMK,nextStr);}catch{}
+    if(!silent&&prevStr!==nextStr)openFirstAllowedTab();
+   }
+  }
+ }catch{}
+ return true;
 }
 
 async function restore(){
  try{
   const s=sessionStorage.getItem(SK);
   if(!s)return false;
-  KEY=await crypto.subtle.importKey("raw",Uint8Array.from(atob(s),c=>c.charCodeAt(0)),"AES-GCM",true,["decrypt"]);
-  return new TextDecoder().decode(await dec("check"))===MARK;
+  KEY=await crypto.subtle.importKey("raw",b64ToBytes(s),"AES-GCM",true,["decrypt"]);
+  if(new TextDecoder().decode(await dec("check"))!==MARK)throw 0;
+  USER_ROLE=sessionStorage.getItem(RK)==="teacher"?"teacher":"admin";
+  USER_UID=sessionStorage.getItem(UIDK)||"";
+  ADMIN_SECRET_B64=USER_ROLE==="admin"?(sessionStorage.getItem(AK)||""):"";
+  if(USER_ROLE==="admin"){
+   USER_PERMS={...FULL_ADMIN_PERMS};
+  }else{
+   try{USER_PERMS={...DEFAULT_TEACHER_PERMS,...JSON.parse(sessionStorage.getItem(PRMK)||"{}")};}
+   catch{USER_PERMS={...DEFAULT_TEACHER_PERMS};}
+   const stillOk=await verifyTeacherStillActive(true);
+   if(!stillOk)return false;
+  }
+  return true;
  }catch{KEY=null;return false}
 }
 
@@ -55,34 +197,52 @@ const app=$("#app");
 
 function gate(msg=""){
  if(!msg&&location.protocol==="file:")msg="This page is opened from a file on your computer, so the register cannot load. Publish the site (Cloudflare Pages / Netlify) and log in on the live address.";
- app.innerHTML=`<div class="gate"><header><h2>College Login</h2><p style="margin:6px 0 0;color:#cfdaf5;font-size:14px">Single office sign-in for Dashboard, Admission Register, PGTSE-2027 Results &amp; Applications, and Online Exam Invigilator Module.</p></header>
-<form id="lf"><label>Username<input name="u" inputmode="numeric" autocomplete="username" placeholder="Enter coordinator username"></label><label>Password<input name="p" type="password" autocomplete="current-password" placeholder="Enter password"></label><button class="btn b3" style="width:100%;margin:16px 0 0" id="lb">Sign in</button>${msg?`<div class="msg" role="status">${msg}</div>`:""}</form></div>`;
+ app.innerHTML=`<div class="gate"><header><h2>College Login</h2><p style="margin:6px 0 0;color:#cfdaf5;font-size:14px">Sign in with your authorized Admin or Teacher account.</p></header>
+<form id="lf"><label>Username<input name="u" autocomplete="username" placeholder="Enter username"></label><label>Password<input name="p" type="password" autocomplete="current-password" placeholder="Enter password"></label><button class="btn b3" style="width:100%;margin:16px 0 0" id="lb">Sign in</button>${msg?`<div class="msg" role="status">${msg}</div>`:""}</form></div>`;
  $("#lf").onsubmit=async e=>{
   e.preventDefault();
   const f=new FormData(e.target),u=f.get("u"),p=f.get("p");
   if(!u||!p)return gate("Enter the username and password.");
   if(location.protocol==="file:")return gate("This page is opened from a file on your computer, so the register cannot load. Publish the site (Cloudflare Pages / Netlify) and log in on the live address.");
   $("#lb").textContent="Signing in…";$("#lb").disabled=true;
-  (await unlock(u,p))?start():gate("Wrong username or password. Please try again or call the office.");
+  const res=await unlock(u,p);
+  res&&res.ok?start():gate((res&&res.msg)||"Wrong username or password. Please try again or call the office.");
  };
 }
 
-async function start(){
- app.innerHTML="<p>Loading College Dashboard &amp; Admission Register…</p>";
- ALL=JSON.parse(new TextDecoder().decode(await dec("students")));
- homeDash();
- // Preload PGTSE results & applications in background so everything is ready without any key prompt
- loadPgtseResultsQuiet();
- loadPgtseAppsQuiet();
+function openFirstAllowedTab(){
+ if(canTab("dash"))return homeDash();
+ if(canTab("exam"))return examHubView();
+ if(canTab("reg"))return regDash();
+ if(canTab("pgtse"))return pgResView();
+ if(isAdmin()||canTab("mdb"))return settingsMasterDbView();
+ app.innerHTML=hd("No Sections Enabled")+`<div class="card" style="background:#fff;padding:24px;text-align:center;"><p style="color:#b91c1c;font-weight:700;">No modules are currently enabled for your login. Please contact the Admin.</p></div>`;
+ $("#lo").onclick=()=>out();
 }
 
-function out(){
+async function start(){
+ app.innerHTML="<p>Loading College Portal…</p>";
+ ALL=JSON.parse(new TextDecoder().decode(await dec("students")));
+ openFirstAllowedTab();
+ if(canTab("pgtse")||canTab("dash")){
+  loadPgtseResultsQuiet();
+  loadPgtseAppsQuiet();
+ }
+}
+
+function out(reason=""){
  const d=$("#omrPersistentHost");if(d)d.remove();const d2=$("#offlineOmrHost");if(d2)d2.remove();const p=$("#parentOmrCorner");if(p)p.remove();OMR_LAST_STATUS=null;OFFLINE_LAST_STATUS=null;
  KEY=null;ALL=[];PG=[];PGRES=[];PGRES_LOADED=false;PG_LOADED=false;
+ USER_ROLE="admin";USER_PERMS={...FULL_ADMIN_PERMS};USER_UID="";ADMIN_SECRET_B64="";
  for(const u of Object.values(imgs))URL.revokeObjectURL(u);
  for(const u of Object.values(crops))URL.revokeObjectURL(u);
- try{sessionStorage.removeItem(SK);sessionStorage.removeItem(PK);sessionStorage.removeItem("pragathi-login-user")}catch{}
- gate();
+ try{
+  sessionStorage.removeItem(SK);sessionStorage.removeItem(PK);
+  sessionStorage.removeItem("pragathi-login-user");sessionStorage.removeItem(LK);
+  sessionStorage.removeItem(RK);sessionStorage.removeItem(PRMK);
+  sessionStorage.removeItem(UIDK);sessionStorage.removeItem(AK);
+ }catch{}
+ gate(typeof reason==="string"?reason:"");
 }
 
 let PGTSE_ACTIVE_SUB="results", EXAM_ACTIVE_SUB="online";
@@ -197,43 +357,55 @@ function bindExamSubTabs(){
  };
 }
 
-const tabs=a=>`<div class="tabs" id="vt">
- <button data-v="dash" class="${a==="dash"?"on":""}">📊 Dashboard</button>
- <button data-v="pgres" class="${a==="pgres"?"on":""}">🏆 PGTSE-2027</button>
- <button data-v="reg" class="${a==="reg"?"on":""}">📚 Admission Register (${ALL.length})</button>
- <button data-v="exam" class="${a==="exam"?"on":""}">📝 Exam</button>
- <button data-v="settings" class="${a==="settings"?"on":""}">⚙️ Settings &amp; Master DB</button>
-</div>`;
+const tabs=a=>{
+ const btns=[];
+ if(canTab("dash"))btns.push(`<button data-v="dash" class="${a==="dash"?"on":""}">📊 Dashboard</button>`);
+ if(canTab("pgtse"))btns.push(`<button data-v="pgres" class="${a==="pgres"?"on":""}">🏆 PGTSE-2027</button>`);
+ if(canTab("reg"))btns.push(`<button data-v="reg" class="${a==="reg"?"on":""}">📚 Admission Register (${ALL.length})</button>`);
+ if(canTab("exam"))btns.push(`<button data-v="exam" class="${a==="exam"?"on":""}">📝 Exam</button>`);
+ if(isAdmin())btns.push(`<button data-v="settings" class="${a==="settings"?"on":""}">⚙️ Settings &amp; Logins</button>`);
+ else if(canTab("mdb"))btns.push(`<button data-v="settings" class="${a==="settings"?"on":""}">👥 Master DB</button>`);
+ return `<div class="tabs" id="vt">${btns.join("")}</div>`;
+};
 
 function bindTabs(){
  const t=$("#vt");
- if(t)t.onclick=e=>{
+ if(t)t.onclick=async e=>{
   const b=e.target.closest("button[data-v]");
   if(!b)return;
   const v=b.dataset.v;
+  if(!isAdmin()){
+   const alive=await verifyTeacherStillActive(true);
+   if(!alive)return;
+  }
   hideOmrDock();
-  if(v==="dash")homeDash();
-  else if(v==="pgres"){
+  if(v==="dash"&&canTab("dash"))homeDash();
+  else if(v==="pgres"&&canTab("pgtse")){
    if(PGTSE_ACTIVE_SUB==="omr")pgOmrView();
    else if(PGTSE_ACTIVE_SUB==="apps")pgtse();
    else pgResView();
   }
-  else if(v==="reg")regDash();
-  else if(v==="exam"){
-   examHubView();
-  }
-  else if(v==="settings"){
-   settingsMasterDbView();
-  }
+  else if(v==="reg"&&canTab("reg"))regDash();
+  else if(v==="exam"&&canTab("exam"))examHubView();
+  else if(v==="settings"&&(isAdmin()||canTab("mdb")))settingsMasterDbView();
+  else openFirstAllowedTab();
  };
 }
 
-const hd=(t,extra="")=>`<div class="bar"><h2>${t}</h2><div>${extra}<button class="btn b4" id="lo">Log out</button></div></div>`;
+const hd=(t,extra="")=>{
+ let who="";
+ try{who=sessionStorage.getItem(LK)||sessionStorage.getItem("pragathi-login-user")||"";}catch{}
+ const badgeBg=isAdmin()?"#fef3c7":"#eef2ff";
+ const badgeCol=isAdmin()?"#92400e":"#1e3a8a";
+ const icon=isAdmin()?"👑":"👩‍🏫";
+ return `<div class="bar"><h2>${t}</h2><div>${extra}${who?`<span style="display:inline-block;margin-right:8px;padding:4px 10px;border-radius:14px;background:${badgeBg};color:${badgeCol};font-size:12px;font-weight:700;">${icon} ${esc(who)}</span>`:""}<button class="btn b4" id="lo">Log out</button></div></div>`;
+};
 
 /* =========================================================================
    1. UNIFIED DASHBOARD (REGISTER STRENGTH + PGTSE-2027 SUMMARY)
    ========================================================================= */
 function homeDash(){
+ if(!canTab("dash"))return openFirstAllowedTab();
  hideOmrDock();
  const yrs=[...new Set(ALL.map(s=>s.academic_year))].sort();
  const boys=ALL.filter(s=>s.sex==="Boy").length;
@@ -267,7 +439,12 @@ function homeDash(){
   usedCats.map(cat=>`<td class="c"><b><a href="#" class="cell" style="color:#fff" data-y="" data-c="" data-cat="${cat}">${grand[cat]}</a></b></td>`).join("")+
   `<td class="c" style="background:var(--gold);color:#000"><b><a href="#" class="cell" style="color:#000" data-y="" data-c="" data-cat="">${ALL.length}</a></b></td></tr>`;
 
- app.innerHTML=tabs("dash")+hd("College Dashboard & Overview",`<button class="btn b3 sm" style="background:#0e9f48" id="goOnlineExam">🖥️ Online Exam</button> <button class="btn b3 sm" style="background:var(--maroon)" id="goOfflineExam">📄 Offline Exam (OMR)</button> <button class="btn b3 sm" id="goPgtseOmr">📷 Read OMR</button> <button class="btn b3 sm" id="goPgtseRes">🏆 PGTSE-2027 Results</button> <button class="btn b4 sm" id="goReg">📚 Admission Register</button>`)+`
+ const dashQuickBtns=[
+  canTab("exam")?`<button class="btn b3 sm" style="background:#0e9f48" id="goOnlineExam">🖥️ Online Exam</button> <button class="btn b3 sm" style="background:var(--maroon)" id="goOfflineExam">📄 Offline Exam (OMR)</button>`:"",
+  canTab("pgtse")?`<button class="btn b3 sm" id="goPgtseOmr">📷 Read OMR</button> <button class="btn b3 sm" id="goPgtseRes">🏆 PGTSE-2027 Results</button>`:"",
+  canTab("reg")?`<button class="btn b4 sm" id="goReg">📚 Admission Register</button>`:""
+ ].filter(Boolean).join(" ");
+ app.innerHTML=tabs("dash")+hd("College Dashboard & Overview",dashQuickBtns)+`
  <div class="kpi-grid">
   <div class="kpi-card"><small>Total Register Students</small><b>${ALL.length}</b><span>Across ${yrs.length} academic years (${yrs[0]} to ${yrs[yrs.length-1]})</span></div>
   <div class="kpi-card maroon"><small>Boys / Girls Strength</small><b>${boys} / ${girls}</b><span>Boys: ${boys} · Girls: ${girls}</span></div>
@@ -293,20 +470,24 @@ function homeDash(){
  </div>`;
 
  bindTabs();
- $("#lo").onclick=out;
- $("#goPgtseOmr").onclick=pgOmrView;
- $("#goPgtseRes").onclick=pgResView;
- $("#dashOpenResBtn").onclick=pgResView;
- $("#dashOpenAppBtn").onclick=pgtse;
- $("#dashPgtseCard").style.cursor="pointer";
- $("#dashPgtseCard").onclick=pgResView;
- $("#goReg").onclick=regDash;
- $("#goOnlineExam").onclick=()=>window.open("online-exam-admin.html","_blank","noopener");
- $("#goOfflineExam").onclick=()=>window.open("offline-omr-exam.html","_blank","noopener");
+ $("#lo").onclick=()=>out();
+ if($("#goPgtseOmr"))$("#goPgtseOmr").onclick=pgOmrView;
+ if($("#goPgtseRes"))$("#goPgtseRes").onclick=pgResView;
+ if(canTab("pgtse")){
+  if($("#dashOpenResBtn"))$("#dashOpenResBtn").onclick=pgResView;
+  if($("#dashOpenAppBtn"))$("#dashOpenAppBtn").onclick=pgtse;
+  if($("#dashPgtseCard")){$("#dashPgtseCard").style.cursor="pointer";$("#dashPgtseCard").onclick=pgResView;}
+ }else{
+  if($("#dashOpenResBtn"))$("#dashOpenResBtn").style.display="none";
+  if($("#dashOpenAppBtn"))$("#dashOpenAppBtn").style.display="none";
+ }
+ if($("#goReg"))$("#goReg").onclick=regDash;
+ if($("#goOnlineExam"))$("#goOnlineExam").onclick=()=>window.open("online-exam-admin.html","_blank","noopener");
+ if($("#goOfflineExam"))$("#goOfflineExam").onclick=()=>window.open("offline-omr-exam.html","_blank","noopener");
  app.querySelectorAll("a.cell").forEach(a=>{
   a.onclick=e=>{
    e.preventDefault();
-   regDash({q:"",y:a.dataset.y||"",c:a.dataset.c||"",s:"",cat:a.dataset.cat||""});
+   if(canTab("reg"))regDash({q:"",y:a.dataset.y||"",c:a.dataset.c||"",s:"",cat:a.dataset.cat||""});
   };
  });
 }
@@ -331,6 +512,7 @@ function renderDashPgtseSummary(){
    2. ADMISSION REGISTER (WITH SCANNED REGISTER CROPS & STUDY CERTIFICATES)
    ========================================================================= */
 function regDash(initFilter=null){
+ if(!canTab("reg"))return openFirstAllowedTab();
  hideOmrDock();
  const yrs=[...new Set(ALL.map(s=>s.academic_year))].sort(),cs=["I PUC","II PUC","Other"];
  const usedCats=CATEGORIES.filter(c=>c!=="Other"||ALL.some(s=>normCat(s.caste_category)==="Other"));
@@ -680,6 +862,7 @@ async function loadPgtseResultsQuiet(){
 }
 
 function pgOmrView(){
+ if(!canTab("pgtse"))return openFirstAllowedTab();
  PGTSE_ACTIVE_SUB="omr";
  hideOmrDock();
  app.innerHTML=tabs("pgres")+pgtseSubTabs("omr")+hd("PGTSE-2027 — Read OMR & Sheet Generator",`<a class="btn b3 sm" href="pgtse-omr-reader.html" target="_blank" rel="noopener">↗ Open Full Screen</a>`);
@@ -692,6 +875,7 @@ function pgOmrView(){
 }
 
 async function pgResView(){
+ if(!canTab("pgtse"))return openFirstAllowedTab();
  PGTSE_ACTIVE_SUB="results";
  hideOmrDock();
  app.innerHTML=tabs("pgres")+pgtseSubTabs("results")+hd("PGTSE-2027 Complete Results & Dashboard",`<button class="btn b4" id="resRefresh">🔄 Refresh Results</button>`)+`<p>⏳ Loading complete PGTSE-2027 OMR evaluation results from Google Sheets…</p>`;
@@ -963,6 +1147,7 @@ async function loadPgtseAppsQuiet(){
 function pgShell(extra,body){PGTSE_ACTIVE_SUB="apps";app.innerHTML=tabs("pgres")+pgtseSubTabs("apps")+hd("PGTSE-2027 Applications",extra)+body;bindTabs();bindPgtseSubTabs();$("#lo").onclick=out}
 
 async function pgtse(){
+ if(!canTab("pgtse"))return openFirstAllowedTab();
  hideOmrDock();
  pgShell("","<p>⏳ Loading PGTSE-2027 applications from Google Sheet…</p>");
  try{
@@ -1027,7 +1212,7 @@ function pgPrint(){
 /* =========================================================================
    6. EXAM HUB (OPENS ONLINE / OFFLINE OMR IN FULL-SCREEN NEW TAB + LECTURER NOTIFICATIONS)
    ========================================================================= */
-const WEEKLY_API_URL = (typeof C!=="undefined"&&C.weeklyResult) || "https://script.google.com/macros/s/AKfycbwKcUZlSB6Dry2twvmPiT2gXS7dOcd0J3AoqNxU3arFuYECnQEdHj_OMyDQE5ZXXLscYw/exec";
+/* WEEKLY_API_URL declared at top */
 
 function onlineExamView(){
  window.open("online-exam-admin.html","_blank","noopener");
@@ -1040,8 +1225,9 @@ function offlineExamView(){
 }
 
 function examHubView(launchNote=""){
+ if(!canTab("exam"))return openFirstAllowedTab();
  hideOmrDock();
- app.innerHTML=tabs("exam")+hd("Examination Control Center",`<button class="btn b4 sm" id="exGoSettings">⚙️ Permanent Master DB</button>`)+`
+ app.innerHTML=tabs("exam")+hd("Examination Control Center",(isAdmin()||canTab("mdb"))?`<button class="btn b4 sm" id="exGoSettings">⚙️ Permanent Master DB</button>`:"")+`
  ${launchNote?`<div style="background:#dcfce7;border:1.5px solid #4ade80;color:#14532d;padding:10px 14px;border-radius:8px;font-weight:700;margin-bottom:14px;">✅ ${esc(launchNote)}</div>`:""}
  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:16px;margin-bottom:20px;">
   <div class="card" style="background:#fff;border-top:4px solid #0e9f48;display:flex;flex-direction:column;justify-content:space-between;">
@@ -1118,7 +1304,7 @@ function examHubView(launchNote=""){
 
  bindTabs();
  $("#lo").onclick=out;
- $("#exGoSettings").onclick=settingsMasterDbView;
+ if($("#exGoSettings"))$("#exGoSettings").onclick=settingsMasterDbView;
  $("#btnOpenNotifyFromExam").onclick=()=>$("#exNotifyCard").scrollIntoView({behavior:"smooth"});
 
  const loadExNotifHist=async()=>{
@@ -1166,8 +1352,66 @@ function ensureXlsxLib(){
 }
 
 async function settingsMasterDbView(){
+ if(!isAdmin()&&!canTab("mdb"))return openFirstAllowedTab();
  hideOmrDock();
- app.innerHTML=tabs("settings")+hd("Settings — Permanent Academic-Year Master Student Database (2026–27)",`<button class="btn b3 sm" style="background:#0e9f48" id="setMdbSaveBtn">💾 Save &amp; Update Permanent DB (Drive)</button> <button class="btn b4 sm" id="setMdbReloadBtn">🔄 Reload</button>`)+`
+
+ const adminControlCardHtml = isAdmin() ? `
+ <div class="card" style="background:#fff;padding:18px;margin-bottom:18px;border-top:4px solid var(--navy);">
+  <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:8px;">
+   <div>
+    <h3 style="margin:0;color:var(--navy);">🔐 Admin Login &amp; Teacher Access Control (Private — Hidden from Teachers)</h3>
+    <div id="authMetaStatus" style="font-size:12.5px;font-weight:700;color:var(--mut);margin-top:3px;">⏳ Checking live College Auth on Google Drive…</div>
+   </div>
+   <div style="display:flex;gap:8px;flex-wrap:wrap;">
+    <button type="button" class="btn b4 sm" id="authAddTeacherBtn">➕ Add Another Teacher</button>
+    <button type="button" class="btn b3 sm" style="background:#0e9f48" id="authSaveCloudBtn">💾 Save Admin &amp; Teacher Logins (Live Instantly)</button>
+   </div>
+  </div>
+  <p style="margin:0 0 12px;font-size:12.5px;color:#475569;line-height:1.5;">
+   Set your private <b>Admin login</b> and create/control your <b>Teacher login(s)</b> right here. Your Admin username, password, and this panel are <b>completely hidden and encrypted</b> — a teacher can never see your login details or edit access rules. Disabling a teacher or changing her allowed tabs takes effect <b>immediately</b> without uploading any file to GitHub.
+  </p>
+
+  <!-- Section A: Admin Own Login -->
+  <div style="background:#fffbeb;border:1.5px solid #fcd34d;border-radius:10px;padding:12px 14px;margin-bottom:14px;">
+   <div style="font-size:12px;font-weight:800;color:#92400e;text-transform:uppercase;margin-bottom:8px;">👑 1. Your Admin Login (Full Access · Never Shown to Teachers)</div>
+   <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(185px,1fr));gap:10px;align-items:end;">
+    <div>
+     <label style="display:block;font-size:11px;font-weight:700;color:#334155;margin-bottom:3px;">Admin Display Name</label>
+     <input id="admLabelInp" type="text" value="Admin" placeholder="e.g. Exam Coordinator" style="width:100%;padding:7px 9px;border:1.5px solid #cbd5e1;border-radius:6px;font-size:13px;font-weight:700;">
+    </div>
+    <div>
+     <label style="display:block;font-size:11px;font-weight:700;color:#334155;margin-bottom:3px;">Admin Username *</label>
+     <input id="admUserInp" type="text" placeholder="Enter your Admin username" style="width:100%;padding:7px 9px;border:1.5px solid #cbd5e1;border-radius:6px;font-size:13px;font-weight:700;">
+    </div>
+    <div>
+     <label style="display:block;font-size:11px;font-weight:700;color:#334155;margin-bottom:3px;">Admin Password <span id="admPassHint" style="font-weight:500;color:#64748b;">*</span></label>
+     <div style="display:flex;gap:4px;">
+      <input id="admPassInp" type="password" placeholder="Enter new Admin password" style="width:100%;padding:7px 9px;border:1.5px solid #cbd5e1;border-radius:6px;font-size:13px;">
+      <button type="button" id="admEyeBtn" title="Show/Hide" style="padding:0 9px;border:1.5px solid #cbd5e1;border-radius:6px;background:#fff;cursor:pointer;">👁</button>
+     </div>
+    </div>
+    <div>
+     <label style="display:block;font-size:11px;font-weight:700;color:#334155;margin-bottom:3px;">Confirm Admin Password</label>
+     <input id="admPass2Inp" type="password" placeholder="Re-enter Admin password" style="width:100%;padding:7px 9px;border:1.5px solid #cbd5e1;border-radius:6px;font-size:13px;">
+    </div>
+   </div>
+  </div>
+
+  <!-- Section B: Controlled Teacher Logins -->
+  <div style="background:#f8fafc;border:1.5px solid #cbd5e1;border-radius:10px;padding:12px 14px;">
+   <div style="font-size:12px;font-weight:800;color:var(--navy);text-transform:uppercase;margin-bottom:8px;">👩‍🏫 2. Teacher Login(s) Controlled by You (Enable/Disable · Permissions · Password Reset)</div>
+   <div id="teacherRowsBox" style="display:flex;flex-direction:column;gap:10px;"></div>
+  </div>
+
+  <div id="authSaveStatus" style="margin-top:10px;font-size:13px;font-weight:700;"></div>
+ </div>` : "";
+
+ const pageTitle = isAdmin()
+  ? "Settings — Admin Login Control &amp; Permanent Master DB (2026–27)"
+  : "Permanent Academic-Year Master Student Database (2026–27)";
+
+ app.innerHTML=tabs("settings")+hd(pageTitle,`<button class="btn b3 sm" style="background:#0e9f48" id="setMdbSaveBtn">💾 Save &amp; Update Permanent DB (Drive)</button> <button class="btn b4 sm" id="setMdbReloadBtn">🔄 Reload</button>`)+
+ adminControlCardHtml + `
  <div class="card" style="background:#fff;padding:16px;">
   <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:10px;">
    <div>
@@ -1209,8 +1453,9 @@ async function settingsMasterDbView(){
  </div>`;
 
  bindTabs();
- $("#lo").onclick=out;
+ $("#lo").onclick=()=>out();
 
+ // ---- Master DB Logic ----
  const renderRows=()=>{
   const q=($("#setMdbSearch").value||"").trim().toUpperCase();
   const cf=$("#setMdbClassFlt").value;
@@ -1327,6 +1572,334 @@ async function settingsMasterDbView(){
   }catch(err){alert("❌ Master DB Excel Error: "+err.message);}
   finally{e.target.value="";}
  };
+
+ // ---- Admin-ONLY Login & Teacher Access Control Logic ----
+ if(isAdmin()){
+  const tBox=$("#teacherRowsBox"), authMetaSt=$("#authMetaStatus"), authSaveSt=$("#authSaveStatus");
+  let existingCloudConfigured=false;
+  let existingAdminEntry=null;
+  let existingAdminOrigUser="";
+  let existingTeacherEntriesById={};
+
+  $("#admEyeBtn").onclick=()=>{
+   const p1=$("#admPassInp"), p2=$("#admPass2Inp");
+   const t=p1.type==="password"?"text":"password";
+   p1.type=t;p2.type=t;
+  };
+
+  const addTeacherRow=(cfg={})=>{
+   const id=cfg.id||("teacher_"+Date.now()+"_"+Math.floor(Math.random()*1000));
+   const label=cfg.label||"Teacher 1";
+   const username=cfg.username||"";
+   const enabled=cfg.enabled!==false;
+   const hasExisting=Boolean(cfg.hasExisting);
+   const perms={...DEFAULT_TEACHER_PERMS,...(cfg.perms||{})};
+
+   const row=document.createElement("div");
+   row.className="teacher-auth-row";
+   row.dataset.tid=id;
+   row.dataset.origUser=username.toLowerCase();
+   row.dataset.hasExisting=hasExisting?"1":"0";
+   row.style.cssText=`background:#fff;border:1.5px solid ${enabled?"#cbd5e1":"#fca5a5"};border-radius:8px;padding:10px 12px;`;
+   row.innerHTML=`
+    <div style="display:grid;grid-template-columns:1fr 1fr 1.15fr 0.95fr auto;gap:8px;align-items:end;">
+     <div>
+      <label style="display:block;font-size:11px;font-weight:700;color:#334155;margin-bottom:3px;">Teacher Name</label>
+      <input type="text" data-tf="label" value="${esc(label)}" placeholder="e.g. Teacher Name" style="width:100%;padding:7px 8px;border:1.5px solid #cbd5e1;border-radius:6px;font-size:13px;font-weight:700;">
+     </div>
+     <div>
+      <label style="display:block;font-size:11px;font-weight:700;color:#334155;margin-bottom:3px;">Teacher Username *</label>
+      <input type="text" data-tf="user" value="${esc(username)}" placeholder="e.g. teacher1 or phone" style="width:100%;padding:7px 8px;border:1.5px solid #cbd5e1;border-radius:6px;font-size:13px;font-weight:700;">
+     </div>
+     <div>
+      <label style="display:block;font-size:11px;font-weight:700;color:#334155;margin-bottom:3px;">${hasExisting?"Reset Password (optional)":"Set Password *"}</label>
+      <div style="display:flex;gap:4px;">
+       <input type="password" data-tf="pass" placeholder="${hasExisting?"Leave blank to keep current":"Enter teacher password"}" style="width:100%;padding:7px 8px;border:1.5px solid #cbd5e1;border-radius:6px;font-size:13px;">
+       <button type="button" data-teye title="Show/Hide" style="padding:0 8px;border:1.5px solid #cbd5e1;border-radius:6px;background:#fff;cursor:pointer;">👁</button>
+      </div>
+     </div>
+     <div>
+      <label style="display:block;font-size:11px;font-weight:700;color:#334155;margin-bottom:3px;">Login Status</label>
+      <select data-tf="enabled" style="width:100%;padding:7px 8px;border:1.5px solid ${enabled?"#86efac":"#fca5a5"};border-radius:6px;font-size:12.5px;font-weight:800;background:${enabled?"#f0fdf4":"#fef2f2"};color:${enabled?"#166534":"#991b1b"};">
+       <option value="1" ${enabled?"selected":""}>✅ Active</option>
+       <option value="0" ${!enabled?"selected":""}>⛔ Disabled</option>
+      </select>
+     </div>
+     <div>
+      <button type="button" data-trm title="Delete Teacher Login" style="padding:7px 10px;border:1px solid #fecaca;border-radius:6px;background:#fef2f2;color:#b91c1c;font-weight:800;cursor:pointer;">🗑️</button>
+     </div>
+    </div>
+    <div style="margin-top:9px;padding-top:8px;border-top:1px dashed #e2e8f0;display:flex;flex-wrap:wrap;gap:12px;align-items:center;font-size:12.5px;font-weight:700;color:#334155;">
+     <span style="font-size:11px;color:#64748b;text-transform:uppercase;">Allowed Tabs:</span>
+     <label style="display:inline-flex;align-items:center;gap:5px;cursor:pointer;"><input type="checkbox" data-tp="dash" ${perms.dash?"checked":""}> 📊 Dashboard</label>
+     <label style="display:inline-flex;align-items:center;gap:5px;cursor:pointer;"><input type="checkbox" data-tp="pgtse" ${perms.pgtse?"checked":""}> 🏆 PGTSE-2027</label>
+     <label style="display:inline-flex;align-items:center;gap:5px;cursor:pointer;"><input type="checkbox" data-tp="reg" ${perms.reg?"checked":""}> 📚 Admission Register</label>
+     <label style="display:inline-flex;align-items:center;gap:5px;cursor:pointer;"><input type="checkbox" data-tp="exam" ${perms.exam?"checked":""}> 📝 Exam</label>
+     <label style="display:inline-flex;align-items:center;gap:5px;cursor:pointer;"><input type="checkbox" data-tp="mdb" ${perms.mdb?"checked":""}> 👥 Master DB</label>
+     <span style="margin-left:auto;font-size:11px;color:#15803d;">🔒 Admin details always hidden</span>
+    </div>`;
+   row.querySelector("[data-teye]").onclick=()=>{
+    const p=row.querySelector('[data-tf="pass"]');
+    p.type=p.type==="password"?"text":"password";
+   };
+   const sel=row.querySelector('[data-tf="enabled"]');
+   sel.onchange=()=>{
+    const on=sel.value==="1";
+    row.style.borderColor=on?"#cbd5e1":"#fca5a5";
+    sel.style.borderColor=on?"#86efac":"#fca5a5";
+    sel.style.background=on?"#f0fdf4":"#fef2f2";
+    sel.style.color=on?"#166534":"#991b1b";
+   };
+   row.querySelector("[data-trm]").onclick=()=>{
+    if(!confirm("Remove this teacher login? Click Save after removing to revoke her access immediately."))return;
+    row.remove();
+   };
+   tBox.appendChild(row);
+  };
+
+  $("#authAddTeacherBtn").onclick=()=>{
+   const cnt=tBox.querySelectorAll(".teacher-auth-row").length+1;
+   addTeacherRow({label:`Teacher ${cnt}`,enabled:true,hasExisting:false});
+  };
+
+  // Load current Cloud Auth config (Admin authenticated via adminToken)
+  const loadAuthConfig=async()=>{
+   try{
+    const token=ADMIN_SECRET_B64?await sha256Hex(ADMIN_SECRET_B64):"";
+    const url=`${WEEKLY_API_URL}?action=getCollegeAuth${token?"&adminToken="+encodeURIComponent(token):""}&_t=${Date.now()}`;
+    const d=await (await fetch(url,{cache:"no-store"})).json();
+    if(d&&d.status==="error"&&String(d.message||"").includes("Unknown GET action")){
+     authMetaSt.style.color="#b45309";
+     authMetaSt.textContent="⚠️ Update your Weekly Test Apps Script to v6 (Redeploy -> New version) to activate Live Admin & Teacher Control.";
+     $("#admUserInp").value=sessionStorage.getItem("pragathi-login-user")||"";
+     addTeacherRow({label:"Teacher 1",enabled:true,hasExisting:false});
+     return;
+    }
+    if(d&&d.status==="success"&&d.configured===true){
+     existingCloudConfigured=true;
+     const users=Array.isArray(d.users)?d.users:[];
+     existingAdminEntry=users.find(u=>u.role==="admin")||null;
+     existingTeacherEntriesById={};
+     users.filter(u=>u.role!=="admin").forEach(u=>{existingTeacherEntriesById[u.id]=u;});
+
+     let roster=null;
+     if(d.adminRosterEnc&&ADMIN_SECRET_B64){
+      try{
+       const ak=await importAdminAesKey(ADMIN_SECRET_B64);
+       const pBuf=await crypto.subtle.decrypt({name:"AES-GCM",iv:hex(d.adminRosterEnc.iv)},ak,hex(d.adminRosterEnc.data));
+       roster=JSON.parse(new TextDecoder().decode(pBuf));
+      }catch(eDec){console.warn("Roster decrypt note:",eDec);}
+     }
+     $("#admLabelInp").value=(roster&&roster.admin&&roster.admin.label)||sessionStorage.getItem(LK)||"Admin";
+     $("#admUserInp").value=(roster&&roster.admin&&roster.admin.username)||sessionStorage.getItem("pragathi-login-user")||"";
+     existingAdminOrigUser=$("#admUserInp").value.trim().toLowerCase();
+     $("#admPassHint").textContent="(leave blank to keep current)";
+     $("#admPassInp").placeholder="Leave blank to keep current";
+     $("#admPass2Inp").placeholder="Leave blank to keep current";
+
+     tBox.innerHTML="";
+     const rosterTeachers=(roster&&Array.isArray(roster.teachers))?roster.teachers:[];
+     if(rosterTeachers.length){
+      rosterTeachers.forEach(rt=>{
+       const srv=existingTeacherEntriesById[rt.id];
+       if(srv)addTeacherRow({id:rt.id,label:rt.label,username:rt.username,enabled:srv.enabled!==false,perms:srv.perms||rt.perms,hasExisting:true});
+      });
+     }else{
+      const srvTeachers=Object.values(existingTeacherEntriesById);
+      if(srvTeachers.length){
+       srvTeachers.forEach((sv,i)=>addTeacherRow({id:sv.id,label:`Teacher ${i+1}`,username:"",enabled:sv.enabled!==false,perms:sv.perms,hasExisting:true}));
+      }else{
+       addTeacherRow({label:"Teacher 1",enabled:true,hasExisting:false});
+      }
+     }
+     const activeT=users.filter(u=>u.role!=="admin"&&u.enabled!==false).length;
+     const totalT=users.filter(u=>u.role!=="admin").length;
+     authMetaSt.style.color="#15803d";
+     authMetaSt.textContent=`✅ Live Cloud Role Control Active · 1 Admin + ${totalT} Teacher(s) (${activeT} Active)${d.updatedAt?" · Updated: "+d.updatedAt:""}`;
+    }else{
+     existingCloudConfigured=false;
+     $("#admLabelInp").value="Admin";
+     $("#admUserInp").value=sessionStorage.getItem("pragathi-login-user")||"";
+     existingAdminOrigUser="";
+     $("#admPassHint").textContent="* (required for initial setup)";
+     tBox.innerHTML="";
+     addTeacherRow({label:"Teacher 1",enabled:true,hasExisting:false});
+     authMetaSt.style.color="#b45309";
+     authMetaSt.textContent="⚡ First-time Setup: Set your new Admin password & Teacher login below, then click Save to activate immediately.";
+    }
+   }catch(e){
+    authMetaSt.style.color="#dc2626";
+    authMetaSt.textContent="⚠️ Could not connect to Drive Auth API: "+e.message;
+    $("#admUserInp").value=sessionStorage.getItem("pragathi-login-user")||"";
+    if(!tBox.children.length)addTeacherRow({label:"Teacher 1",enabled:true,hasExisting:false});
+   }
+  };
+  loadAuthConfig();
+
+  $("#authSaveCloudBtn").onclick=async()=>{
+   const btn=$("#authSaveCloudBtn");
+   const admLabel=$("#admLabelInp").value.trim()||"Admin";
+   const admUser=$("#admUserInp").value.trim();
+   const admPass=$("#admPassInp").value;
+   const admPass2=$("#admPass2Inp").value;
+   const admUserLow=admUser.toLowerCase();
+
+   if(!admUser){authSaveSt.style.color="#dc2626";authSaveSt.textContent="⚠️ Enter your Admin Username.";return;}
+   const needAdminWrap=!existingCloudConfigured||!existingAdminEntry||!ADMIN_SECRET_B64||(admUserLow!==existingAdminOrigUser)||Boolean(admPass);
+   if(needAdminWrap){
+    if(!admPass||admPass.length<4){authSaveSt.style.color="#dc2626";authSaveSt.textContent="⚠️ Enter an Admin Password (at least 4 characters).";return;}
+    if(admPass!==admPass2){authSaveSt.style.color="#dc2626";authSaveSt.textContent="⚠️ Admin Passwords do not match.";return;}
+   }
+
+   const seenUsers=new Set([admUserLow]);
+   const teacherRows=[...tBox.querySelectorAll(".teacher-auth-row")];
+   const teacherSpecs=[];
+   for(let i=0;i<teacherRows.length;i++){
+    const r=teacherRows[i];
+    const id=r.dataset.tid;
+    const origU=r.dataset.origUser||"";
+    const hasEx=r.dataset.hasExisting==="1"&&Boolean(existingTeacherEntriesById[id]);
+    const label=r.querySelector('[data-tf="label"]').value.trim()||`Teacher ${i+1}`;
+    const user=r.querySelector('[data-tf="user"]').value.trim();
+    const pass=r.querySelector('[data-tf="pass"]').value;
+    const enabled=r.querySelector('[data-tf="enabled"]').value==="1";
+    const perms={
+     dash:r.querySelector('[data-tp="dash"]').checked,
+     pgtse:r.querySelector('[data-tp="pgtse"]').checked,
+     reg:r.querySelector('[data-tp="reg"]').checked,
+     exam:r.querySelector('[data-tp="exam"]').checked,
+     mdb:r.querySelector('[data-tp="mdb"]').checked
+    };
+    // Skip completely empty new row if Admin only wanted to change Admin password
+    if(!hasEx&&!user&&!pass)continue;
+    if(!user){authSaveSt.style.color="#dc2626";authSaveSt.textContent=`⚠️ Teacher Row ${i+1}: Enter a Username (or delete empty row).`;return;}
+    const uLow=user.toLowerCase();
+    if(seenUsers.has(uLow)){authSaveSt.style.color="#dc2626";authSaveSt.textContent=`⚠️ Username "${user}" is duplicated. Admin and each Teacher must have unique usernames.`;return;}
+    seenUsers.add(uLow);
+    const needTWrap=!hasEx||(uLow!==origU)||Boolean(pass);
+    if(needTWrap&&(!pass||pass.length<4)){
+     authSaveSt.style.color="#dc2626";
+     authSaveSt.textContent=`⚠️ Teacher "${label}": Enter a Password (at least 4 characters).`;
+     return;
+    }
+    teacherSpecs.push({id,label,user,uLow,pass,enabled,perms,hasEx,needTWrap});
+   }
+
+   btn.disabled=true;btn.textContent="⏳ Encrypting & Saving to Drive…";
+   authSaveSt.style.color="#1d4ed8";authSaveSt.textContent="Wrapping keys (PBKDF2-SHA256 + AES-256-GCM) & saving to Google Drive…";
+
+   try{
+    if(!KEY)throw new Error("Master key is not loaded. Please sign out and sign in again.");
+    const rawMaster=new Uint8Array(await crypto.subtle.exportKey("raw",KEY));
+    const masterB64=bytesToB64(rawMaster);
+    const ITER=150000;
+
+    // Preserve existing ADMIN_SECRET_B64 if already configured, else generate a fresh 256-bit Admin-only secret
+    const prevAdminToken=ADMIN_SECRET_B64?await sha256Hex(ADMIN_SECRET_B64):"";
+    let adminSecB64=ADMIN_SECRET_B64;
+    if(!adminSecB64){
+     adminSecB64=bytesToB64(crypto.getRandomValues(new Uint8Array(32)));
+    }
+    const newAdminToken=await sha256Hex(adminSecB64);
+
+    // 1. Build Admin entry
+    let adminEntryOut=null;
+    if(needAdminWrap){
+     const salt=crypto.getRandomValues(new Uint8Array(16));
+     const iv=crypto.getRandomValues(new Uint8Array(12));
+     const base=await crypto.subtle.importKey("raw",new TextEncoder().encode(`${admUserLow}:${admPass}`),"PBKDF2",false,["deriveKey"]);
+     const kek=await crypto.subtle.deriveKey({name:"PBKDF2",salt,iterations:ITER,hash:"SHA-256"},base,{name:"AES-GCM",length:256},false,["encrypt","decrypt"]);
+     const secretObj=JSON.stringify({masterB64,adminSecretB64:adminSecB64,label:admLabel,role:"admin"});
+     const wrappedBuf=await crypto.subtle.encrypt({name:"AES-GCM",iv},kek,new TextEncoder().encode(secretObj));
+     // Self-verify unwrap
+     const chkObj=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:"AES-GCM",iv},kek,wrappedBuf)));
+     if(chkObj.masterB64!==masterB64||chkObj.adminSecretB64!==adminSecB64)throw new Error("Admin key verification failed.");
+     adminEntryOut={
+      id:"admin_1",role:"admin",enabled:true,perms:{...FULL_ADMIN_PERMS},
+      salt:toHex(salt),iter:ITER,iv:toHex(iv),wrapped:toHex(wrappedBuf),
+      uHash:await sha256Hex(`${admUserLow}:${toHex(salt)}`)
+     };
+    }else{
+     adminEntryOut={...existingAdminEntry,role:"admin",enabled:true,perms:{...FULL_ADMIN_PERMS}};
+    }
+
+    // 2. Build Teacher entries (NEVER include adminSecretB64!)
+    const usersOut=[adminEntryOut];
+    for(const t of teacherSpecs){
+     if(t.needTWrap){
+      const salt=crypto.getRandomValues(new Uint8Array(16));
+      const iv=crypto.getRandomValues(new Uint8Array(12));
+      const base=await crypto.subtle.importKey("raw",new TextEncoder().encode(`${t.uLow}:${t.pass}`),"PBKDF2",false,["deriveKey"]);
+      const kek=await crypto.subtle.deriveKey({name:"PBKDF2",salt,iterations:ITER,hash:"SHA-256"},base,{name:"AES-GCM",length:256},false,["encrypt","decrypt"]);
+      const tObj=JSON.stringify({masterB64,label:t.label,role:"teacher"});
+      const wrappedBuf=await crypto.subtle.encrypt({name:"AES-GCM",iv},kek,new TextEncoder().encode(tObj));
+      // Self-verify unwrap
+      const chk=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:"AES-GCM",iv},kek,wrappedBuf)));
+      if(chk.masterB64!==masterB64||chk.role!=="teacher")throw new Error(`Verification failed for ${t.label}`);
+      usersOut.push({
+       id:t.id,role:"teacher",enabled:t.enabled,perms:t.perms,
+       salt:toHex(salt),iter:ITER,iv:toHex(iv),wrapped:toHex(wrappedBuf),
+       uHash:await sha256Hex(`${t.uLow}:${toHex(salt)}`)
+      });
+     }else{
+      const prev=existingTeacherEntriesById[t.id];
+      usersOut.push({
+       ...prev,
+       role:"teacher",
+       enabled:t.enabled,
+       perms:t.perms
+      });
+     }
+    }
+
+    // 3. Encrypt Admin-Only Roster (ONLY Admin can decrypt this; invisible to Teachers!)
+    const ak=await importAdminAesKey(adminSecB64);
+    const rIv=crypto.getRandomValues(new Uint8Array(12));
+    const rosterPlain=JSON.stringify({
+     admin:{label:admLabel,username:admUser},
+     teachers:teacherSpecs.map(t=>({id:t.id,label:t.label,username:t.user,enabled:t.enabled,perms:t.perms}))
+    });
+    const rEnc=await crypto.subtle.encrypt({name:"AES-GCM",iv:rIv},ak,new TextEncoder().encode(rosterPlain));
+    const adminRosterEnc={iv:toHex(rIv),data:toHex(rEnc)};
+
+    const resp=await fetch(WEEKLY_API_URL,{
+     method:"POST",
+     headers:{"Content-Type":"text/plain;charset=utf-8"},
+     body:JSON.stringify({
+      action:"saveCollegeAuth",
+      adminToken:prevAdminToken||newAdminToken,
+      newAdminToken,
+      adminRosterEnc,
+      users:usersOut
+     })
+    });
+    const j=await resp.json();
+    if(!resp.ok||j.status!=="success")throw new Error((j&&j.message)||`HTTP ${resp.status}`);
+
+    // Persist Admin secret & updated display label in current Admin session
+    ADMIN_SECRET_B64=adminSecB64;
+    USER_ROLE="admin";
+    USER_UID="admin_1";
+    try{
+     sessionStorage.setItem(AK,adminSecB64);
+     sessionStorage.setItem(RK,"admin");
+     sessionStorage.setItem(LK,admLabel);
+     sessionStorage.setItem("pragathi-login-user",admUser);
+     sessionStorage.setItem(UIDK,"admin_1");
+    }catch{}
+
+    $("#admPassInp").value="";$("#admPass2Inp").value="";
+    authSaveSt.style.color="#15803d";
+    authSaveSt.textContent=`✅ Saved Live (${j.updatedAt})! Your Admin login & ${teacherSpecs.length} Teacher login(s) are active immediately — old password is now disabled.`;
+    await loadAuthConfig();
+   }catch(err){
+    authSaveSt.style.color="#dc2626";
+    authSaveSt.textContent="❌ "+err.message;
+   }finally{
+    btn.disabled=false;btn.textContent="💾 Save Admin & Teacher Logins (Live Instantly)";
+   }
+  };
+ }
 
  await loadFromDrive();
 }
