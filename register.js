@@ -17,6 +17,7 @@
 
 const D="register-data",SK="pragathi-reg-key",PK="pragathi-pgtse-key",LK="pragathi-login-label",RK="pragathi-login-role",PRMK="pragathi-login-perms",UIDK="pragathi-login-uid",AK="pragathi-admin-secret",MARK="PRAGATI-REGISTER-OK";
 const WEEKLY_API_URL=(typeof C!=="undefined"&&C.weeklyResult)||"https://script.google.com/macros/s/AKfycbwKcUZlSB6Dry2twvmPiT2gXS7dOcd0J3AoqNxU3arFuYECnQEdHj_OMyDQE5ZXXLscYw/exec";
+const ATTENDANCE_API_URL=(typeof C!=="undefined"&&C.attendanceApi)||"https://script.google.com/macros/s/AKfycbzx5jA-pT7gvM1O8IbncsHbbiDUysATtbBuhHzVj8kIys2ne4nG5G10mkT2pxMdZ6Q/exec";
 const DEFAULT_TEACHER_PERMS={dash:true,pgtse:true,reg:true,exam:true,att:false,mdb:false};
 const FULL_ADMIN_PERMS={dash:true,pgtse:true,reg:true,exam:true,att:true,mdb:true};
 
@@ -484,7 +485,7 @@ function homeDash(){
   <div class="kpi-card"><small>Total Register Students</small><b>${ALL.length}</b><span>Across ${yrs.length} academic years (${yrs[0]} to ${yrs[yrs.length-1]})</span></div>
   <div class="kpi-card maroon"><small>Boys / Girls Strength</small><b>${boys} / ${girls}</b><span>Boys: ${boys} · Girls: ${girls}</span></div>
   <div class="kpi-card gold"><small>Scanned Register Crops</small><b>${withCrop}</b><span>Original register entries (2022–23 to 2025–26)</span></div>
-  <div class="kpi-card green" id="dashPgtseCard"><small>PGTSE-2027 Exam Results</small><b id="dashPgtseCount">${PGRES_LOADED?PGRES.length:"Loading…"}</b><span id="dashPgtseSub">${PGRES_LOADED?`Evaluated OMR sheets · Click to view & filter`:"Fetching live from Google Sheet…"}</span></div>
+  <div class="kpi-card green" id="dashPgtseCard"><small>PGTSE-2027 Exam Results</small><b id="dashPgtseCount">${PGRES_LOADED?PGRES.length:"Loading…"}</b><span id="dashPgtseSub">${PGRES_LOADED?`Evaluated OMR sheets · Click to view & filter`:"Loading live results…"}</span></div>
  </div>
  <div class="card" style="margin-bottom:22px;background:#fff">
   <div class="bar" style="margin-bottom:10px">
@@ -529,7 +530,7 @@ function homeDash(){
 }
 
 function renderDashPgtseSummary(){
- if(!PGRES_LOADED)return `<p style="margin:0;color:var(--mut)">⏳ Loading live PGTSE-2027 OMR evaluation results from Google Sheets…</p>`;
+ if(!PGRES_LOADED)return `<p style="margin:0;color:var(--mut)">⏳ Loading live PGTSE-2027 OMR evaluation results…</p>`;
  if(!PGRES.length)return `<p style="margin:0;color:var(--mut)">No evaluated OMR results found in the sheet yet. Once sheets are scanned, complete results will appear here automatically.</p>`;
  const scores=PGRES.map(r=>Number(r.totalMarks||0));
  const topScore=Math.max(...scores);
@@ -846,7 +847,7 @@ const RESULT_API = C.pgtseResult || "https://script.google.com/macros/s/AKfycbzX
 
 function jsonp(url,ms=15000){
  return new Promise((res,rej)=>{
-  const cb="pgq_"+Date.now()+Math.floor(Math.random()*1e4),s=document.createElement("script"),t=setTimeout(()=>{end();rej(new Error("The Google Sheet did not respond in time."))},ms);
+  const cb="pgq_"+Date.now()+Math.floor(Math.random()*1e4),s=document.createElement("script"),t=setTimeout(()=>{end();rej(new Error("The attendance/result server did not respond in time."))},ms);
   function end(){clearTimeout(t);delete window[cb];s.remove()}
   window[cb]=d=>{end();res(d)};
   s.onerror=()=>{end();rej(new Error("Request blocked or offline."))};
@@ -914,7 +915,7 @@ async function pgResView(){
  if(!canTab("pgtse"))return openFirstAllowedTab();
  PGTSE_ACTIVE_SUB="results";
  hideOmrDock();
- app.innerHTML=tabs("pgres")+pgtseSubTabs("results")+hd("PGTSE-2027 Complete Results & Dashboard",`<button class="btn b4" id="resRefresh">🔄 Refresh Results</button>`)+`<p>⏳ Loading complete PGTSE-2027 OMR evaluation results from Google Sheets…</p>`;
+ app.innerHTML=tabs("pgres")+pgtseSubTabs("results")+hd("PGTSE-2027 Complete Results & Dashboard",`<button class="btn b4" id="resRefresh">🔄 Refresh Results</button>`)+`<p>⏳ Loading complete PGTSE-2027 OMR evaluation results…</p>`;
  bindTabs();bindPgtseSubTabs();$("#lo").onclick=out;$("#resRefresh").onclick=()=>{PGRES_LOADED=false;pgResView()};
  try{
   if(!PGRES_LOADED){
@@ -1185,7 +1186,7 @@ function pgShell(extra,body){PGTSE_ACTIVE_SUB="apps";app.innerHTML=tabs("pgres")
 async function pgtse(){
  if(!canTab("pgtse"))return openFirstAllowedTab();
  hideOmrDock();
- pgShell("","<p>⏳ Loading PGTSE-2027 applications from Google Sheet…</p>");
+ pgShell("","<p>⏳ Loading PGTSE-2027 applications…</p>");
  try{
   if(!PG_LOADED){
    const d=await pgLoadAuto();
@@ -1280,7 +1281,7 @@ function examHubView(launchNote=""){
   <div class="card" style="background:#fff;border-top:4px solid var(--maroon);display:flex;flex-direction:column;justify-content:space-between;">
    <div>
     <h3 style="margin-top:0;color:var(--navy);">📄 Offline Exam (OMR Based)</h3>
-    <p style="color:var(--mut);font-size:13.5px;line-height:1.5;">Opens in a <b>new full-screen tab</b> with locked menus, <b>Maximum-Size OMR Bubbles</b> (NEET 180 / KCET 100 / 60 Qs), 4-Version Keys, Permanent Master DB, Marklist PDF, KDE SMS &amp; Drive Publisher.</p>
+    <p style="color:var(--mut);font-size:13.5px;line-height:1.5;">Opens in a <b>new full-screen tab</b> with locked menus, <b>Maximum-Size OMR Bubbles</b> (NEET 180 / KCET 100 / 60 Qs), 4-Version Keys, Permanent Master DB, Marklist PDF, KDE SMS &amp; Online Result Publisher.</p>
    </div>
    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">
     <a class="btn b3" style="background:var(--maroon);margin:0" href="offline-omr-exam.html" target="_blank" rel="noopener">↗ Open Offline OMR (Full Screen)</a>
@@ -1378,7 +1379,7 @@ function examHubView(launchNote=""){
 function staffAttendanceView(){
  if(!canTab("att"))return openFirstAllowedTab();
  hideOmrDock();
- app.innerHTML=tabs("att")+hd("Staff Attendance Management (Google Sheet Sync)",`<button type="button" class="btn b4 sm" id="attReloadBtn">🔄 Reload Sheet</button> <a class="btn b3 sm" href="staff-attendance.html" target="_blank" rel="noopener">↗ Open Full Screen</a>`);
+ app.innerHTML=tabs("att")+hd("Staff Attendance Management",`<button type="button" class="btn b4 sm" id="attReloadBtn">🔄 Refresh</button> <a class="btn b3 sm" href="staff-attendance.html" target="_blank" rel="noopener">↗ Open Full Screen</a>`);
  bindTabs();
  $("#lo").onclick=()=>out();
  const dock=ensureStaffAttendanceDock();
@@ -1414,7 +1415,7 @@ async function settingsMasterDbView(){
   <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:8px;">
    <div>
     <h3 style="margin:0;color:var(--navy);">🔐 Admin Login &amp; Teacher Access Control (Private — Hidden from Teachers)</h3>
-    <div id="authMetaStatus" style="font-size:12.5px;font-weight:700;color:var(--mut);margin-top:3px;">⏳ Checking live College Auth on Google Drive…</div>
+    <div id="authMetaStatus" style="font-size:12.5px;font-weight:700;color:var(--mut);margin-top:3px;">⏳ Checking live login settings…</div>
    </div>
    <div style="display:flex;gap:8px;flex-wrap:wrap;">
     <button type="button" class="btn b4 sm" id="authAddTeacherBtn">➕ Add Another Teacher</button>
@@ -1460,17 +1461,69 @@ async function settingsMasterDbView(){
   <div id="authSaveStatus" style="margin-top:10px;font-size:13px;font-weight:700;"></div>
  </div>` : "";
 
+
+ const staffMgmtCardHtml = isAdmin() ? `
+ <div class="card" style="background:#fff;padding:18px;margin-bottom:18px;border-top:4px solid #1b365d;">
+  <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:8px;">
+   <div>
+    <h3 style="margin:0;color:var(--navy);">🪪 Staff Management — Biometric ID (Mobile Number) Directory</h3>
+    <div id="staffDirInfo" style="font-size:12.5px;font-weight:700;color:var(--mut);margin-top:3px;">⏳ Loading registered staff directory…</div>
+   </div>
+   <div style="display:flex;gap:8px;flex-wrap:wrap;">
+    <button type="button" class="btn b4 sm" id="staffDirReloadBtn">🔄 Reload Staff</button>
+    <button type="button" class="btn b3 sm" id="staffDirAddBtn">➕ Add Staff</button>
+    <button type="button" class="btn b3 sm" style="background:#0e9f48" id="staffDirSaveBtn">💾 Save Staff Directory</button>
+   </div>
+  </div>
+  <p style="margin:0 0 10px;font-size:12.5px;color:#475569;line-height:1.5;">
+   Enter each staff member's <b>10-digit Mobile Number (used as Biometric ID)</b>, <b>Full Name</b>, and <b>Designation</b>. Both the <b>Attendance App</b> and the <b>Admin Attendance Dashboard</b> automatically match daily and monthly attendance using this Biometric ID.
+  </p>
+  <datalist id="desigSuggestions">
+   <option value="Principal">
+   <option value="Lecturer in Physics">
+   <option value="Lecturer in Chemistry">
+   <option value="Lecturer in Mathematics">
+   <option value="Lecturer in Biology">
+   <option value="Lecturer in Computer Science">
+   <option value="Lecturer in English">
+   <option value="Lecturer in Kannada">
+   <option value="Lecturer in Hindi">
+   <option value="Part-Time Lecturer">
+   <option value="Lab Assistant">
+   <option value="Office Staff">
+  </datalist>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px;">
+   <input id="staffDirSearch" type="search" placeholder="🔍 Search Mobile (Biometric ID), Full Name, Designation…" style="flex:1;min-width:240px;padding:7px 12px;border:1.5px solid #cbd5e1;border-radius:18px;font-size:13px;">
+   <span id="staffDirStatus" style="font-size:12.5px;font-weight:700;"></span>
+  </div>
+  <div class="scroll" style="max-height:48vh;overflow-y:auto;border:1px solid var(--line);border-radius:8px;">
+   <table>
+    <thead>
+     <tr>
+      <th class="c" style="position:sticky;top:0;z-index:4;width:44px">#</th>
+      <th style="position:sticky;top:0;z-index:4;width:160px">Mobile No. (Biometric ID) *</th>
+      <th style="position:sticky;top:0;z-index:4">Full Name *</th>
+      <th style="position:sticky;top:0;z-index:4">Designation</th>
+      <th style="position:sticky;top:0;z-index:4;width:125px">Category</th>
+      <th class="c" style="position:sticky;top:0;z-index:4;width:65px">Delete</th>
+     </tr>
+    </thead>
+    <tbody id="staffDirTbody"><tr><td colspan="6" class="c" style="padding:18px;color:var(--mut)">Loading staff directory…</td></tr></tbody>
+   </table>
+  </div>
+ </div>` : "";
+
  const pageTitle = isAdmin()
-  ? "Settings — Admin Login Control &amp; Permanent Master DB (2026–27)"
+  ? "Settings — Logins, Staff Management &amp; Permanent Master DB"
   : "Permanent Academic-Year Master Student Database (2026–27)";
 
- app.innerHTML=tabs("settings")+hd(pageTitle,`<button class="btn b3 sm" style="background:#0e9f48" id="setMdbSaveBtn">💾 Save &amp; Update Permanent DB (Drive)</button> <button class="btn b4 sm" id="setMdbReloadBtn">🔄 Reload</button>`)+
- adminControlCardHtml + `
+ app.innerHTML=tabs("settings")+hd(pageTitle,`<button class="btn b3 sm" style="background:#0e9f48" id="setMdbSaveBtn">💾 Save &amp; Update Permanent DB</button> <button class="btn b4 sm" id="setMdbReloadBtn">🔄 Reload</button>`)+
+ adminControlCardHtml + staffMgmtCardHtml + `
  <div class="card" style="background:#fff;padding:16px;">
   <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:10px;">
    <div>
     <h3 style="margin:0;color:var(--navy);">👥 Shared Student Master DB (Loaded Permanently by Both Online &amp; Offline OMR)</h3>
-    <div id="setMdbInfo" style="font-size:13px;font-weight:700;color:var(--mut);margin-top:2px;">⏳ Loading Permanent Master DB from Google Drive…</div>
+    <div id="setMdbInfo" style="font-size:13px;font-weight:700;color:var(--mut);margin-top:2px;">⏳ Loading Permanent Master DB…</div>
    </div>
    <div style="display:flex;gap:8px;flex-wrap:wrap;">
     <button type="button" class="btn b3 sm" id="setMdbAddBtn">➕ Add Student</button>
@@ -1541,7 +1594,7 @@ async function settingsMasterDbView(){
  };
 
  const loadFromDrive=async()=>{
-  $("#setMdbInfo").textContent="⏳ Loading Permanent Master DB from Google Drive…";
+  $("#setMdbInfo").textContent="⏳ Loading Permanent Master DB…";
   try{
    const r=await fetch(`${WEEKLY_API_URL}?action=getMasterDb&_t=${Date.now()}`);
    const d=await r.json();
@@ -1558,7 +1611,7 @@ async function settingsMasterDbView(){
 
  const saveToDrive=async()=>{
   const btn=$("#setMdbSaveBtn"), note=$("#setMdbNote");
-  btn.disabled=true;btn.textContent="⏳ Saving…";note.style.color="#1d4ed8";note.textContent="Saving to Google Drive…";
+  btn.disabled=true;btn.textContent="⏳ Saving…";note.style.color="#1d4ed8";note.textContent="Saving changes…";
   try{
    const r=await fetch(WEEKLY_API_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({action:"saveMasterDb",academicYear:"2026-27",students:SET_MDB})});
    const j=await r.json();
@@ -1568,7 +1621,7 @@ async function settingsMasterDbView(){
    note.style.color="#15803d";note.textContent=`✅ Saved ${j.count} students permanently (${j.updatedAt}) — active for Online & Offline OMR!`;
    renderRows();
   }catch(err){note.style.color="#dc2626";note.textContent="❌ "+err.message;}
-  finally{btn.disabled=false;btn.textContent="💾 Save & Update Permanent DB (Drive)";}
+  finally{btn.disabled=false;btn.textContent="💾 Save & Update Permanent DB";}
  };
 
  $("#setMdbSearch").oninput=renderRows;
@@ -1584,14 +1637,14 @@ async function settingsMasterDbView(){
   const inp=e.target.closest("input[data-f]");if(!inp)return;
   const tr=inp.closest("tr[data-si]");if(!tr)return;
   SET_MDB[+tr.dataset.si][inp.dataset.f]=inp.value;
-  $("#setMdbNote").style.color="#b45309";$("#setMdbNote").textContent="⚠️ Unsaved edits — click 💾 Save & Update Permanent DB (Drive).";
+  $("#setMdbNote").style.color="#b45309";$("#setMdbNote").textContent="⚠️ Unsaved edits — click 💾 Save & Update Permanent DB.";
  };
  $("#setMdbTbody").onclick=e=>{
   const b=e.target.closest("button[data-sdel]");if(!b)return;
   const idx=+b.dataset.sdel;
   if(!confirm(`Remove ${SET_MDB[idx]?.studentName||"this student"}?`))return;
   SET_MDB.splice(idx,1);
-  $("#setMdbNote").style.color="#b45309";$("#setMdbNote").textContent="⚠️ Removed locally — click 💾 Save & Update Permanent DB (Drive).";
+  $("#setMdbNote").style.color="#b45309";$("#setMdbNote").textContent="⚠️ Removed locally — click 💾 Save & Update Permanent DB.";
   renderRows();
  };
  $("#setMdbExcelFile").onchange=async e=>{
@@ -1725,7 +1778,7 @@ async function settingsMasterDbView(){
     const d=await (await fetch(url,{cache:"no-store"})).json();
     if(d&&d.status==="error"&&String(d.message||"").includes("Unknown GET action")){
      authMetaSt.style.color="#b45309";
-     authMetaSt.textContent="⚠️ Update your Weekly Test Apps Script to v6 (Redeploy -> New version) to activate Live Admin & Teacher Control.";
+     authMetaSt.textContent="⚠️ Backend update required to activate Live Admin & Teacher Control.";
      $("#admUserInp").value=sessionStorage.getItem("pragathi-login-user")||"";
      addTeacherRow({label:"Teacher 1",enabled:true,hasExisting:false});
      return;
@@ -1784,7 +1837,7 @@ async function settingsMasterDbView(){
     }
    }catch(e){
     authMetaSt.style.color="#dc2626";
-    authMetaSt.textContent="⚠️ Could not connect to Drive Auth API: "+e.message;
+    authMetaSt.textContent="⚠️ Could not connect to login server: "+e.message;
     $("#admUserInp").value=sessionStorage.getItem("pragathi-login-user")||"";
     if(!tBox.children.length)addTeacherRow({label:"Teacher 1",enabled:true,hasExisting:false});
    }
@@ -1841,8 +1894,8 @@ async function settingsMasterDbView(){
     teacherSpecs.push({id,label,user,uLow,pass,enabled,perms,hasEx,needTWrap});
    }
 
-   btn.disabled=true;btn.textContent="⏳ Encrypting & Saving to Drive…";
-   authSaveSt.style.color="#1d4ed8";authSaveSt.textContent="Wrapping keys (PBKDF2-SHA256 + AES-256-GCM) & saving to Google Drive…";
+   btn.disabled=true;btn.textContent="⏳ Saving login settings…";
+   authSaveSt.style.color="#1d4ed8";authSaveSt.textContent="Encrypting and saving login settings…";
 
    try{
     if(!KEY)throw new Error("Master key is not loaded. Please sign out and sign in again.");
@@ -1955,6 +2008,130 @@ async function settingsMasterDbView(){
     btn.disabled=false;btn.textContent="💾 Save Admin & Teacher Logins (Live Instantly)";
    }
   };
+
+  // ---- Admin-ONLY Staff Management (Biometric ID Directory) Logic ----
+  let STAFF_DIR=[];
+  const normMob=v=>{let d=String(v||"").replace(/\D+/g,"");if(d.length===12&&d.startsWith("91"))d=d.slice(2);if(d.length===11&&d.startsWith("0"))d=d.slice(1);return d;};
+  const renderStaffDir=()=>{
+   const q=($("#staffDirSearch").value||"").trim().toLowerCase();
+   $("#staffDirInfo").innerHTML=STAFF_DIR.length
+    ? `✅ <b>${STAFF_DIR.length} staff member(s)</b> registered with Biometric ID (Mobile Number)`
+    : "ℹ️ No staff added yet. Click ➕ Add Staff to enter Mobile Number (Biometric ID), Full Name & Designation.";
+   const list=STAFF_DIR.map((st,idx)=>({st,idx})).filter(({st})=>{
+    if(!q)return true;
+    return `${st.biometricId||""} ${st.fullName||""} ${st.designation||""} ${st.staffType||""}`.toLowerCase().includes(q);
+   });
+   const tb=$("#staffDirTbody");
+   if(!list.length){
+    tb.innerHTML=`<tr><td colspan="6" class="c" style="padding:18px;color:var(--mut)">${STAFF_DIR.length?"No matching staff found.":"No staff registered yet. Click ➕ Add Staff above."}</td></tr>`;
+    return;
+   }
+   tb.innerHTML=list.map(({st,idx},n)=>`<tr data-sti="${idx}">
+    <td class="c"><b>${n+1}</b></td>
+    <td><input data-sf="biometricId" type="tel" maxlength="10" value="${esc(st.biometricId||"")}" placeholder="10-digit mobile" style="width:140px;padding:5px 7px;border:1px solid #cbd5e1;border-radius:4px;font-weight:700;"></td>
+    <td><input data-sf="fullName" type="text" value="${esc(st.fullName||"")}" placeholder="Full Name" style="width:100%;min-width:170px;padding:5px 7px;border:1px solid #cbd5e1;border-radius:4px;font-weight:700;"></td>
+    <td><input data-sf="designation" type="text" list="desigSuggestions" value="${esc(st.designation||"")}" placeholder="e.g. Lecturer in Biology" style="width:100%;min-width:165px;padding:5px 7px;border:1px solid #cbd5e1;border-radius:4px;"></td>
+    <td>
+     <select data-sf="staffType" style="width:100%;padding:5px 6px;border:1px solid #cbd5e1;border-radius:4px;font-weight:700;">
+      <option value="Full-Time" ${(st.staffType||"Full-Time")!=="Part-Time"?"selected":""}>Full-Time</option>
+      <option value="Part-Time" ${st.staffType==="Part-Time"?"selected":""}>Part-Time</option>
+     </select>
+    </td>
+    <td class="c"><button type="button" class="btn b4 sm" data-stdel="${idx}" style="color:#b91c1c;margin:0">🗑️</button></td>
+   </tr>`).join("");
+  };
+
+  const loadStaffDir=async()=>{
+   $("#staffDirInfo").textContent="⏳ Loading staff directory…";
+   try{
+    const r=await fetch(`${ATTENDANCE_API_URL}?action=getStaff&_t=${Date.now()}`,{cache:"no-store"});
+    const d=await r.json();
+    if(d&&d.status==="ok"&&Array.isArray(d.staff)){
+     STAFF_DIR=d.staff;
+     $("#staffDirStatus").textContent="";
+    }else{
+     $("#staffDirStatus").style.color="#b45309";
+     $("#staffDirStatus").textContent="⚠️ Deploy the updated Attendance backend (v2) to enable Staff Management sync.";
+    }
+   }catch(e){
+    $("#staffDirStatus").style.color="#dc2626";
+    $("#staffDirStatus").textContent="⚠️ Unable to reach attendance server.";
+   }
+   renderStaffDir();
+  };
+
+  const saveStaffDir=async()=>{
+   const btn=$("#staffDirSaveBtn"), st=$("#staffDirStatus");
+   const cleaned=[];
+   const seen=new Set();
+   for(let i=0;i<STAFF_DIR.length;i++){
+    const row=STAFF_DIR[i];
+    const bid=normMob(row.biometricId);
+    const fn=String(row.fullName||"").trim();
+    const dg=String(row.designation||"").trim();
+    const tp=row.staffType==="Part-Time"?"Part-Time":"Full-Time";
+    if(!bid&&!fn)continue;
+    if(bid.length<10){st.style.color="#dc2626";st.textContent=`⚠️ Row ${i+1} (${fn||"Unnamed"}): Enter a valid 10-digit Mobile Number (Biometric ID).`;return;}
+    if(!fn){st.style.color="#dc2626";st.textContent=`⚠️ Row ${i+1} (${bid}): Enter Full Name.`;return;}
+    if(seen.has(bid)){st.style.color="#dc2626";st.textContent=`⚠️ Duplicate Mobile Number (Biometric ID): ${bid}.`;return;}
+    seen.add(bid);
+    cleaned.push({biometricId:bid,fullName:fn,designation:dg,staffType:tp,active:true});
+   }
+   btn.disabled=true;btn.textContent="⏳ Saving…";st.style.color="#1d4ed8";st.textContent="Saving staff directory…";
+   try{
+    const resp=await fetch(ATTENDANCE_API_URL,{
+     method:"POST",
+     headers:{"Content-Type":"text/plain;charset=utf-8"},
+     body:JSON.stringify({action:"saveAllStaff",staff:cleaned})
+    });
+    const j=await resp.json();
+    if(!resp.ok||j.status!=="ok")throw new Error((j&&j.message)||"Save failed");
+    STAFF_DIR=cleaned;
+    st.style.color="#15803d";
+    st.textContent=`✅ Saved ${j.count} staff member(s) — active immediately for App & Attendance Dashboard!`;
+    renderStaffDir();
+   }catch(err){
+    st.style.color="#dc2626";
+    st.textContent="❌ "+err.message;
+   }finally{
+    btn.disabled=false;btn.textContent="💾 Save Staff Directory";
+   }
+  };
+
+  $("#staffDirSearch").oninput=renderStaffDir;
+  $("#staffDirReloadBtn").onclick=loadStaffDir;
+  $("#staffDirSaveBtn").onclick=saveStaffDir;
+  $("#staffDirAddBtn").onclick=()=>{
+   STAFF_DIR.unshift({biometricId:"",fullName:"",designation:"",staffType:"Full-Time"});
+   $("#staffDirStatus").style.color="#b45309";
+   $("#staffDirStatus").textContent="✏️ Enter 10-digit Mobile (Biometric ID), Full Name & Designation, then click Save Staff Directory.";
+   renderStaffDir();
+  };
+  $("#staffDirTbody").oninput=e=>{
+   const inp=e.target.closest("[data-sf]");if(!inp)return;
+   const tr=inp.closest("tr[data-sti]");if(!tr)return;
+   STAFF_DIR[+tr.dataset.sti][inp.dataset.sf]=inp.value;
+   $("#staffDirStatus").style.color="#b45309";
+   $("#staffDirStatus").textContent="⚠️ Unsaved staff changes — click 💾 Save Staff Directory.";
+  };
+  $("#staffDirTbody").onchange=e=>{
+   const sel=e.target.closest("select[data-sf]");if(!sel)return;
+   const tr=sel.closest("tr[data-sti]");if(!tr)return;
+   STAFF_DIR[+tr.dataset.sti][sel.dataset.sf]=sel.value;
+   $("#staffDirStatus").style.color="#b45309";
+   $("#staffDirStatus").textContent="⚠️ Unsaved staff changes — click 💾 Save Staff Directory.";
+  };
+  $("#staffDirTbody").onclick=e=>{
+   const b=e.target.closest("button[data-stdel]");if(!b)return;
+   const idx=+b.dataset.stdel;
+   if(!confirm(`Remove ${STAFF_DIR[idx]?.fullName||STAFF_DIR[idx]?.biometricId||"this staff member"}?`))return;
+   STAFF_DIR.splice(idx,1);
+   $("#staffDirStatus").style.color="#b45309";
+   $("#staffDirStatus").textContent="⚠️ Removed locally — click 💾 Save Staff Directory to update.";
+   renderStaffDir();
+  };
+  loadStaffDir();
+
  }
 
  await loadFromDrive();

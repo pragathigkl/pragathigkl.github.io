@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Staff Attendance Management — Pragathi P.U. College, Gurumatkal</title>
+  <title>Staff Attendance Dashboard &amp; Register — Pragathi P.U. College, Gurumatkal</title>
   <style>
     * {
       box-sizing: border-box;
@@ -12,7 +12,7 @@
 
     body {
       margin: 0;
-      padding: 18px;
+      padding: 16px;
       background-color: #ffffff;
       color: #111111;
       font-size: 16px;
@@ -20,7 +20,7 @@
     }
 
     .page-wrap {
-      max-width: 1180px;
+      max-width: 1220px;
       margin: 0 auto;
     }
 
@@ -28,7 +28,7 @@
       text-align: center;
       border-bottom: 2px solid #1b365d;
       padding-bottom: 10px;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
     }
 
     .college-header .society {
@@ -39,13 +39,13 @@
 
     .college-header h1 {
       margin: 3px 0;
-      font-size: 23px;
+      font-size: 22px;
       color: #1b365d;
       font-weight: bold;
     }
 
     .college-header .subtitle {
-      font-size: 16px;
+      font-size: 15.5px;
       font-weight: bold;
       color: #111111;
     }
@@ -55,7 +55,7 @@
       flex-wrap: wrap;
       gap: 10px;
       align-items: flex-end;
-      background: #f7f7f7;
+      background: #f7f8fa;
       border: 1px solid #bdbdbd;
       padding: 12px;
       margin-bottom: 14px;
@@ -74,7 +74,7 @@
     }
 
     input[type="text"],
-    input[type="url"],
+    input[type="tel"],
     input[type="month"],
     input[type="date"],
     input[type="time"],
@@ -98,18 +98,14 @@
       border-radius: 2px;
     }
 
-    .btn:hover {
-      background: #eef2f7;
-    }
+    .btn:hover { background: #eef2f7; }
 
     .btn-primary {
       background: #1b365d;
       color: #ffffff;
     }
 
-    .btn-primary:hover {
-      background: #122642;
-    }
+    .btn-primary:hover { background: #122642; }
 
     .btn-danger {
       border-color: #8b0000;
@@ -131,9 +127,89 @@
       margin-bottom: 14px;
     }
 
+    /* Admin Attendance Dashboard Section */
+    .dash-panel {
+      border: 1.5px solid #1b365d;
+      background: #ffffff;
+      padding: 14px;
+      margin-bottom: 18px;
+    }
+
+    .dash-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      border-bottom: 1px solid #cbd5e1;
+      padding-bottom: 8px;
+      margin-bottom: 12px;
+    }
+
+    .dash-head h2 {
+      margin: 0;
+      font-size: 19px;
+      color: #1b365d;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .kpi-card {
+      border: 1px solid #bdbdbd;
+      border-top: 4px solid #1b365d;
+      background: #fcfcfd;
+      padding: 10px 12px;
+    }
+
+    .kpi-card.green { border-top-color: #1b5e20; }
+    .kpi-card.amber { border-top-color: #9a5b00; }
+    .kpi-card.red   { border-top-color: #8b0000; }
+    .kpi-card.gold  { border-top-color: #b45309; }
+
+    .kpi-card .kpi-label {
+      font-size: 13px;
+      color: #444444;
+      font-weight: bold;
+      text-transform: uppercase;
+    }
+
+    .kpi-card .kpi-val {
+      font-size: 26px;
+      font-weight: bold;
+      color: #1b365d;
+      margin: 2px 0;
+    }
+
+    .kpi-card.green .kpi-val { color: #1b5e20; }
+    .kpi-card.amber .kpi-val { color: #9a5b00; }
+    .kpi-card.red   .kpi-val { color: #8b0000; }
+
+    .kpi-card .kpi-sub {
+      font-size: 13px;
+      color: #555555;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      font-size: 13px;
+      font-weight: bold;
+      border-radius: 2px;
+      border: 1px solid transparent;
+    }
+
+    .badge-ontime { background: #e8f5e9; color: #1b5e20; border-color: #a5d6a7; }
+    .badge-late   { background: #fff3e0; color: #9a5b00; border-color: #ffcc80; }
+    .badge-absent { background: #ffebee; color: #8b0000; border-color: #ef9a9a; }
+
     .view-tabs {
       display: flex;
-      border-bottom: 1px solid #1b365d;
+      border-bottom: 2px solid #1b365d;
       margin-bottom: 14px;
       gap: 4px;
     }
@@ -158,7 +234,7 @@
     table {
       width: 100%;
       border-collapse: collapse;
-      margin-bottom: 18px;
+      margin-bottom: 16px;
       font-size: 15px;
     }
 
@@ -174,27 +250,13 @@
       font-weight: bold;
     }
 
-    tr:nth-child(even) td {
-      background: #fcfcfc;
-    }
+    tr:nth-child(even) td { background: #fcfcfc; }
 
-    .num {
-      text-align: right;
-    }
+    .num { text-align: right; }
+    .center { text-align: center; }
 
-    .center {
-      text-align: center;
-    }
-
-    .late-text {
-      color: #8b0000;
-      font-weight: bold;
-    }
-
-    .ontime-text {
-      color: #1b5e20;
-      font-weight: bold;
-    }
+    .late-text { color: #8b0000; font-weight: bold; }
+    .ontime-text { color: #1b5e20; font-weight: bold; }
 
     .section-row td {
       background: #e9eef5 !important;
@@ -203,7 +265,7 @@
     }
 
     .manual-box {
-      border: 1px solid #bdbdbd;
+      border: 1.5px solid #1b365d;
       background: #fafafa;
       padding: 14px;
       margin-bottom: 16px;
@@ -226,32 +288,22 @@
     .summary-strip {
       display: flex;
       flex-wrap: wrap;
-      gap: 14px;
-      margin-bottom: 14px;
-      font-size: 16px;
+      gap: 12px;
+      margin-bottom: 12px;
+      font-size: 15px;
     }
 
     .summary-item {
       border: 1px solid #bdbdbd;
-      padding: 8px 14px;
+      padding: 6px 12px;
       background: #ffffff;
     }
 
     @media print {
-      @page {
-        size: A4 landscape;
-        margin: 10mm;
-      }
-      .no-print {
-        display: none !important;
-      }
-      body {
-        padding: 0;
-        font-size: 13px;
-      }
-      table {
-        font-size: 13px;
-      }
+      @page { size: A4 landscape; margin: 10mm; }
+      .no-print { display: none !important; }
+      body { padding: 0; font-size: 13px; }
+      table { font-size: 13px; }
     }
   </style>
 </head>
@@ -260,30 +312,26 @@
     <div class="college-header">
       <div class="society">DECCAN EDUCATION SOCIETY (R.)</div>
       <h1>PRAGATHI P.U. COLLEGE, GURUMATKAL (KY0434)</h1>
-      <div class="subtitle" id="reportSubtitle">Staff Attendance Register (First-IN / Last-OUT — Official Timing: 9:00 AM)</div>
+      <div class="subtitle" id="reportSubtitle">Staff Attendance Dashboard &amp; Register (Biometric ID: Mobile Number · Official Timing: 9:00 AM)</div>
     </div>
 
-    <!-- Script URL & Filters -->
+    <!-- Clean Controls Toolbar (NO Web App URL shown) -->
     <div class="toolbar no-print">
-      <div class="field" style="flex: 2; min-width: 260px;">
-        <label for="scriptUrlInput">Google Apps Script Web App URL (/exec)</label>
-        <input type="url" id="scriptUrlInput" placeholder="https://script.google.com/macros/s/.../exec" />
-      </div>
       <div class="field">
-        <label for="monthInput">Month</label>
+        <label for="monthInput">Select Month</label>
         <input type="month" id="monthInput" />
       </div>
-      <div class="field">
-        <label for="lecturerFilter">Search Lecturer</label>
-        <input type="text" id="lecturerFilter" placeholder="All lecturers" />
+      <div class="field" style="flex: 1; min-width: 220px;">
+        <label for="lecturerFilter">Search by Name, Mobile (Biometric ID) or Designation</label>
+        <input type="text" id="lecturerFilter" placeholder="All staff members" />
       </div>
-      <button class="btn btn-primary" id="btnLoad">Fetch Attendance</button>
+      <button class="btn btn-primary" id="btnLoad">Refresh Attendance</button>
       <button class="btn" id="btnToggleManual">Add / Edit Punch</button>
       <button class="btn" id="btnExportCsv">Export CSV</button>
       <button class="btn" id="btnPrint">Print A4</button>
     </div>
 
-    <!-- Manual Add / Edit Box -->
+    <!-- Manual Add / Edit Punch Box -->
     <div class="manual-box no-print" id="manualBox">
       <h3 id="manualTitle">Add / Correct Attendance Punch</h3>
       <div class="manual-grid">
@@ -291,9 +339,23 @@
           <label for="mDate">Date</label>
           <input type="date" id="mDate" />
         </div>
-        <div class="field" style="min-width: 200px;">
-          <label for="mLecturer">Lecturer Name</label>
-          <input type="text" id="mLecturer" placeholder="Full Name" />
+        <div class="field" style="min-width: 220px;">
+          <label for="mStaffSelect">Select Registered Staff</label>
+          <select id="mStaffSelect">
+            <option value="">-- Choose Staff or Type Mobile Below --</option>
+          </select>
+        </div>
+        <div class="field" style="min-width: 155px;">
+          <label for="mBiometricId">Biometric ID (Mobile No.) *</label>
+          <input type="tel" id="mBiometricId" maxlength="10" placeholder="10-digit mobile" />
+        </div>
+        <div class="field" style="min-width: 185px;">
+          <label for="mLecturer">Full Name</label>
+          <input type="text" id="mLecturer" placeholder="Auto-filled from Staff List" />
+        </div>
+        <div class="field" style="min-width: 165px;">
+          <label for="mDesignation">Designation</label>
+          <input type="text" id="mDesignation" placeholder="Auto-filled" />
         </div>
         <div class="field">
           <label for="mFirstIn">First IN (24h)</label>
@@ -303,59 +365,124 @@
           <label for="mLastOut">Last OUT (24h)</label>
           <input type="time" id="mLastOut" step="1" />
         </div>
-        <button class="btn btn-primary" id="btnSaveManual">Save to Google Sheet</button>
+        <button class="btn btn-primary" id="btnSaveManual">Save Punch</button>
         <button class="btn" id="btnCancelManual">Cancel</button>
       </div>
     </div>
 
     <div class="status-line no-print" id="statusLine">
-      Enter your Google Apps Script Web App URL above and click <strong>Fetch Attendance</strong>.
+      Loading staff attendance dashboard…
     </div>
 
+    <!-- =========================================================
+         SECTION 1: ADMIN ATTENDANCE DASHBOARD (SHOWN FIRST)
+         ========================================================= -->
+    <div class="dash-panel" id="adminDashPanel">
+      <div class="dash-head">
+        <h2>Admin Attendance Dashboard</h2>
+        <span id="dashTodayLabel" style="font-size:14.5px; font-weight:bold; color:#333333;">Today: --</span>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-label">Registered Staff</div>
+          <div class="kpi-val" id="kpiTotalStaff">0</div>
+          <div class="kpi-sub">Managed in Settings → Staff Management</div>
+        </div>
+        <div class="kpi-card green">
+          <div class="kpi-label">Present Today</div>
+          <div class="kpi-val" id="kpiPresentToday">0</div>
+          <div class="kpi-sub" id="kpiPresentPct">0% attendance today</div>
+        </div>
+        <div class="kpi-card green">
+          <div class="kpi-label">On Time Today</div>
+          <div class="kpi-val" id="kpiOnTimeToday">0</div>
+          <div class="kpi-sub">First IN ≤ 9:00 AM</div>
+        </div>
+        <div class="kpi-card amber">
+          <div class="kpi-label">Late Today</div>
+          <div class="kpi-val" id="kpiLateToday">0</div>
+          <div class="kpi-sub">First IN &gt; 9:00 AM</div>
+        </div>
+        <div class="kpi-card red">
+          <div class="kpi-label">Absent / Not Punched</div>
+          <div class="kpi-val" id="kpiAbsentToday">0</div>
+          <div class="kpi-sub">No punch yet today</div>
+        </div>
+      </div>
+
+      <div style="font-size:16px; font-weight:bold; color:#1b365d; margin: 6px 0 8px 0;">
+        Today's Live Staff Status (Matched by Mobile Number / Biometric ID)
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th class="center" style="width:46px;">Sl.</th>
+            <th style="width:130px;">Biometric ID (Mobile)</th>
+            <th>Full Name</th>
+            <th>Designation</th>
+            <th class="center" style="width:105px;">First IN</th>
+            <th class="center" style="width:105px;">Last OUT</th>
+            <th class="center" style="width:115px;">Late (&gt; 9:00 AM)</th>
+            <th class="center" style="width:110px;">Today Status</th>
+          </tr>
+        </thead>
+        <tbody id="todayDashTbody">
+          <tr><td colspan="8" class="center">Loading today's staff status…</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- =========================================================
+         SECTION 2: DAILY REGISTER & MONTHLY SUMMARY (BELOW DASHBOARD)
+         ========================================================= -->
     <div class="summary-strip" id="summaryStrip" style="display:none;"></div>
 
-    <!-- Tabs -->
     <div class="view-tabs no-print">
       <button class="view-tab active" id="tabDaily">Daily Attendance Register</button>
       <button class="view-tab" id="tabMonthly">Monthly Lecturer Summary</button>
     </div>
 
-    <!-- Daily Register Table -->
+    <!-- Daily Attendance Register -->
     <div id="viewDaily">
       <table>
         <thead>
           <tr>
-            <th class="center" style="width: 48px;">Sl.</th>
-            <th style="width: 115px;">Date</th>
-            <th>Lecturer Name</th>
-            <th class="center" style="width: 105px;">First IN</th>
-            <th class="center" style="width: 105px;">Last OUT</th>
-            <th class="center" style="width: 120px;">Late (&gt; 9:00 AM)</th>
-            <th class="center" style="width: 105px;">Status</th>
-            <th class="center no-print" style="width: 135px;">Actions</th>
+            <th class="center" style="width: 46px;">Sl.</th>
+            <th style="width: 110px;">Date</th>
+            <th style="width: 125px;">Biometric ID</th>
+            <th>Full Name</th>
+            <th>Designation</th>
+            <th class="center" style="width: 100px;">First IN</th>
+            <th class="center" style="width: 100px;">Last OUT</th>
+            <th class="center" style="width: 115px;">Late (&gt; 9:00 AM)</th>
+            <th class="center" style="width: 95px;">Status</th>
+            <th class="center no-print" style="width: 130px;">Actions</th>
           </tr>
         </thead>
         <tbody id="dailyTbody">
-          <tr><td colspan="8" class="center">No records loaded yet.</td></tr>
+          <tr><td colspan="10" class="center">Loading attendance register…</td></tr>
         </tbody>
       </table>
     </div>
 
-    <!-- Monthly Summary Table -->
+    <!-- Monthly Lecturer Summary -->
     <div id="viewMonthly" style="display:none;">
       <table>
         <thead>
           <tr>
-            <th class="center" style="width: 48px;">Sl.</th>
-            <th>Lecturer Name</th>
-            <th class="num" style="width: 120px;">Days Present</th>
+            <th class="center" style="width: 46px;">Sl.</th>
+            <th style="width: 125px;">Biometric ID</th>
+            <th>Full Name</th>
+            <th>Designation</th>
+            <th class="num" style="width: 110px;">Days Present</th>
             <th class="num" style="width: 110px;">On-Time Days</th>
-            <th class="num" style="width: 110px;">Late Days</th>
-            <th class="num" style="width: 150px;">Total Late Time</th>
+            <th class="num" style="width: 100px;">Late Days</th>
+            <th class="num" style="width: 140px;">Total Late Time</th>
           </tr>
         </thead>
         <tbody id="monthlyTbody">
-          <tr><td colspan="6" class="center">No records loaded yet.</td></tr>
+          <tr><td colspan="8" class="center">Loading monthly summary…</td></tr>
         </tbody>
       </table>
     </div>
@@ -365,20 +492,29 @@
     (function () {
       "use strict";
 
-      // Paste your deployed Google Apps Script Web App URL here once so it auto-loads:
-      const DEFAULT_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzx5jA-pT7gvM1O8IbncsHbbiDUysATtbBuhHzVj8kIys2ne4nG5G10mkT2pxMdZ6Q/exec";
-      const STORAGE_KEY_URL = "pragathi_attendance_script_url";
-      const PART_TIME_LECTURERS = ["balgopal krishna", "madiha taskeen"];
+      // Integrated backend endpoint (hidden from UI)
+      const ATTENDANCE_API_URL = "https://script.google.com/macros/s/AKfycbzx5jA-pT7gvM1O8IbncsHbbiDUysATtbBuhHzVj8kIys2ne4nG5G10mkT2pxMdZ6Q/exec";
+      const FALLBACK_PART_TIME = ["balgopal krishna", "madiha taskeen", "madiha taskin"];
 
       let allRecords = [];
+      let todayRecords = [];
+      let staffList = [];
+      let serverToday = "";
 
       const els = {
-        scriptUrl: document.getElementById("scriptUrlInput"),
         month: document.getElementById("monthInput"),
         lecturerFilter: document.getElementById("lecturerFilter"),
         statusLine: document.getElementById("statusLine"),
         summaryStrip: document.getElementById("summaryStrip"),
         reportSubtitle: document.getElementById("reportSubtitle"),
+        dashTodayLabel: document.getElementById("dashTodayLabel"),
+        kpiTotalStaff: document.getElementById("kpiTotalStaff"),
+        kpiPresentToday: document.getElementById("kpiPresentToday"),
+        kpiPresentPct: document.getElementById("kpiPresentPct"),
+        kpiOnTimeToday: document.getElementById("kpiOnTimeToday"),
+        kpiLateToday: document.getElementById("kpiLateToday"),
+        kpiAbsentToday: document.getElementById("kpiAbsentToday"),
+        todayDashTbody: document.getElementById("todayDashTbody"),
         dailyTbody: document.getElementById("dailyTbody"),
         monthlyTbody: document.getElementById("monthlyTbody"),
         viewDaily: document.getElementById("viewDaily"),
@@ -388,10 +524,20 @@
         manualBox: document.getElementById("manualBox"),
         manualTitle: document.getElementById("manualTitle"),
         mDate: document.getElementById("mDate"),
+        mStaffSelect: document.getElementById("mStaffSelect"),
+        mBiometricId: document.getElementById("mBiometricId"),
         mLecturer: document.getElementById("mLecturer"),
+        mDesignation: document.getElementById("mDesignation"),
         mFirstIn: document.getElementById("mFirstIn"),
         mLastOut: document.getElementById("mLastOut")
       };
+
+      function normalizeMobile(v) {
+        let d = String(v || "").replace(/\D+/g, "");
+        if (d.length === 12 && d.startsWith("91")) d = d.slice(2);
+        if (d.length === 11 && d.startsWith("0")) d = d.slice(1);
+        return d;
+      }
 
       function init() {
         const now = new Date();
@@ -400,12 +546,7 @@
         const dd = String(now.getDate()).padStart(2, "0");
         els.month.value = yyyy + "-" + mm;
         els.mDate.value = yyyy + "-" + mm + "-" + dd;
-
-        const savedUrl = localStorage.getItem(STORAGE_KEY_URL) || DEFAULT_SCRIPT_URL;
-        if (savedUrl) {
-          els.scriptUrl.value = savedUrl;
-          fetchAttendance();
-        }
+        serverToday = yyyy + "-" + mm + "-" + dd;
 
         document.getElementById("btnLoad").addEventListener("click", fetchAttendance);
         document.getElementById("btnExportCsv").addEventListener("click", exportCsv);
@@ -419,11 +560,32 @@
         });
         document.getElementById("btnSaveManual").addEventListener("click", saveManualPunch);
 
+        els.mStaffSelect.addEventListener("change", function () {
+          const bid = els.mStaffSelect.value;
+          const found = staffList.find(function (s) { return s.biometricId === bid; });
+          if (found) {
+            els.mBiometricId.value = found.biometricId;
+            els.mLecturer.value = found.fullName;
+            els.mDesignation.value = found.designation || "";
+          }
+        });
+
+        els.mBiometricId.addEventListener("input", function () {
+          const bid = normalizeMobile(els.mBiometricId.value);
+          const found = staffList.find(function (s) { return s.biometricId === bid; });
+          if (found) {
+            els.mLecturer.value = found.fullName;
+            els.mDesignation.value = found.designation || "";
+            els.mStaffSelect.value = found.biometricId;
+          }
+        });
+
         els.lecturerFilter.addEventListener("input", renderAll);
         els.month.addEventListener("change", fetchAttendance);
-
         els.tabDaily.addEventListener("click", function () { switchTab("daily"); });
         els.tabMonthly.addEventListener("click", function () { switchTab("monthly"); });
+
+        fetchAttendance();
       }
 
       function switchTab(name) {
@@ -434,47 +596,58 @@
         els.viewMonthly.style.display = isDaily ? "none" : "block";
       }
 
-      function getScriptUrl() {
-        const url = (els.scriptUrl.value || "").trim();
-        if (url) localStorage.setItem(STORAGE_KEY_URL, url);
-        return url;
-      }
-
       async function fetchAttendance() {
-        const url = getScriptUrl();
-        if (!url) {
-          setStatus("Please paste your Google Apps Script Web App URL (/exec) first.", true);
-          return;
-        }
-
         const monthVal = els.month.value || "";
-        const query = url + (url.includes("?") ? "&" : "?") + "action=list" +
-          (monthVal ? "&month=" + encodeURIComponent(monthVal) : "");
+        const query = ATTENDANCE_API_URL + "?action=list" +
+          (monthVal ? "&month=" + encodeURIComponent(monthVal) : "") +
+          "&_t=" + Date.now();
 
-        setStatus("Fetching attendance records from Google Sheets...");
-
+        setStatus("Loading attendance records…");
         try {
-          const resp = await fetch(query, { method: "GET" });
+          const resp = await fetch(query, { method: "GET", cache: "no-store" });
           const json = await resp.json();
           if (json.status !== "ok") {
-            setStatus("Error from Apps Script: " + (json.message || "Unknown error"), true);
+            setStatus("Unable to load attendance: " + (json.message || "Please verify backend setup."), true);
             return;
           }
           allRecords = Array.isArray(json.records) ? json.records : [];
+          staffList = Array.isArray(json.staff) ? json.staff.filter(function (s) { return s.active !== false; }) : [];
+          if (json.today) serverToday = json.today;
+          todayRecords = Array.isArray(json.todayRecords)
+            ? json.todayRecords
+            : allRecords.filter(function (r) { return r.date === serverToday; });
+
+          populateStaffDropdown();
           els.reportSubtitle.textContent =
-            "Staff Attendance Register — " + (monthVal || "All Months") + " (Official Timing: 9:00 AM)";
-          setStatus("Loaded " + allRecords.length + " attendance record(s) from Google Sheet.");
+            "Staff Attendance Dashboard & Register — " + (monthVal || "All Months") + " (Official Timing: 9:00 AM)";
+          setStatus("Showing " + staffList.length + " registered staff · " + allRecords.length + " attendance record(s) for " + (monthVal || "all months") + ".");
           renderAll();
         } catch (err) {
-          setStatus("Failed to connect to Apps Script URL. Check deployment access ('Anyone'). Error: " + err.message, true);
+          setStatus("Could not connect to attendance server. Please try again.", true);
         }
+      }
+
+      function populateStaffDropdown() {
+        const cur = els.mStaffSelect.value;
+        let html = '<option value="">-- Choose Registered Staff --</option>';
+        staffList.forEach(function (s) {
+          html += '<option value="' + escapeHtml(s.biometricId) + '">' +
+            escapeHtml(s.fullName) + ' (' + escapeHtml(s.biometricId) + ')' +
+            (s.designation ? ' — ' + escapeHtml(s.designation) : '') + '</option>';
+        });
+        els.mStaffSelect.innerHTML = html;
+        if (cur) els.mStaffSelect.value = cur;
       }
 
       function getFilteredRecords() {
         const q = (els.lecturerFilter.value || "").trim().toLowerCase();
         if (!q) return allRecords;
         return allRecords.filter(function (r) {
-          return (r.lecturerName || "").toLowerCase().includes(q);
+          return (
+            String(r.biometricId || "").toLowerCase().includes(q) ||
+            String(r.lecturerName || "").toLowerCase().includes(q) ||
+            String(r.designation || "").toLowerCase().includes(q)
+          );
         });
       }
 
@@ -486,15 +659,109 @@
         return m + " min";
       }
 
-      function isPartTime(name) {
-        return PART_TIME_LECTURERS.includes((name || "").trim().toLowerCase());
+      function isPartTime(name, staffType) {
+        if (String(staffType || "").toLowerCase() === "part-time") return true;
+        return FALLBACK_PART_TIME.includes(String(name || "").trim().toLowerCase());
       }
 
       function renderAll() {
+        renderAdminDashboard();
         const records = getFilteredRecords();
         renderSummaryStrip(records);
         renderDailyTable(records);
         renderMonthlyTable(records);
+      }
+
+      function renderAdminDashboard() {
+        els.dashTodayLabel.textContent = "Today: " + (serverToday || "--");
+        const todayMapByBid = {};
+        const todayMapByName = {};
+        todayRecords.forEach(function (r) {
+          if (r.biometricId) todayMapByBid[r.biometricId] = r;
+          if (r.lecturerName) todayMapByName[r.lecturerName.toLowerCase()] = r;
+        });
+
+        // Combine registered staff + any unregistered punch today
+        const rows = [];
+        const matchedKeys = new Set();
+
+        staffList.forEach(function (s) {
+          const rec = todayMapByBid[s.biometricId] || todayMapByName[(s.fullName || "").toLowerCase()] || null;
+          if (rec) matchedKeys.add(rec.recordKey);
+          rows.push({
+            biometricId: s.biometricId,
+            fullName: s.fullName,
+            designation: s.designation || "",
+            staffType: s.staffType || "Full-Time",
+            rec: rec
+          });
+        });
+
+        todayRecords.forEach(function (r) {
+          if (!matchedKeys.has(r.recordKey)) {
+            rows.push({
+              biometricId: r.biometricId || "—",
+              fullName: r.lecturerName || "Unregistered Staff",
+              designation: r.designation || "—",
+              staffType: r.staffType || "Full-Time",
+              rec: r
+            });
+          }
+        });
+
+        const totalStaff = staffList.length || rows.length;
+        let present = 0, onTime = 0, late = 0, absent = 0;
+        rows.forEach(function (item) {
+          if (item.rec && item.rec.firstIn) {
+            present++;
+            if (Number(item.rec.lateMinutes || 0) > 0) late++;
+            else onTime++;
+          } else {
+            absent++;
+          }
+        });
+
+        els.kpiTotalStaff.textContent = totalStaff;
+        els.kpiPresentToday.textContent = present;
+        els.kpiPresentPct.textContent = totalStaff ? Math.round((present / totalStaff) * 100) + "% attendance today" : "Add staff in Settings";
+        els.kpiOnTimeToday.textContent = onTime;
+        els.kpiLateToday.textContent = late;
+        els.kpiAbsentToday.textContent = absent;
+
+        const q = (els.lecturerFilter.value || "").trim().toLowerCase();
+        const filteredRows = q ? rows.filter(function (x) {
+          return (
+            String(x.biometricId || "").toLowerCase().includes(q) ||
+            String(x.fullName || "").toLowerCase().includes(q) ||
+            String(x.designation || "").toLowerCase().includes(q)
+          );
+        }) : rows;
+
+        if (!filteredRows.length) {
+          els.todayDashTbody.innerHTML = '<tr><td colspan="8" class="center">No staff registered yet. Add Staff Mobile Numbers (Biometric IDs), Names &amp; Designations in Settings → Staff Management.</td></tr>';
+          return;
+        }
+
+        els.todayDashTbody.innerHTML = filteredRows.map(function (item, idx) {
+          const r = item.rec;
+          const hasIn = Boolean(r && r.firstIn);
+          const lateMins = hasIn ? Number(r.lateMinutes || 0) : 0;
+          const lateCell = !hasIn ? "--" : (lateMins > 0 ? '<span class="late-text">' + formatMinutes(lateMins) + '</span>' : '<span class="ontime-text">On Time</span>');
+          const statusBadge = !hasIn
+            ? '<span class="badge badge-absent">Absent</span>'
+            : (lateMins > 0 ? '<span class="badge badge-late">Late</span>' : '<span class="badge badge-ontime">On Time</span>');
+
+          return '<tr>' +
+            '<td class="center">' + (idx + 1) + '</td>' +
+            '<td><strong>' + escapeHtml(item.biometricId || "--") + '</strong></td>' +
+            '<td><strong>' + escapeHtml(item.fullName) + '</strong></td>' +
+            '<td>' + escapeHtml(item.designation || "—") + '</td>' +
+            '<td class="center">' + escapeHtml(hasIn ? r.firstIn : "--") + '</td>' +
+            '<td class="center">' + escapeHtml(hasIn ? (r.lastOut || "On Campus") : "--") + '</td>' +
+            '<td class="center">' + lateCell + '</td>' +
+            '<td class="center">' + statusBadge + '</td>' +
+          '</tr>';
+        }).join("");
       }
 
       function renderSummaryStrip(records) {
@@ -502,34 +769,36 @@
           els.summaryStrip.style.display = "none";
           return;
         }
-        const uniqueLecturers = new Set(records.map(function (r) { return r.lecturerName; })).size;
-        const lateCount = records.filter(function (r) { return (r.lateMinutes || 0) > 0; }).length;
+        const uniqueIds = new Set(records.map(function (r) { return r.biometricId || r.lecturerName; })).size;
+        const lateCount = records.filter(function (r) { return Number(r.lateMinutes || 0) > 0; }).length;
         const onTimeCount = records.length - lateCount;
+        const pct = Math.round((onTimeCount / records.length) * 100);
 
         els.summaryStrip.style.display = "flex";
         els.summaryStrip.innerHTML =
-          '<div class="summary-item"><strong>Total Records:</strong> ' + records.length + '</div>' +
-          '<div class="summary-item"><strong>Lecturers:</strong> ' + uniqueLecturers + '</div>' +
+          '<div class="summary-item"><strong>Month Records:</strong> ' + records.length + '</div>' +
+          '<div class="summary-item"><strong>Staff Recorded:</strong> ' + uniqueIds + '</div>' +
           '<div class="summary-item"><strong>On-Time Punches:</strong> <span class="ontime-text">' + onTimeCount + '</span></div>' +
-          '<div class="summary-item"><strong>Late Punches (&gt; 9:00 AM):</strong> <span class="late-text">' + lateCount + '</span></div>';
+          '<div class="summary-item"><strong>Late Punches:</strong> <span class="late-text">' + lateCount + '</span></div>' +
+          '<div class="summary-item"><strong>Punctuality:</strong> <strong>' + pct + '%</strong></div>';
       }
 
       function renderDailyTable(records) {
         if (!records.length) {
-          els.dailyTbody.innerHTML = '<tr><td colspan="8" class="center">No attendance records found for this filter.</td></tr>';
+          els.dailyTbody.innerHTML = '<tr><td colspan="10" class="center">No attendance records found for this month.</td></tr>';
           return;
         }
-
         els.dailyTbody.innerHTML = records.map(function (r, idx) {
           const lateMins = Number(r.lateMinutes || 0);
           const lateCell = lateMins > 0
             ? '<span class="late-text">' + formatMinutes(lateMins) + '</span>'
             : '<span class="ontime-text">On Time</span>';
-
           return '<tr>' +
             '<td class="center">' + (idx + 1) + '</td>' +
             '<td>' + escapeHtml(r.date) + '</td>' +
-            '<td>' + escapeHtml(r.lecturerName) + '</td>' +
+            '<td><strong>' + escapeHtml(r.biometricId || "—") + '</strong></td>' +
+            '<td><strong>' + escapeHtml(r.lecturerName) + '</strong></td>' +
+            '<td>' + escapeHtml(r.designation || "—") + '</td>' +
             '<td class="center">' + escapeHtml(r.firstIn || "--") + '</td>' +
             '<td class="center">' + escapeHtml(r.lastOut || "--") + '</td>' +
             '<td class="center">' + lateCell + '</td>' +
@@ -544,49 +813,46 @@
 
       function renderMonthlyTable(records) {
         if (!records.length) {
-          els.monthlyTbody.innerHTML = '<tr><td colspan="6" class="center">No attendance records found.</td></tr>';
+          els.monthlyTbody.innerHTML = '<tr><td colspan="8" class="center">No monthly attendance records found.</td></tr>';
           return;
         }
-
         const map = {};
         records.forEach(function (r) {
-          const name = r.lecturerName || "Unknown";
-          if (!map[name]) {
-            map[name] = { name: name, days: 0, lateDays: 0, onTimeDays: 0, totalLateMin: 0 };
+          const key = r.biometricId || (r.lecturerName || "Unknown").toLowerCase();
+          if (!map[key]) {
+            map[key] = {
+              biometricId: r.biometricId || "—",
+              name: r.lecturerName || "Unknown",
+              designation: r.designation || "—",
+              staffType: r.staffType || "Full-Time",
+              days: 0, lateDays: 0, onTimeDays: 0, totalLateMin: 0
+            };
           }
-          map[name].days += 1;
+          map[key].days += 1;
           const lm = Number(r.lateMinutes || 0);
           if (lm > 0) {
-            map[name].lateDays += 1;
-            map[name].totalLateMin += lm;
+            map[key].lateDays += 1;
+            map[key].totalLateMin += lm;
           } else {
-            map[name].onTimeDays += 1;
+            map[key].onTimeDays += 1;
           }
         });
 
-        const fullTime = [];
-        const partTime = [];
+        const fullTime = [], partTime = [];
         Object.values(map).forEach(function (item) {
-          if (isPartTime(item.name)) partTime.push(item);
+          if (isPartTime(item.name, item.staffType)) partTime.push(item);
           else fullTime.push(item);
         });
 
-        // Sort in decreasing order of total late minutes
         fullTime.sort(function (a, b) { return b.totalLateMin - a.totalLateMin || a.name.localeCompare(b.name); });
         partTime.sort(function (a, b) { return b.totalLateMin - a.totalLateMin || a.name.localeCompare(b.name); });
 
         let html = "";
-        fullTime.forEach(function (item, idx) {
-          html += renderSummaryRow(idx + 1, item);
-        });
-
+        fullTime.forEach(function (item, idx) { html += renderSummaryRow(idx + 1, item); });
         if (partTime.length) {
-          html += '<tr class="section-row"><td colspan="6">Part Time Lecturers</td></tr>';
-          partTime.forEach(function (item, idx) {
-            html += renderSummaryRow(idx + 1, item);
-          });
+          html += '<tr class="section-row"><td colspan="8">Part Time Lecturers</td></tr>';
+          partTime.forEach(function (item, idx) { html += renderSummaryRow(idx + 1, item); });
         }
-
         els.monthlyTbody.innerHTML = html;
       }
 
@@ -596,7 +862,9 @@
           : '<span class="ontime-text">0 min</span>';
         return '<tr>' +
           '<td class="center">' + sl + '</td>' +
-          '<td>' + escapeHtml(item.name) + '</td>' +
+          '<td><strong>' + escapeHtml(item.biometricId) + '</strong></td>' +
+          '<td><strong>' + escapeHtml(item.name) + '</strong></td>' +
+          '<td>' + escapeHtml(item.designation || "—") + '</td>' +
           '<td class="num">' + item.days + '</td>' +
           '<td class="num">' + item.onTimeDays + '</td>' +
           '<td class="num">' + item.lateDays + '</td>' +
@@ -607,9 +875,12 @@
       window.__editPunch = function (idx) {
         const rec = getFilteredRecords()[idx];
         if (!rec) return;
-        els.manualTitle.textContent = "Edit Attendance Punch — " + rec.lecturerName + " (" + rec.date + ")";
+        els.manualTitle.textContent = "Edit Punch — " + rec.lecturerName + " (" + rec.date + ")";
         els.mDate.value = rec.date;
-        els.mLecturer.value = rec.lecturerName;
+        els.mBiometricId.value = rec.biometricId || "";
+        els.mLecturer.value = rec.lecturerName || "";
+        els.mDesignation.value = rec.designation || "";
+        els.mStaffSelect.value = rec.biometricId || "";
         els.mFirstIn.value = normalizeTimeForInput(rec.firstIn);
         els.mLastOut.value = normalizeTimeForInput(rec.lastOut);
         els.manualBox.style.display = "block";
@@ -621,12 +892,9 @@
         if (!rec) return;
         if (!confirm("Delete attendance record for " + rec.lecturerName + " on " + rec.date + "?")) return;
 
-        const url = getScriptUrl();
-        if (!url) return;
-
-        setStatus("Deleting record...");
+        setStatus("Deleting attendance record…");
         try {
-          const resp = await fetch(url, {
+          const resp = await fetch(ATTENDANCE_API_URL, {
             method: "POST",
             headers: { "Content-Type": "text/plain;charset=utf-8" },
             body: JSON.stringify({ action: "delete", recordKey: rec.recordKey })
@@ -636,39 +904,38 @@
             setStatus("Record deleted.");
             fetchAttendance();
           } else {
-            setStatus("Delete response: " + JSON.stringify(json), true);
+            setStatus("Could not delete record.", true);
           }
         } catch (err) {
-          setStatus("Delete failed: " + err.message, true);
+          setStatus("Delete failed. Please try again.", true);
         }
       };
 
       async function saveManualPunch() {
-        const url = getScriptUrl();
-        if (!url) {
-          setStatus("Please enter your Apps Script URL first.", true);
-          return;
-        }
         const date = els.mDate.value.trim();
+        const biometricId = normalizeMobile(els.mBiometricId.value);
         const lecturerName = els.mLecturer.value.trim();
+        const designation = els.mDesignation.value.trim();
         const firstIn = normalizeTimeForSheet(els.mFirstIn.value);
         const lastOut = normalizeTimeForSheet(els.mLastOut.value);
 
-        if (!date || !lecturerName) {
-          setStatus("Date and Lecturer Name are required.", true);
+        if (!date || (!biometricId && !lecturerName)) {
+          setStatus("Date and Biometric ID (10-digit Mobile Number) are required.", true);
           return;
         }
 
-        setStatus("Saving record to Google Sheet...");
+        setStatus("Saving attendance record…");
         try {
-          const resp = await fetch(url, {
+          const resp = await fetch(ATTENDANCE_API_URL, {
             method: "POST",
             headers: { "Content-Type": "text/plain;charset=utf-8" },
             body: JSON.stringify({
               action: "upsert",
-              recordKey: date + "|" + lecturerName,
+              recordKey: date + "|" + (biometricId || lecturerName),
               date: date,
+              biometricId: biometricId,
               lecturerName: lecturerName,
+              designation: designation,
               firstIn: firstIn,
               lastOut: lastOut,
               inCoords: "MANUAL_ADMIN",
@@ -679,13 +946,13 @@
           const json = await resp.json();
           if (json.status === "created" || json.status === "updated") {
             els.manualBox.style.display = "none";
-            setStatus("Saved (" + json.status + ") to Google Sheet.");
+            setStatus("Attendance record saved.");
             fetchAttendance();
           } else {
-            setStatus("Save error: " + JSON.stringify(json), true);
+            setStatus("Save error: " + (json.message || "Unable to save."), true);
           }
         } catch (err) {
-          setStatus("Save failed: " + err.message, true);
+          setStatus("Save failed. Please check connection.", true);
         }
       }
 
@@ -695,11 +962,11 @@
           setStatus("No records to export.", true);
           return;
         }
-        const rows = [["Date", "Lecturer Name", "First IN", "Last OUT", "Late Minutes", "Status"]];
+        const rows = [["Date", "Biometric ID (Mobile)", "Full Name", "Designation", "First IN", "Last OUT", "Late Minutes", "Status"]];
         records.forEach(function (r) {
-          rows.push([r.date, r.lecturerName, r.firstIn, r.lastOut, r.lateMinutes || 0, r.status]);
+          rows.push([r.date, r.biometricId || "", r.lecturerName, r.designation || "", r.firstIn, r.lastOut, r.lateMinutes || 0, r.status]);
         });
-        const csv = rows.map(function (row) {
+        const csv = "\ufeff" + rows.map(function (row) {
           return row.map(function (cell) {
             return '"' + String(cell == null ? "" : cell).replace(/"/g, '""') + '"';
           }).join(",");
@@ -728,7 +995,7 @@
       }
 
       function setStatus(msg, isError) {
-        els.statusLine.innerHTML = msg;
+        els.statusLine.textContent = msg;
         els.statusLine.style.color = isError ? "#8b0000" : "#111111";
       }
 
