@@ -20,7 +20,7 @@
     }
 
     .page-wrap {
-      max-width: 1220px;
+      max-width: 1280px;
       margin: 0 auto;
     }
 
@@ -45,9 +45,15 @@
     }
 
     .college-header .subtitle {
-      font-size: 15.5px;
+      font-size: 15px;
       font-weight: bold;
       color: #111111;
+    }
+
+    .college-header .timing-note {
+      font-size: 13.5px;
+      color: #444444;
+      margin-top: 3px;
     }
 
     .toolbar {
@@ -111,12 +117,12 @@
       border-color: #8b0000;
       color: #8b0000;
       padding: 4px 8px;
-      font-size: 14px;
+      font-size: 13.5px;
     }
 
     .btn-small {
       padding: 4px 8px;
-      font-size: 14px;
+      font-size: 13.5px;
     }
 
     .status-line {
@@ -125,6 +131,27 @@
       border: 1px solid #cccccc;
       background: #fafafa;
       margin-bottom: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .gps-pill {
+      font-size: 13px;
+      font-weight: bold;
+      padding: 3px 10px;
+      border-radius: 2px;
+      border: 1px solid #a5d6a7;
+      background: #e8f5e9;
+      color: #1b5e20;
+    }
+
+    .gps-pill.unset {
+      border-color: #ffcc80;
+      background: #fff3e0;
+      color: #9a5b00;
     }
 
     /* Admin Attendance Dashboard Section */
@@ -154,7 +181,7 @@
 
     .kpi-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
       gap: 10px;
       margin-bottom: 14px;
     }
@@ -166,38 +193,39 @@
       padding: 10px 12px;
     }
 
-    .kpi-card.green { border-top-color: #1b5e20; }
-    .kpi-card.amber { border-top-color: #9a5b00; }
-    .kpi-card.red   { border-top-color: #8b0000; }
-    .kpi-card.gold  { border-top-color: #b45309; }
+    .kpi-card.green  { border-top-color: #1b5e20; }
+    .kpi-card.amber  { border-top-color: #9a5b00; }
+    .kpi-card.purple { border-top-color: #6b21a8; }
+    .kpi-card.red    { border-top-color: #8b0000; }
 
     .kpi-card .kpi-label {
-      font-size: 13px;
+      font-size: 12.5px;
       color: #444444;
       font-weight: bold;
       text-transform: uppercase;
     }
 
     .kpi-card .kpi-val {
-      font-size: 26px;
+      font-size: 25px;
       font-weight: bold;
       color: #1b365d;
       margin: 2px 0;
     }
 
-    .kpi-card.green .kpi-val { color: #1b5e20; }
-    .kpi-card.amber .kpi-val { color: #9a5b00; }
-    .kpi-card.red   .kpi-val { color: #8b0000; }
+    .kpi-card.green  .kpi-val { color: #1b5e20; }
+    .kpi-card.amber  .kpi-val { color: #9a5b00; }
+    .kpi-card.purple .kpi-val { color: #6b21a8; }
+    .kpi-card.red    .kpi-val { color: #8b0000; }
 
     .kpi-card .kpi-sub {
-      font-size: 13px;
+      font-size: 12.5px;
       color: #555555;
     }
 
     .badge {
       display: inline-block;
       padding: 2px 8px;
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: bold;
       border-radius: 2px;
       border: 1px solid transparent;
@@ -205,6 +233,7 @@
 
     .badge-ontime { background: #e8f5e9; color: #1b5e20; border-color: #a5d6a7; }
     .badge-late   { background: #fff3e0; color: #9a5b00; border-color: #ffcc80; }
+    .badge-early  { background: #f3e8ff; color: #6b21a8; border-color: #d8b4fe; }
     .badge-absent { background: #ffebee; color: #8b0000; border-color: #ef9a9a; }
 
     .view-tabs {
@@ -235,12 +264,12 @@
       width: 100%;
       border-collapse: collapse;
       margin-bottom: 16px;
-      font-size: 15px;
+      font-size: 14.5px;
     }
 
     th, td {
       border: 1px solid #888888;
-      padding: 7px 10px;
+      padding: 7px 9px;
       text-align: left;
     }
 
@@ -255,7 +284,8 @@
     .num { text-align: right; }
     .center { text-align: center; }
 
-    .late-text { color: #8b0000; font-weight: bold; }
+    .late-text   { color: #8b0000; font-weight: bold; }
+    .early-text  { color: #6b21a8; font-weight: bold; }
     .ontime-text { color: #1b5e20; font-weight: bold; }
 
     .section-row td {
@@ -288,22 +318,22 @@
     .summary-strip {
       display: flex;
       flex-wrap: wrap;
-      gap: 12px;
+      gap: 10px;
       margin-bottom: 12px;
-      font-size: 15px;
+      font-size: 14.5px;
     }
 
     .summary-item {
       border: 1px solid #bdbdbd;
-      padding: 6px 12px;
+      padding: 6px 11px;
       background: #ffffff;
     }
 
     @media print {
       @page { size: A4 landscape; margin: 10mm; }
       .no-print { display: none !important; }
-      body { padding: 0; font-size: 13px; }
-      table { font-size: 13px; }
+      body { padding: 0; font-size: 12.5px; }
+      table { font-size: 12.5px; }
     }
   </style>
 </head>
@@ -312,10 +342,11 @@
     <div class="college-header">
       <div class="society">DECCAN EDUCATION SOCIETY (R.)</div>
       <h1>PRAGATHI P.U. COLLEGE, GURUMATKAL (KY0434)</h1>
-      <div class="subtitle" id="reportSubtitle">Staff Attendance Dashboard &amp; Register (Biometric ID: Mobile Number · Official Timing: 9:00 AM)</div>
+      <div class="subtitle" id="reportSubtitle">Staff Attendance Dashboard &amp; Register (Biometric ID: Mobile Number)</div>
+      <div class="timing-note">Official College Timing: <strong>9:00 AM – 5:00 PM</strong> &nbsp;|&nbsp; App Punch Window: Morning IN <strong>6:00 AM – 11:00 AM</strong> · Evening OUT <strong>Before 7:00 PM</strong></div>
     </div>
 
-    <!-- Clean Controls Toolbar (NO Web App URL shown) -->
+    <!-- Clean Controls Toolbar -->
     <div class="toolbar no-print">
       <div class="field">
         <label for="monthInput">Select Month</label>
@@ -331,9 +362,9 @@
       <button class="btn" id="btnPrint">Print A4</button>
     </div>
 
-    <!-- Manual Add / Edit Punch Box -->
+    <!-- Manual Add / Edit Punch Box (Admin Override) -->
     <div class="manual-box no-print" id="manualBox">
-      <h3 id="manualTitle">Add / Correct Attendance Punch</h3>
+      <h3 id="manualTitle">Add / Correct Attendance Punch (Admin Override)</h3>
       <div class="manual-grid">
         <div class="field">
           <label for="mDate">Date</label>
@@ -349,11 +380,11 @@
           <label for="mBiometricId">Biometric ID (Mobile No.) *</label>
           <input type="tel" id="mBiometricId" maxlength="10" placeholder="10-digit mobile" />
         </div>
-        <div class="field" style="min-width: 185px;">
+        <div class="field" style="min-width: 180px;">
           <label for="mLecturer">Full Name</label>
           <input type="text" id="mLecturer" placeholder="Auto-filled from Staff List" />
         </div>
-        <div class="field" style="min-width: 165px;">
+        <div class="field" style="min-width: 160px;">
           <label for="mDesignation">Designation</label>
           <input type="text" id="mDesignation" placeholder="Auto-filled" />
         </div>
@@ -370,8 +401,9 @@
       </div>
     </div>
 
-    <div class="status-line no-print" id="statusLine">
-      Loading staff attendance dashboard…
+    <div class="status-line no-print">
+      <span id="statusLine">Loading staff attendance dashboard…</span>
+      <span id="gpsPill" class="gps-pill unset">Campus GPS: Checking…</span>
     </div>
 
     <!-- =========================================================
@@ -387,7 +419,7 @@
         <div class="kpi-card">
           <div class="kpi-label">Registered Staff</div>
           <div class="kpi-val" id="kpiTotalStaff">0</div>
-          <div class="kpi-sub">Managed in Settings → Staff Management</div>
+          <div class="kpi-sub">Settings → Staff Management</div>
         </div>
         <div class="kpi-card green">
           <div class="kpi-label">Present Today</div>
@@ -404,6 +436,11 @@
           <div class="kpi-val" id="kpiLateToday">0</div>
           <div class="kpi-sub">First IN &gt; 9:00 AM</div>
         </div>
+        <div class="kpi-card purple">
+          <div class="kpi-label">Early Leaving Today</div>
+          <div class="kpi-val" id="kpiEarlyToday">0</div>
+          <div class="kpi-sub">Last OUT &lt; 5:00 PM</div>
+        </div>
         <div class="kpi-card red">
           <div class="kpi-label">Absent / Not Punched</div>
           <div class="kpi-val" id="kpiAbsentToday">0</div>
@@ -417,18 +454,19 @@
       <table>
         <thead>
           <tr>
-            <th class="center" style="width:46px;">Sl.</th>
-            <th style="width:130px;">Biometric ID (Mobile)</th>
+            <th class="center" style="width:42px;">Sl.</th>
+            <th style="width:120px;">Biometric ID</th>
             <th>Full Name</th>
             <th>Designation</th>
-            <th class="center" style="width:105px;">First IN</th>
-            <th class="center" style="width:105px;">Last OUT</th>
-            <th class="center" style="width:115px;">Late (&gt; 9:00 AM)</th>
-            <th class="center" style="width:110px;">Today Status</th>
+            <th class="center" style="width:96px;">First IN</th>
+            <th class="center" style="width:96px;">Last OUT</th>
+            <th class="center" style="width:108px;">Late (&gt; 9:00 AM)</th>
+            <th class="center" style="width:118px;">Early Leaving (&lt; 5:00 PM)</th>
+            <th class="center" style="width:116px;">Today Status</th>
           </tr>
         </thead>
         <tbody id="todayDashTbody">
-          <tr><td colspan="8" class="center">Loading today's staff status…</td></tr>
+          <tr><td colspan="9" class="center">Loading today's staff status…</td></tr>
         </tbody>
       </table>
     </div>
@@ -448,20 +486,21 @@
       <table>
         <thead>
           <tr>
-            <th class="center" style="width: 46px;">Sl.</th>
-            <th style="width: 110px;">Date</th>
-            <th style="width: 125px;">Biometric ID</th>
+            <th class="center" style="width: 42px;">Sl.</th>
+            <th style="width: 102px;">Date</th>
+            <th style="width: 118px;">Biometric ID</th>
             <th>Full Name</th>
             <th>Designation</th>
-            <th class="center" style="width: 100px;">First IN</th>
-            <th class="center" style="width: 100px;">Last OUT</th>
-            <th class="center" style="width: 115px;">Late (&gt; 9:00 AM)</th>
-            <th class="center" style="width: 95px;">Status</th>
-            <th class="center no-print" style="width: 130px;">Actions</th>
+            <th class="center" style="width: 92px;">First IN</th>
+            <th class="center" style="width: 92px;">Last OUT</th>
+            <th class="center" style="width: 102px;">Late (&gt; 9:00 AM)</th>
+            <th class="center" style="width: 112px;">Early Leaving (&lt; 5:00 PM)</th>
+            <th class="center" style="width: 108px;">Status</th>
+            <th class="center no-print" style="width: 122px;">Actions</th>
           </tr>
         </thead>
         <tbody id="dailyTbody">
-          <tr><td colspan="10" class="center">Loading attendance register…</td></tr>
+          <tr><td colspan="11" class="center">Loading attendance register…</td></tr>
         </tbody>
       </table>
     </div>
@@ -471,18 +510,20 @@
       <table>
         <thead>
           <tr>
-            <th class="center" style="width: 46px;">Sl.</th>
-            <th style="width: 125px;">Biometric ID</th>
+            <th class="center" style="width: 42px;">Sl.</th>
+            <th style="width: 118px;">Biometric ID</th>
             <th>Full Name</th>
             <th>Designation</th>
-            <th class="num" style="width: 110px;">Days Present</th>
-            <th class="num" style="width: 110px;">On-Time Days</th>
-            <th class="num" style="width: 100px;">Late Days</th>
-            <th class="num" style="width: 140px;">Total Late Time</th>
+            <th class="num" style="width: 92px;">Days Present</th>
+            <th class="num" style="width: 95px;">On-Time Days</th>
+            <th class="num" style="width: 85px;">Late Days</th>
+            <th class="num" style="width: 118px;">Total Late Time</th>
+            <th class="num" style="width: 95px;">Early Out Days</th>
+            <th class="num" style="width: 128px;">Total Early Leaving</th>
           </tr>
         </thead>
         <tbody id="monthlyTbody">
-          <tr><td colspan="8" class="center">Loading monthly summary…</td></tr>
+          <tr><td colspan="10" class="center">Loading monthly summary…</td></tr>
         </tbody>
       </table>
     </div>
@@ -492,7 +533,6 @@
     (function () {
       "use strict";
 
-      // Integrated backend endpoint (hidden from UI)
       const ATTENDANCE_API_URL = "https://script.google.com/macros/s/AKfycbzx5jA-pT7gvM1O8IbncsHbbiDUysATtbBuhHzVj8kIys2ne4nG5G10mkT2pxMdZ6Q/exec";
       const FALLBACK_PART_TIME = ["balgopal krishna", "madiha taskeen", "madiha taskin"];
 
@@ -505,6 +545,7 @@
         month: document.getElementById("monthInput"),
         lecturerFilter: document.getElementById("lecturerFilter"),
         statusLine: document.getElementById("statusLine"),
+        gpsPill: document.getElementById("gpsPill"),
         summaryStrip: document.getElementById("summaryStrip"),
         reportSubtitle: document.getElementById("reportSubtitle"),
         dashTodayLabel: document.getElementById("dashTodayLabel"),
@@ -513,6 +554,7 @@
         kpiPresentPct: document.getElementById("kpiPresentPct"),
         kpiOnTimeToday: document.getElementById("kpiOnTimeToday"),
         kpiLateToday: document.getElementById("kpiLateToday"),
+        kpiEarlyToday: document.getElementById("kpiEarlyToday"),
         kpiAbsentToday: document.getElementById("kpiAbsentToday"),
         todayDashTbody: document.getElementById("todayDashTbody"),
         dailyTbody: document.getElementById("dailyTbody"),
@@ -539,6 +581,36 @@
         return d;
       }
 
+      function parseMinutes(timeStr) {
+        if (!timeStr) return -1;
+        const p = String(timeStr).trim().split(":");
+        if (p.length < 2) return -1;
+        const h = parseInt(p[0], 10);
+        const m = parseInt(p[1], 10);
+        if (isNaN(h) || isNaN(m)) return -1;
+        return h * 60 + m;
+      }
+
+      function calcEarlyLeaveMinutes(rec) {
+        if (rec && typeof rec.earlyLeaveMinutes === "number" && !isNaN(rec.earlyLeaveMinutes)) {
+          return rec.earlyLeaveMinutes;
+        }
+        const mins = parseMinutes(rec && rec.lastOut);
+        if (mins < 0) return 0;
+        const diff = (17 * 60) - mins;
+        return diff > 0 ? diff : 0;
+      }
+
+      function calcLateMinutes(rec) {
+        if (rec && typeof rec.lateMinutes === "number" && !isNaN(rec.lateMinutes)) {
+          return rec.lateMinutes;
+        }
+        const mins = parseMinutes(rec && rec.firstIn);
+        if (mins < 0) return 0;
+        const diff = mins - (9 * 60);
+        return diff > 0 ? diff : 0;
+      }
+
       function init() {
         const now = new Date();
         const yyyy = now.getFullYear();
@@ -552,7 +624,7 @@
         document.getElementById("btnExportCsv").addEventListener("click", exportCsv);
         document.getElementById("btnPrint").addEventListener("click", function () { window.print(); });
         document.getElementById("btnToggleManual").addEventListener("click", function () {
-          els.manualTitle.textContent = "Add / Correct Attendance Punch";
+          els.manualTitle.textContent = "Add / Correct Attendance Punch (Admin Override)";
           els.manualBox.style.display = els.manualBox.style.display === "block" ? "none" : "block";
         });
         document.getElementById("btnCancelManual").addEventListener("click", function () {
@@ -617,9 +689,20 @@
             ? json.todayRecords
             : allRecords.filter(function (r) { return r.date === serverToday; });
 
+          if (json.campusConfig && json.campusConfig.configured) {
+            els.gpsPill.className = "gps-pill";
+            els.gpsPill.textContent = "Campus GPS Locked (" +
+              Number(json.campusConfig.lat).toFixed(5) + ", " +
+              Number(json.campusConfig.lng).toFixed(5) + " · " +
+              (json.campusConfig.radiusMeters || 120) + " m)";
+          } else {
+            els.gpsPill.className = "gps-pill unset";
+            els.gpsPill.textContent = "Campus GPS Not Set (Configure in Settings → Campus GPS)";
+          }
+
           populateStaffDropdown();
           els.reportSubtitle.textContent =
-            "Staff Attendance Dashboard & Register — " + (monthVal || "All Months") + " (Official Timing: 9:00 AM)";
+            "Staff Attendance Dashboard & Register — " + (monthVal || "All Months");
           setStatus("Showing " + staffList.length + " registered staff · " + allRecords.length + " attendance record(s) for " + (monthVal || "all months") + ".");
           renderAll();
         } catch (err) {
@@ -651,8 +734,8 @@
         });
       }
 
-      function formatMinutes(mins) {
-        if (!mins || mins <= 0) return "On Time";
+      function formatDuration(mins, zeroText) {
+        if (!mins || mins <= 0) return zeroText;
         const h = Math.floor(mins / 60);
         const m = mins % 60;
         if (h > 0) return h + "h " + m + "m";
@@ -681,7 +764,6 @@
           if (r.lecturerName) todayMapByName[r.lecturerName.toLowerCase()] = r;
         });
 
-        // Combine registered staff + any unregistered punch today
         const rows = [];
         const matchedKeys = new Set();
 
@@ -710,12 +792,13 @@
         });
 
         const totalStaff = staffList.length || rows.length;
-        let present = 0, onTime = 0, late = 0, absent = 0;
+        let present = 0, onTime = 0, late = 0, earlyOut = 0, absent = 0;
         rows.forEach(function (item) {
           if (item.rec && item.rec.firstIn) {
             present++;
-            if (Number(item.rec.lateMinutes || 0) > 0) late++;
+            if (calcLateMinutes(item.rec) > 0) late++;
             else onTime++;
+            if (calcEarlyLeaveMinutes(item.rec) > 0) earlyOut++;
           } else {
             absent++;
           }
@@ -726,6 +809,7 @@
         els.kpiPresentPct.textContent = totalStaff ? Math.round((present / totalStaff) * 100) + "% attendance today" : "Add staff in Settings";
         els.kpiOnTimeToday.textContent = onTime;
         els.kpiLateToday.textContent = late;
+        els.kpiEarlyToday.textContent = earlyOut;
         els.kpiAbsentToday.textContent = absent;
 
         const q = (els.lecturerFilter.value || "").trim().toLowerCase();
@@ -738,18 +822,27 @@
         }) : rows;
 
         if (!filteredRows.length) {
-          els.todayDashTbody.innerHTML = '<tr><td colspan="8" class="center">No staff registered yet. Add Staff Mobile Numbers (Biometric IDs), Names &amp; Designations in Settings → Staff Management.</td></tr>';
+          els.todayDashTbody.innerHTML = '<tr><td colspan="9" class="center">No staff registered yet. Add Staff Mobile Numbers (Biometric IDs), Names &amp; Designations in Settings → Staff Management.</td></tr>';
           return;
         }
 
         els.todayDashTbody.innerHTML = filteredRows.map(function (item, idx) {
           const r = item.rec;
           const hasIn = Boolean(r && r.firstIn);
-          const lateMins = hasIn ? Number(r.lateMinutes || 0) : 0;
-          const lateCell = !hasIn ? "--" : (lateMins > 0 ? '<span class="late-text">' + formatMinutes(lateMins) + '</span>' : '<span class="ontime-text">On Time</span>');
-          const statusBadge = !hasIn
-            ? '<span class="badge badge-absent">Absent</span>'
-            : (lateMins > 0 ? '<span class="badge badge-late">Late</span>' : '<span class="badge badge-ontime">On Time</span>');
+          const hasOut = Boolean(r && r.lastOut);
+          const lateMins = hasIn ? calcLateMinutes(r) : 0;
+          const earlyMins = hasOut ? calcEarlyLeaveMinutes(r) : 0;
+
+          const lateCell = !hasIn ? "--" : (lateMins > 0 ? '<span class="late-text">' + formatDuration(lateMins, "On Time") + '</span>' : '<span class="ontime-text">On Time</span>');
+          const earlyCell = !hasIn ? "--" : (!hasOut ? "On Campus" : (earlyMins > 0 ? '<span class="early-text">' + formatDuration(earlyMins, "Full Time") + '</span>' : '<span class="ontime-text">Full Time</span>'));
+
+          let statusBadge = '<span class="badge badge-absent">Absent</span>';
+          if (hasIn) {
+            if (lateMins > 0 && earlyMins > 0) statusBadge = '<span class="badge badge-late">Late &amp; Early Out</span>';
+            else if (lateMins > 0) statusBadge = '<span class="badge badge-late">Late</span>';
+            else if (earlyMins > 0) statusBadge = '<span class="badge badge-early">Early Out</span>';
+            else statusBadge = '<span class="badge badge-ontime">On Time</span>';
+          }
 
           return '<tr>' +
             '<td class="center">' + (idx + 1) + '</td>' +
@@ -759,6 +852,7 @@
             '<td class="center">' + escapeHtml(hasIn ? r.firstIn : "--") + '</td>' +
             '<td class="center">' + escapeHtml(hasIn ? (r.lastOut || "On Campus") : "--") + '</td>' +
             '<td class="center">' + lateCell + '</td>' +
+            '<td class="center">' + earlyCell + '</td>' +
             '<td class="center">' + statusBadge + '</td>' +
           '</tr>';
         }).join("");
@@ -770,7 +864,8 @@
           return;
         }
         const uniqueIds = new Set(records.map(function (r) { return r.biometricId || r.lecturerName; })).size;
-        const lateCount = records.filter(function (r) { return Number(r.lateMinutes || 0) > 0; }).length;
+        const lateCount = records.filter(function (r) { return calcLateMinutes(r) > 0; }).length;
+        const earlyCount = records.filter(function (r) { return calcEarlyLeaveMinutes(r) > 0; }).length;
         const onTimeCount = records.length - lateCount;
         const pct = Math.round((onTimeCount / records.length) * 100);
 
@@ -778,21 +873,30 @@
         els.summaryStrip.innerHTML =
           '<div class="summary-item"><strong>Month Records:</strong> ' + records.length + '</div>' +
           '<div class="summary-item"><strong>Staff Recorded:</strong> ' + uniqueIds + '</div>' +
-          '<div class="summary-item"><strong>On-Time Punches:</strong> <span class="ontime-text">' + onTimeCount + '</span></div>' +
-          '<div class="summary-item"><strong>Late Punches:</strong> <span class="late-text">' + lateCount + '</span></div>' +
+          '<div class="summary-item"><strong>On-Time IN:</strong> <span class="ontime-text">' + onTimeCount + '</span></div>' +
+          '<div class="summary-item"><strong>Late IN:</strong> <span class="late-text">' + lateCount + '</span></div>' +
+          '<div class="summary-item"><strong>Early Leaving (&lt;5 PM):</strong> <span class="early-text">' + earlyCount + '</span></div>' +
           '<div class="summary-item"><strong>Punctuality:</strong> <strong>' + pct + '%</strong></div>';
       }
 
       function renderDailyTable(records) {
         if (!records.length) {
-          els.dailyTbody.innerHTML = '<tr><td colspan="10" class="center">No attendance records found for this month.</td></tr>';
+          els.dailyTbody.innerHTML = '<tr><td colspan="11" class="center">No attendance records found for this month.</td></tr>';
           return;
         }
         els.dailyTbody.innerHTML = records.map(function (r, idx) {
-          const lateMins = Number(r.lateMinutes || 0);
+          const lateMins = calcLateMinutes(r);
+          const earlyMins = calcEarlyLeaveMinutes(r);
           const lateCell = lateMins > 0
-            ? '<span class="late-text">' + formatMinutes(lateMins) + '</span>'
+            ? '<span class="late-text">' + formatDuration(lateMins, "On Time") + '</span>'
             : '<span class="ontime-text">On Time</span>';
+          const earlyCell = !r.lastOut
+            ? '--'
+            : (earlyMins > 0
+              ? '<span class="early-text">' + formatDuration(earlyMins, "Full Time") + '</span>'
+              : '<span class="ontime-text">Full Time</span>');
+
+          const statusLabel = r.status || (lateMins > 0 && earlyMins > 0 ? "Late & Early Out" : (lateMins > 0 ? "Late" : (earlyMins > 0 ? "Early Out" : "On Time")));
           return '<tr>' +
             '<td class="center">' + (idx + 1) + '</td>' +
             '<td>' + escapeHtml(r.date) + '</td>' +
@@ -802,7 +906,8 @@
             '<td class="center">' + escapeHtml(r.firstIn || "--") + '</td>' +
             '<td class="center">' + escapeHtml(r.lastOut || "--") + '</td>' +
             '<td class="center">' + lateCell + '</td>' +
-            '<td class="center">' + escapeHtml(r.status || "") + '</td>' +
+            '<td class="center">' + earlyCell + '</td>' +
+            '<td class="center">' + escapeHtml(statusLabel) + '</td>' +
             '<td class="center no-print">' +
               '<button class="btn btn-small" onclick="window.__editPunch(' + idx + ')">Edit</button> ' +
               '<button class="btn btn-danger" onclick="window.__deletePunch(' + idx + ')">Delete</button>' +
@@ -813,7 +918,7 @@
 
       function renderMonthlyTable(records) {
         if (!records.length) {
-          els.monthlyTbody.innerHTML = '<tr><td colspan="8" class="center">No monthly attendance records found.</td></tr>';
+          els.monthlyTbody.innerHTML = '<tr><td colspan="10" class="center">No monthly attendance records found.</td></tr>';
           return;
         }
         const map = {};
@@ -825,16 +930,22 @@
               name: r.lecturerName || "Unknown",
               designation: r.designation || "—",
               staffType: r.staffType || "Full-Time",
-              days: 0, lateDays: 0, onTimeDays: 0, totalLateMin: 0
+              days: 0, lateDays: 0, onTimeDays: 0, totalLateMin: 0,
+              earlyOutDays: 0, totalEarlyMin: 0
             };
           }
           map[key].days += 1;
-          const lm = Number(r.lateMinutes || 0);
+          const lm = calcLateMinutes(r);
+          const em = calcEarlyLeaveMinutes(r);
           if (lm > 0) {
             map[key].lateDays += 1;
             map[key].totalLateMin += lm;
           } else {
             map[key].onTimeDays += 1;
+          }
+          if (em > 0) {
+            map[key].earlyOutDays += 1;
+            map[key].totalEarlyMin += em;
           }
         });
 
@@ -844,13 +955,13 @@
           else fullTime.push(item);
         });
 
-        fullTime.sort(function (a, b) { return b.totalLateMin - a.totalLateMin || a.name.localeCompare(b.name); });
-        partTime.sort(function (a, b) { return b.totalLateMin - a.totalLateMin || a.name.localeCompare(b.name); });
+        fullTime.sort(function (a, b) { return (b.totalLateMin + b.totalEarlyMin) - (a.totalLateMin + a.totalEarlyMin) || a.name.localeCompare(b.name); });
+        partTime.sort(function (a, b) { return (b.totalLateMin + b.totalEarlyMin) - (a.totalLateMin + a.totalEarlyMin) || a.name.localeCompare(b.name); });
 
         let html = "";
         fullTime.forEach(function (item, idx) { html += renderSummaryRow(idx + 1, item); });
         if (partTime.length) {
-          html += '<tr class="section-row"><td colspan="8">Part Time Lecturers</td></tr>';
+          html += '<tr class="section-row"><td colspan="10">Part Time Lecturers</td></tr>';
           partTime.forEach(function (item, idx) { html += renderSummaryRow(idx + 1, item); });
         }
         els.monthlyTbody.innerHTML = html;
@@ -858,7 +969,10 @@
 
       function renderSummaryRow(sl, item) {
         const lateLabel = item.totalLateMin > 0
-          ? '<span class="late-text">' + formatMinutes(item.totalLateMin) + '</span>'
+          ? '<span class="late-text">' + formatDuration(item.totalLateMin, "0 min") + '</span>'
+          : '<span class="ontime-text">0 min</span>';
+        const earlyLabel = item.totalEarlyMin > 0
+          ? '<span class="early-text">' + formatDuration(item.totalEarlyMin, "0 min") + '</span>'
           : '<span class="ontime-text">0 min</span>';
         return '<tr>' +
           '<td class="center">' + sl + '</td>' +
@@ -869,6 +983,8 @@
           '<td class="num">' + item.onTimeDays + '</td>' +
           '<td class="num">' + item.lateDays + '</td>' +
           '<td class="num">' + lateLabel + '</td>' +
+          '<td class="num">' + item.earlyOutDays + '</td>' +
+          '<td class="num">' + earlyLabel + '</td>' +
         '</tr>';
       }
 
@@ -962,9 +1078,9 @@
           setStatus("No records to export.", true);
           return;
         }
-        const rows = [["Date", "Biometric ID (Mobile)", "Full Name", "Designation", "First IN", "Last OUT", "Late Minutes", "Status"]];
+        const rows = [["Date", "Biometric ID (Mobile)", "Full Name", "Designation", "First IN", "Last OUT", "Late Minutes (>9 AM)", "Early Leaving Minutes (<5 PM)", "Status"]];
         records.forEach(function (r) {
-          rows.push([r.date, r.biometricId || "", r.lecturerName, r.designation || "", r.firstIn, r.lastOut, r.lateMinutes || 0, r.status]);
+          rows.push([r.date, r.biometricId || "", r.lecturerName, r.designation || "", r.firstIn, r.lastOut, calcLateMinutes(r), calcEarlyLeaveMinutes(r), r.status]);
         });
         const csv = "\ufeff" + rows.map(function (row) {
           return row.map(function (cell) {

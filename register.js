@@ -1462,6 +1462,44 @@ async function settingsMasterDbView(){
  </div>` : "";
 
 
+
+ const campusGpsCardHtml = isAdmin() ? `
+ <div class="card" style="background:#fff;padding:18px;margin-bottom:18px;border-top:4px solid #0e9f48;">
+  <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:8px;">
+   <div>
+    <h3 style="margin:0;color:var(--navy);">📍 Campus GPS &amp; Geofence Control (Admin Only — Synced to Attendance App)</h3>
+    <div id="campusGpsInfo" style="font-size:12.5px;font-weight:700;color:var(--mut);margin-top:3px;">⏳ Loading saved Campus GPS configuration…</div>
+   </div>
+   <div style="display:flex;gap:8px;flex-wrap:wrap;">
+    <button type="button" class="btn b4 sm" id="campusGpsCaptureBtn">📡 Use My Current GPS</button>
+    <a class="btn b4 sm" id="campusGpsMapLink" href="https://maps.google.com/?q=16.8667,77.3889" target="_blank" rel="noopener">🗺️ Verify on Map</a>
+    <button type="button" class="btn b3 sm" style="background:#0e9f48" id="campusGpsSaveBtn">💾 Save Campus Geofence</button>
+   </div>
+  </div>
+  <p style="margin:0 0 10px;font-size:12.5px;color:#475569;line-height:1.5;">
+   Set the official college GPS coordinates and geofence radius here. The <b>Pragathi Attendance Android App</b> automatically downloads and locks this Campus GPS (staff cannot edit it in the app). Official timing: <b>9:00 AM – 5:00 PM</b> · Morning IN window: <b>6:00 AM – 11:00 AM</b> · Evening OUT: <b>Before 7:00 PM</b>.
+  </p>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:10px;align-items:end;">
+   <div>
+    <label style="display:block;font-size:11.5px;font-weight:700;color:#334155;margin-bottom:3px;">Campus Latitude *</label>
+    <input id="campusLatInp" type="text" placeholder="e.g. 16.866700" style="width:100%;padding:7px 9px;border:1.5px solid #cbd5e1;border-radius:6px;font-size:13.5px;font-weight:700;">
+   </div>
+   <div>
+    <label style="display:block;font-size:11.5px;font-weight:700;color:#334155;margin-bottom:3px;">Campus Longitude *</label>
+    <input id="campusLngInp" type="text" placeholder="e.g. 77.388900" style="width:100%;padding:7px 9px;border:1.5px solid #cbd5e1;border-radius:6px;font-size:13.5px;font-weight:700;">
+   </div>
+   <div>
+    <label style="display:block;font-size:11.5px;font-weight:700;color:#334155;margin-bottom:3px;">Geofence Radius (Meters)</label>
+    <input id="campusRadInp" type="number" min="30" max="2000" value="120" style="width:100%;padding:7px 9px;border:1.5px solid #cbd5e1;border-radius:6px;font-size:13.5px;font-weight:700;">
+   </div>
+   <div>
+    <label style="display:block;font-size:11.5px;font-weight:700;color:#334155;margin-bottom:3px;">Paste Google Maps Coordinates</label>
+    <input id="campusQuickPaste" type="text" placeholder="e.g. 16.8667, 77.3889" style="width:100%;padding:7px 9px;border:1.5px solid #cbd5e1;border-radius:6px;font-size:13px;">
+   </div>
+  </div>
+  <div id="campusGpsStatus" style="margin-top:8px;font-size:12.5px;font-weight:700;"></div>
+ </div>` : "";
+
  const staffMgmtCardHtml = isAdmin() ? `
  <div class="card" style="background:#fff;padding:18px;margin-bottom:18px;border-top:4px solid #1b365d;">
   <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:8px;">
@@ -1518,7 +1556,7 @@ async function settingsMasterDbView(){
   : "Permanent Academic-Year Master Student Database (2026–27)";
 
  app.innerHTML=tabs("settings")+hd(pageTitle,`<button class="btn b3 sm" style="background:#0e9f48" id="setMdbSaveBtn">💾 Save &amp; Update Permanent DB</button> <button class="btn b4 sm" id="setMdbReloadBtn">🔄 Reload</button>`)+
- adminControlCardHtml + staffMgmtCardHtml + `
+ adminControlCardHtml + campusGpsCardHtml + staffMgmtCardHtml + `
  <div class="card" style="background:#fff;padding:16px;">
   <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:10px;">
    <div>
@@ -2131,6 +2169,100 @@ async function settingsMasterDbView(){
    renderStaffDir();
   };
   loadStaffDir();
+
+  // ---- Admin-ONLY Campus GPS & Geofence Control Logic ----
+  const updateMapLink=()=>{
+   const lat=$("#campusLatInp").value.trim(), lng=$("#campusLngInp").value.trim();
+   if(lat&&lng)$("#campusGpsMapLink").href=`https://maps.google.com/?q=${encodeURIComponent(lat+","+lng)}`;
+  };
+  const loadCampusGps=async()=>{
+   $("#campusGpsInfo").textContent="⏳ Loading saved Campus GPS configuration…";
+   try{
+    const r=await fetch(`${ATTENDANCE_API_URL}?action=getConfig&_t=${Date.now()}`,{cache:"no-store"});
+    const d=await r.json();
+    if(d&&d.status==="ok"&&d.campusConfig){
+     const c=d.campusConfig;
+     $("#campusLatInp").value=c.lat!=null?Number(c.lat).toFixed(6):"";
+     $("#campusLngInp").value=c.lng!=null?Number(c.lng).toFixed(6):"";
+     $("#campusRadInp").value=c.radiusMeters||120;
+     updateMapLink();
+     $("#campusGpsInfo").innerHTML=c.configured
+      ? `✅ <b>Campus GPS Locked:</b> ${Number(c.lat).toFixed(6)}, ${Number(c.lng).toFixed(6)} · Radius: <b>${c.radiusMeters||120} m</b>${c.updatedAt?" · Updated: "+esc(c.updatedAt):""}`
+      : "⚠️ Campus GPS not saved yet. Stand on campus and click 📡 Use My Current GPS (or paste coordinates) and Save.";
+    }else{
+     $("#campusGpsInfo").textContent="⚠️ Deploy Attendance backend v3 to activate Admin Campus GPS sync.";
+    }
+   }catch(e){
+    $("#campusGpsInfo").textContent="⚠️ Unable to load Campus GPS settings.";
+   }
+  };
+
+  $("#campusLatInp").oninput=updateMapLink;
+  $("#campusLngInp").oninput=updateMapLink;
+  $("#campusQuickPaste").oninput=e=>{
+   const m=String(e.target.value||"").match(/(-?\d+(?:\.\d+)?)\s*[,;\s]\s*(-?\d+(?:\.\d+)?)/);
+   if(m){
+    $("#campusLatInp").value=Number(m[1]).toFixed(6);
+    $("#campusLngInp").value=Number(m[2]).toFixed(6);
+    updateMapLink();
+    $("#campusGpsStatus").style.color="#1d4ed8";
+    $("#campusGpsStatus").textContent="📍 Coordinates parsed — verify on map and click 💾 Save Campus Geofence.";
+   }
+  };
+
+  $("#campusGpsCaptureBtn").onclick=()=>{
+   const st=$("#campusGpsStatus");
+   if(!navigator.geolocation){
+    st.style.color="#dc2626";st.textContent="❌ Browser does not support GPS. Paste coordinates from Google Maps instead.";
+    return;
+   }
+   st.style.color="#1d4ed8";st.textContent="📡 Capturing high-accuracy GPS location…";
+   navigator.geolocation.getCurrentPosition(
+    pos=>{
+     $("#campusLatInp").value=pos.coords.latitude.toFixed(6);
+     $("#campusLngInp").value=pos.coords.longitude.toFixed(6);
+     updateMapLink();
+     st.style.color="#15803d";
+     st.textContent=`✅ Captured GPS (±${Math.round(pos.coords.accuracy)} m accuracy). Click 💾 Save Campus Geofence to lock it for all staff.`;
+    },
+    err=>{
+     st.style.color="#dc2626";
+     st.textContent="❌ Could not get GPS ("+err.message+"). Allow Location permission or paste coordinates from Google Maps.";
+    },
+    {enableHighAccuracy:true,timeout:15000,maximumAge:0}
+   );
+  };
+
+  $("#campusGpsSaveBtn").onclick=async()=>{
+   const btn=$("#campusGpsSaveBtn"), st=$("#campusGpsStatus");
+   const lat=parseFloat($("#campusLatInp").value.trim());
+   const lng=parseFloat($("#campusLngInp").value.trim());
+   const rad=parseInt($("#campusRadInp").value.trim(),10)||120;
+   if(isNaN(lat)||isNaN(lng)||lat<-90||lat>90||lng<-180||lng>180){
+    st.style.color="#dc2626";st.textContent="⚠️ Enter valid Campus Latitude and Longitude.";
+    return;
+   }
+   btn.disabled=true;btn.textContent="⏳ Saving…";st.style.color="#1d4ed8";st.textContent="Saving Campus Geofence…";
+   try{
+    const resp=await fetch(ATTENDANCE_API_URL,{
+     method:"POST",
+     headers:{"Content-Type":"text/plain;charset=utf-8"},
+     body:JSON.stringify({action:"saveConfig",lat,lng,radiusMeters:rad})
+    });
+    const j=await resp.json();
+    if(!resp.ok||j.status!=="ok")throw new Error((j&&j.message)||"Save failed");
+    const c=j.campusConfig;
+    $("#campusGpsInfo").innerHTML=`✅ <b>Campus GPS Locked:</b> ${Number(c.lat).toFixed(6)}, ${Number(c.lng).toFixed(6)} · Radius: <b>${c.radiusMeters} m</b> · Updated: ${esc(c.updatedAt||"")}`;
+    st.style.color="#15803d";
+    st.textContent="✅ Campus Geofence saved! All installed Attendance Apps will lock to this campus location automatically.";
+   }catch(err){
+    st.style.color="#dc2626";st.textContent="❌ "+err.message;
+   }finally{
+    btn.disabled=false;btn.textContent="💾 Save Campus Geofence";
+   }
+  };
+  loadCampusGps();
+
 
  }
 
