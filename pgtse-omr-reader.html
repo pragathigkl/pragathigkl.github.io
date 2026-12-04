@@ -1,1909 +1,1640 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="robots" content="noindex">
-<title>PGTSE-2027 OMR Evaluation &amp; Generator · Pragathi P.U. College, Gurumatkal</title>
-<link rel="icon" type="image/png" href="favicon.png">
-<link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;600;700;900&family=Libre+Baskerville:wght@700&display=swap" rel="stylesheet">
-<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js" defer></script>
-<script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js" defer></script>
-<style>
-:root{--navy:#0b2a5b;--navy2:#071c3f;--maroon:#8e1b2e;--gold:#f2b705;--green:#15803d;--ink:#1c2233;--mut:#5b6478;--line:#dfe3ec;--bg:#f5f6fa}
-*{box-sizing:border-box}
-body{margin:0;font:14.5px/1.55 "Lato","Segoe UI",Tahoma,Arial,sans-serif;color:var(--ink);background:var(--bg);padding-bottom:96px}
-.topbar{background:linear-gradient(120deg,var(--navy2),var(--navy));color:#fff;padding:14px 20px;border-bottom:4px solid var(--gold);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}
-.topbar h1{margin:0;font:700 20px/1.2 "Times New Roman",Times,Georgia,serif;letter-spacing:.4px}
-.topbar small{display:block;color:#fde047;font-size:12.5px;margin-top:2px}
-.wrap{max-width:1360px;margin:0 auto;padding:16px 18px}
-.btn{display:inline-flex;align-items:center;gap:6px;border:0;border-radius:6px;padding:9px 15px;font:700 13.5px/1.2 inherit;cursor:pointer;text-decoration:none;transition:.15s}
-.btn:disabled{opacity:.55;cursor:not-allowed}
-.b-navy{background:var(--navy);color:#fff}.b-navy:hover{background:#123b7a}
-.b-maroon{background:var(--maroon);color:#fff}.b-maroon:hover{background:#a82037}
-.b-green{background:var(--green);color:#fff}.b-green:hover{background:#166534}
-.b-gold{background:var(--gold);color:var(--navy2)}.b-gold:hover{background:#e0a800}
-.b-out{background:#fff;color:var(--navy);border:1.5px solid #c3cde0}.b-out:hover{background:#eef3fb}
-.b-red-out{background:#fff;color:#b91c1c;border:1.5px solid #fecaca}.b-red-out:hover{background:#fef2f2}
-.btn.sm{padding:6px 11px;font-size:12.5px}
-.card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:16px 18px;box-shadow:0 2px 8px rgba(0,0,0,.04);margin-bottom:16px}
-.toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:14px}
-.toolbar-grp{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.dropzone{border:2.5px dashed #8fa5cc;border-radius:12px;background:#f8fbff;padding:24px 18px;text-align:center;cursor:pointer;transition:.18s}
-.dropzone:hover,.dropzone.drag{border-color:var(--navy);background:#ebf2ff}
-.dropzone h3{margin:6px 0 4px;color:var(--navy);font-size:17px}
-.dropzone p{margin:0;color:var(--mut);font-size:13.5px}
-.kpi-row{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin:14px 0}
-.kpi{background:#fff;border:1px solid var(--line);border-top:3.5px solid var(--navy);border-radius:8px;padding:10px 12px;text-align:center}
-.kpi.amber{border-top-color:#d97706}.kpi.blue{border-top-color:#2563eb}.kpi.green{border-top-color:var(--green)}.kpi.red{border-top-color:#dc2626}
-.kpi b{display:block;font-size:22px;color:var(--navy);line-height:1.15}
-.kpi.amber b{color:#b45309}.kpi.blue b{color:#1d4ed8}.kpi.green b{color:var(--green)}.kpi.red b{color:#b91c1c}
-.kpi span{font-size:11.5px;font-weight:700;text-transform:uppercase;color:var(--mut);letter-spacing:.3px}
-.filter-pills{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px;align-items:center}
-.fpill{border:1px solid #cbd5e1;background:#fff;color:var(--ink);border-radius:20px;padding:5px 13px;font:700 12.5px inherit;cursor:pointer}
-.fpill.on{background:var(--navy);color:#fff;border-color:var(--navy)}
-.scroll{overflow-x:auto}
-table{width:100%;border-collapse:collapse;font-size:13.2px;background:#fff}
-th,td{padding:8px 10px;border:1px solid var(--line);text-align:left;vertical-align:middle}
-th{background:var(--navy);color:#fff;font-size:12px;text-transform:uppercase;letter-spacing:.3px;white-space:nowrap}
-td.c,th.c{text-align:center}
-tr:nth-child(even) td{background:#fafbfd}
-tr:hover td{background:#fff9e6}
-.badge{display:inline-block;padding:3px 9px;border-radius:14px;font-size:11.5px;font-weight:700;white-space:nowrap}
-.bg-wait{background:#e2e8f0;color:#334155}
-.bg-read{background:#dbeafe;color:#1d4ed8}
-.bg-rev{background:#fef3c7;color:#92400e;border:1px solid #fcd34d}
-.bg-upq{background:#e0e7ff;color:#3730a3}
-.bg-done{background:#dcfce7;color:#166534;border:1px solid #86efac}
-.bg-err{background:#fee2e2;color:#991b1b;border:1px solid #fca5a5}
-.cfg-banner{background:#eef4ff;border:1px solid #c7d7f7;border-radius:8px;padding:9px 14px;font-size:12.8px;color:var(--navy);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:14px}
-
-/* Bottom-Right Floating Corner Status Widget */
-#cornerStatus{position:fixed;right:16px;bottom:14px;z-index:9000;width:320px;max-width:calc(100vw - 24px);background:#0c2047;color:#fff;border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.35);border:2px solid var(--gold);overflow:hidden;font-size:12.5px}
-.cs-hdr{display:flex;align-items:center;justify-content:space-between;padding:8px 12px;background:#071530;font-weight:700;color:var(--gold);cursor:pointer}
-.cs-body{padding:10px 12px;display:flex;flex-direction:column;gap:8px}
-.cs-body.collapsed{display:none}
-.cs-row{display:flex;flex-direction:column;gap:3px}
-.cs-line{display:flex;justify-content:space-between;align-items:center;gap:6px}
-.cs-bar{height:6px;background:#1e3a6d;border-radius:4px;overflow:hidden}
-.cs-fill{height:100%;border-radius:4px;transition:width .25s}
-.cs-fill.read{background:#38bdf8}.cs-fill.up{background:#4ade80}
-.cs-sub{font-size:11px;color:#cbd5e1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-
-/* Modals (Review & Settings) */
-.modal{position:fixed;inset:0;z-index:9500;background:rgba(7,20,45,.82);display:none;overflow:auto;padding:12px}
-.modal.open{display:block}
-.mbox{background:#f5f7fc;max-width:1320px;margin:0 auto;border-radius:12px;overflow:hidden;box-shadow:0 20px 50px rgba(0,0,0,.45);border:2px solid var(--navy)}
-.mhdr{background:var(--navy);color:#fff;padding:11px 18px;display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:3px solid var(--gold)}
-.mhdr h2{margin:0;font-size:16px}
-.mbody{padding:14px 16px}
-.strip-box{background:#fff;border:1px solid #cbd5e1;border-radius:8px;padding:6px;margin-bottom:12px;text-align:center}
-.strip-box img{max-width:100%;max-height:165px;margin:0 auto;display:block;border-radius:4px}
-.rev-grid{display:grid;grid-template-columns:460px 1fr;gap:14px;align-items:start}
-.omr-viewer{background:#334155;border-radius:8px;padding:8px;max-height:660px;overflow:auto;text-align:center}
-.omr-viewer img{width:100%;height:auto;border-radius:4px;cursor:zoom-in}
-.omr-viewer img.zoomed{width:950px;max-width:none;cursor:zoom-out}
-.rev-form{background:#fff;border:1px solid var(--line);border-radius:8px;padding:12px 14px}
-.fgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px}
-.fgrid .full{grid-column:1/-1}
-.fgrid label{display:block;font-size:11.5px;font-weight:700;color:var(--navy);text-transform:uppercase;margin-bottom:2px}
-.fgrid input,.fgrid select,.fgrid textarea{width:100%;padding:7px 9px;border:1.5px solid #cbd5e1;border-radius:6px;font:700 13.5px Consolas,monospace;color:var(--ink)}
-.fgrid input:focus{outline:none;border-color:var(--navy);background:#f0f6ff}
-.ans-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:4px 10px;margin-top:8px;background:#f8fafc;border:1px solid var(--line);border-radius:6px;padding:8px}
-.ans-col{display:flex;flex-direction:column;gap:3px}
-.ans-cell{display:flex;align-items:center;justify-content:space-between;gap:4px;font:700 12px Consolas,monospace}
-.ans-cell span{width:24px;text-align:right;color:var(--navy)}
-.ans-cell input{width:34px;padding:2px 0;text-align:center;border:1.5px solid #cbd5e1;border-radius:4px;font:700 12.5px Consolas,monospace;text-transform:uppercase}
-.ans-cell input.ok{background:#dcfce7;border-color:#16a34a;color:#14532d}
-.ans-cell input.bad{background:#fee2e2;border-color:#dc2626;color:#991b1b}
-.ans-cell input.blk{background:#fef9c3;border-color:#ca8a04;color:#854d0e}
-.score-bar{background:#e8f0fe;border:1.5px solid #93c5fd;border-radius:8px;padding:9px 12px;margin:10px 0;font-weight:700;color:var(--navy);font-size:13.5px}
-.ocr-note{font-size:12px;color:var(--maroon);margin:6px 0;font-weight:700}
-.sbox{max-width:740px}
-.sgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.sgrid .full{grid-column:1/-1}
-.sgrid label{display:block;font-size:12px;font-weight:700;color:var(--navy);margin-bottom:4px}
-.sgrid input,.sgrid select,.sgrid textarea{width:100%;padding:8px 10px;border:1.5px solid #cbd5e1;border-radius:6px;font:600 13px inherit}
-@media(max-width:980px){.kpi-row{grid-template-columns:repeat(2,1fr)}.rev-grid{grid-template-columns:1fr}.ans-grid{grid-template-columns:repeat(2,1fr)}}
-@media(max-width:600px){.fgrid,.sgrid{grid-template-columns:1fr}}
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PGTSE – 2027 OMR Sheet Generator &amp; Reader (All 20 Sets: V1-A to V5-D) — Pragathi P.U. College</title>
+  <style>
+    :root {
+      --navy: #0b2a5b;
+      --maroon: #7a1224;
+      --gold: #c99a1e;
+      --green: #15803d;
+      --amber: #b45309;
+      --red: #b91c1c;
+      --line: #cbd5e1;
+      --bg: #f4f6fa;
+    }
+    * { box-sizing: border-box; font-family: "Times New Roman", Times, Georgia, serif; }
+    body { margin: 0; background: var(--bg); color: #111827; font-size: 15px; }
+    .hdr {
+      background: var(--navy); color: #fff; padding: 12px 18px;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+      border-bottom: 3px solid var(--gold);
+    }
+    .hdr-left { display: flex; align-items: center; gap: 12px; }
+    .hdr-left img { width: 46px; height: 46px; border-radius: 50%; background: #fff; padding: 2px; }
+    .hdr h1 { margin: 0; font-size: 19px; letter-spacing: 0.3px; }
+    .hdr small { color: #dbeafe; font-size: 12.5px; display: block; }
+    .nav {
+      display: flex; gap: 6px; padding: 10px 18px 0; background: #fff;
+      border-bottom: 2px solid var(--navy); flex-wrap: wrap;
+    }
+    .nav button {
+      border: 1px solid var(--line); border-bottom: none; background: #eef2f7; color: #1f2937;
+      padding: 8px 16px; font-size: 15px; font-weight: bold; cursor: pointer;
+      border-radius: 6px 6px 0 0;
+    }
+    .nav button.on { background: var(--navy); color: #fff; border-color: var(--navy); }
+    .wrap { max-width: 1340px; margin: 0 auto; padding: 14px 18px 28px; }
+    .card {
+      background: #fff; border: 1px solid var(--line); border-radius: 8px;
+      padding: 14px 16px; margin-bottom: 14px; box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+    }
+    .row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+    .btn {
+      border: 1.5px solid var(--navy); background: #fff; color: var(--navy);
+      padding: 7px 14px; font-size: 14.5px; font-weight: bold; border-radius: 5px;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+    }
+    .btn:hover { background: #eef2ff; }
+    .btn-primary { background: var(--navy); color: #fff; }
+    .btn-primary:hover { background: #081e42; }
+    .btn-green { background: var(--green); border-color: var(--green); color: #fff; }
+    .btn-green:hover { background: #166534; }
+    .btn-danger { border-color: var(--red); color: var(--red); background: #fff; }
+    .btn-danger:hover { background: #fef2f2; }
+    .btn-sm { padding: 4px 9px; font-size: 13px; }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    select, input[type="text"], input[type="number"], input[type="search"] {
+      padding: 7px 10px; border: 1.5px solid #94a3b8; border-radius: 5px;
+      font-size: 14.5px; background: #fff; color: #111;
+    }
+    .kpi-row {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px; margin-bottom: 14px;
+    }
+    .kpi {
+      background: #fff; border: 1px solid var(--line); border-top: 4px solid var(--navy);
+      border-radius: 6px; padding: 10px 12px;
+    }
+    .kpi.green { border-top-color: var(--green); }
+    .kpi.amber { border-top-color: var(--amber); }
+    .kpi.red { border-top-color: var(--red); }
+    .kpi small { display: block; font-size: 12px; color: #475569; font-weight: bold; text-transform: uppercase; }
+    .kpi b { font-size: 23px; color: var(--navy); display: block; margin-top: 2px; }
+    .kpi.green b { color: var(--green); }
+    .kpi.amber b { color: var(--amber); }
+    .kpi.red b { color: var(--red); }
+    .badge {
+      display: inline-block; padding: 2px 8px; border-radius: 12px;
+      font-size: 12px; font-weight: bold; border: 1px solid transparent;
+    }
+    .b-ok { background: #dcfce7; color: #166534; border-color: #86efac; }
+    .b-rev { background: #fef3c7; color: #92400e; border-color: #fcd34d; }
+    .b-err { background: #fee2e2; color: #991b1b; border-color: #fca5a5; }
+    .b-ver { background: #e0e7ff; color: #1e3a8a; border-color: #a5b4fc; }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th, td { border: 1px solid #94a3b8; padding: 6px 8px; text-align: left; }
+    th { background: #e8eef7; color: var(--navy); font-weight: bold; position: sticky; top: 0; z-index: 2; }
+    td.c, th.c { text-align: center; }
+    tr:nth-child(even) td { background: #f8fafc; }
+    .scroll { overflow: auto; max-height: 58vh; border: 1px solid var(--line); border-radius: 6px; }
+    .omr-preview-box {
+      display: flex; justify-content: center; background: #e2e8f0;
+      padding: 16px; border-radius: 8px; overflow: auto;
+    }
+    #omrSheetCanvas {
+      background: #fff; box-shadow: 0 4px 18px rgba(0,0,0,0.18);
+      max-width: 100%; height: auto; width: 760px;
+    }
+    .drop-zone {
+      border: 2px dashed var(--navy); background: #f8fbff; border-radius: 8px;
+      padding: 18px; text-align: center; cursor: pointer; margin-bottom: 12px;
+    }
+    .drop-zone:hover, .drop-zone.drag { background: #e0edff; }
+    .progress-bar {
+      height: 10px; background: #e2e8f0; border-radius: 6px; overflow: hidden; margin-top: 8px;
+    }
+    .progress-bar > div {
+      height: 100%; background: var(--green); width: 0%; transition: width 0.2s;
+    }
+    /* Inspect / Correct Modal */
+    .modal-bg {
+      position: fixed; inset: 0; background: rgba(15,23,42,0.72);
+      display: none; align-items: center; justify-content: center; z-index: 9999; padding: 12px;
+    }
+    .modal-bg.open { display: flex; }
+    .modal {
+      background: #fff; width: min(1240px, 98vw); max-height: 95vh;
+      border-radius: 10px; display: flex; flex-direction: column; overflow: hidden;
+      box-shadow: 0 12px 40px rgba(0,0,0,0.35);
+    }
+    .modal-hdr {
+      background: var(--navy); color: #fff; padding: 10px 16px;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .modal-body {
+      display: grid; grid-template-columns: 1.15fr 1fr; gap: 14px;
+      padding: 14px; overflow: auto; flex: 1;
+    }
+    @media (max-width: 900px) { .modal-body { grid-template-columns: 1fr; } }
+    #inspectCanvas { width: 100%; height: auto; border: 1px solid #94a3b8; background: #fff; }
+    .q-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
+      max-height: 48vh; overflow-y: auto; padding: 6px; border: 1px solid var(--line); border-radius: 6px;
+    }
+    .q-item {
+      display: flex; align-items: center; justify-content: space-between; gap: 4px;
+      border: 1px solid #cbd5e1; border-radius: 4px; padding: 3px 6px; font-size: 13px;
+    }
+    .q-item.ok { background: #f0fdf4; border-color: #86efac; }
+    .q-item.bad { background: #fef2f2; border-color: #fca5a5; }
+    .q-item.blank { background: #fffbeb; border-color: #fcd34d; }
+    .q-item select { padding: 2px 4px; font-size: 12.5px; border-radius: 3px; }
+    .key-pill {
+      display: inline-block; width: 22px; text-align: center; font-weight: bold;
+      border-radius: 3px; background: #e2e8f0; color: #0f172a; font-size: 12px;
+    }
+    body.embed .hdr { display: none; }
+    @media print {
+      @page { size: A4 portrait; margin: 0; }
+      body * { visibility: hidden !important; }
+      #printHost, #printHost * { visibility: visible !important; }
+      #printHost {
+        position: fixed !important; inset: 0 !important;
+        width: 210mm !important; height: 297mm !important;
+        margin: 0 !important; padding: 0 !important; display: block !important;
+      }
+      #printHost img { width: 210mm !important; height: 297mm !important; display: block !important; }
+    }
+  </style>
 </head>
 <body>
-
-<div class="topbar" id="topHdr">
-  <div>
-    <h1>PRAGATHI P.U. COLLEGE, GURUMATKAL (KY0434)</h1>
-    <small>PGTSE-2027 OMR Evaluation Engine · Bulk Background Reader, Review Folder &amp; Async Google Sheets Uploader</small>
-  </div>
-  <div>
-    <a class="btn b-gold sm" href="college-login.html">← Back to College Login</a>
-  </div>
-</div>
-
-<div class="wrap">
-  <!-- Summary Config Strip -->
-  <div class="cfg-banner">
-    <div id="cfgSummary">Loading settings…</div>
-    <div class="toolbar-grp">
-      <button type="button" class="btn b-navy sm" id="btnGenPdf">🖨️ Generate Printable OMR (PDF)</button>
-      <button type="button" class="btn b-out sm" id="btnGenPng">🖼️ OMR PNG</button>
-      <button type="button" class="btn b-gold sm" id="btnSettings">⚙️ OCR &amp; Sheet Settings</button>
-    </div>
-  </div>
-
-  <!-- Step 1: Bulk Upload OMR Images -->
-  <div class="card">
-    <div class="dropzone" id="dropzone">
-      <div style="font-size:34px">📂</div>
-      <h3>Step 1: Bulk Upload Scanned OMR Images (Reads Automatically in Background)</h3>
-      <p>Click here or drag &amp; drop multiple OMR sheet images (<code>.jpg</code>, <code>.jpeg</code>, <code>.png</code>). Bubbles &amp; Gemini Handwriting OCR run automatically in the background and save finished sheets into your <b>Review Folder</b> below.</p>
-      <div style="margin-top:12px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap">
-        <button type="button" class="btn b-maroon" id="btnPickFiles">📂 Select Multiple OMR Images</button>
-        <button type="button" class="btn b-out" id="btnPickFolder">📁 Select Entire OMR Folder</button>
-        <button type="button" class="btn b-out" id="btnSelfTest" title="Generates a filled sample OMR and runs it through the reader">🧪 Test With Sample OMR</button>
-      </div>
-      <input type="file" id="fileInput" accept="image/*" multiple hidden>
-      <input type="file" id="folderInput" accept="image/*" webkitdirectory directory multiple hidden>
-    </div>
-
-    <div class="kpi-row">
-      <div class="kpi"><b id="kTotal">0</b><span>Total Sheets</span></div>
-      <div class="kpi blue"><b id="kReading">0</b><span>Reading in Background</span></div>
-      <div class="kpi amber"><b id="kReview">0</b><span>Ready in Review Folder</span></div>
-      <div class="kpi green"><b id="kUploaded">0</b><span>Uploaded to Sheets</span></div>
-      <div class="kpi red"><b id="kFailed">0</b><span>Upload / Read Errors</span></div>
-    </div>
-  </div>
-
-  <!-- Step 2: Review Folder Queue -->
-  <div class="card">
-    <div class="toolbar">
+  <div class="hdr">
+    <div class="hdr-left">
+      <img id="hdrLogo" alt="Pragathi P.U. College Crest" />
       <div>
-        <h2 style="margin:0;font-size:18px;color:var(--navy)">📁 Step 2: Review Folder (Edit if Needed &amp; Click OK → Uploads to Sheets in Background)</h2>
-        <small style="color:var(--mut)">You can start reviewing completed sheets right away even while remaining OMRs are still being read in the background.</small>
-      </div>
-      <div class="toolbar-grp">
-        <button type="button" class="btn b-green" id="btnReviewNext">👁️ Review Next Pending (<span id="revNextCnt">0</span>)</button>
-        <button type="button" class="btn b-navy sm" id="btnRetryUploads">☁️ Retry Failed Uploads</button>
-        <button type="button" class="btn b-out sm" id="btnExportXlsx">📥 Export Excel (.xlsx)</button>
-        <button type="button" class="btn b-out sm" id="btnExportCsv">📥 CSV</button>
-        <button type="button" class="btn b-red-out sm" id="btnClearUploaded">🗑️ Clear Uploaded</button>
+        <h1>PRAGATHI P.U. COLLEGE, GURUMATKAL (KY0434)</h1>
+        <small>PGTSE – 2027 OMR Sheet Generator &amp; Evaluator — Upgraded for All 20 Paper Versions (V1-A to V5-D)</small>
       </div>
     </div>
-
-    <div class="filter-pills" id="filterPills">
-      <button type="button" class="fpill on" data-f="all">All</button>
-      <button type="button" class="fpill" data-f="reading">⏳ Reading</button>
-      <button type="button" class="fpill" data-f="ready_review">🟡 Ready for Review</button>
-      <button type="button" class="fpill" data-f="uploading">☁️ Uploading</button>
-      <button type="button" class="fpill" data-f="uploaded">✅ Uploaded to Sheets</button>
-      <button type="button" class="fpill" data-f="error">⚠️ Errors / Retry</button>
-      <input id="qSearch" type="search" placeholder="🔍 Filter by SATS, Name, File…" style="margin-left:auto;padding:5px 10px;border:1px solid #cbd5e1;border-radius:16px;font-size:13px;min-width:210px">
-    </div>
-
-    <div class="scroll">
-      <table>
-        <thead>
-          <tr>
-            <th class="c">#</th>
-            <th>File</th>
-            <th>SATS No.</th>
-            <th class="c">Ver</th>
-            <th>Student Name</th>
-            <th>Father's Name</th>
-            <th>School Name</th>
-            <th>Date / Contact</th>
-            <th class="c">Score</th>
-            <th>Status</th>
-            <th class="c">Actions</th>
-          </tr>
-        </thead>
-        <tbody id="queueTbody">
-          <tr><td colspan="11" class="c" style="padding:28px;color:var(--mut)">No OMR images uploaded yet. Click <b>Select Multiple OMR Images</b> above to start background reading.</td></tr>
-        </tbody>
-      </table>
-    </div>
+    <span class="badge b-ver" style="font-size:13px;padding:5px 12px;">20 Sets Verified · 60 Questions</span>
   </div>
-</div>
 
-<!-- Always-Visible Bottom-Right Corner Status Box -->
-<div id="cornerStatus">
-  <div class="cs-hdr" id="csToggle">
-    <span>⚡ OMR Background Status</span>
-    <span id="csCaret">▾</span>
+  <div class="nav" id="mainNav">
+    <button data-tab="reader" class="on">📷 Read &amp; Evaluate OMR (20 Sets)</button>
+    <button data-tab="generator">🖨️ OMR Sheet Generator (Version 1–5 + Set A–D)</button>
+    <button data-tab="keys">🔑 Master Answer Keys (All 20 Sets: V1-A – V5-D)</button>
   </div>
-  <div class="cs-body" id="csBody">
-    <div class="cs-row">
-      <div class="cs-line"><span>📖 Read OMRs</span><b id="csReadTxt">Idle (0/0)</b></div>
-      <div class="cs-bar"><div class="cs-fill read" id="csReadBar" style="width:0%"></div></div>
-      <div class="cs-sub" id="csReadSub">Waiting for OMR images…</div>
-    </div>
-    <div class="cs-row">
-      <div class="cs-line"><span>🟡 Review Folder</span><b id="csRevTxt" style="color:#fde047">0 ready</b></div>
-    </div>
-    <div class="cs-row">
-      <div class="cs-line"><span>☁️ Upload to Sheets</span><b id="csUpTxt" style="color:#86efac">Idle (0/0)</b></div>
-      <div class="cs-bar"><div class="cs-fill up" id="csUpBar" style="width:0%"></div></div>
-      <div class="cs-sub" id="csUpSub">Confirm sheets in Review Folder to auto-upload</div>
-    </div>
-  </div>
-</div>
 
-<!-- Review & Edit Modal -->
-<div class="modal" id="reviewModal">
-  <div class="mbox">
-    <div class="mhdr">
-      <h2 id="revTitle">Review OMR Sheet</h2>
-      <div class="toolbar-grp">
-        <button type="button" class="btn b-out sm" id="btnToggleZoom">🔍 Zoom OMR</button>
-        <button type="button" class="btn b-red-out sm" id="btnCloseRev">✕ Close</button>
+  <div class="wrap">
+    <!-- ===============================================================
+         TAB 1: OMR READER & EVALUATOR (ALL 20 VERSIONS V1-A TO V5-D)
+         =============================================================== -->
+    <div id="tab-reader">
+      <div class="kpi-row">
+        <div class="kpi"><small>Total Queued Sheets</small><b id="kpiTotal">0</b></div>
+        <div class="kpi green"><small>Read &amp; Evaluated</small><b id="kpiRead">0</b></div>
+        <div class="kpi amber"><small>Needs Review</small><b id="kpiReview">0</b></div>
+        <div class="kpi green"><small>Uploaded to Cloud</small><b id="kpiUploaded">0</b></div>
+        <div class="kpi red"><small>Upload Errors</small><b id="kpiErrors">0</b></div>
       </div>
-    </div>
-    <div class="mbody">
-      <div class="strip-box">
-        <div style="font-size:11.5px;font-weight:700;color:var(--navy);margin-bottom:4px;text-align:left">Handwritten Candidate Details Strip (As Scanned):</div>
-        <img id="revStripImg" alt="Candidate Details Strip">
-      </div>
-      <div class="rev-grid">
-        <div class="omr-viewer">
-          <img id="revFullImg" alt="Annotated Graded OMR" title="Click to toggle zoom">
+
+      <div class="card">
+        <div class="drop-zone" id="dropZone">
+          <div style="font-size:17px;font-weight:bold;color:var(--navy);">📤 Upload Scanned PGTSE-2027 OMR Sheets (PNG / JPG / Multi-Page PDF)</div>
+          <div style="font-size:13.5px;color:#475569;margin-top:4px;">
+            Automatically reads <b>9-Digit SATS No.</b>, <b>Paper Version (1–5) + Set (A–D) → V1-A to V5-D</b>, and all <b>60 Answers</b> using corner fiducial perspective alignment.
+          </div>
+          <input type="file" id="omrFiles" accept="image/png,image/jpeg,application/pdf" multiple hidden />
         </div>
-        <div class="rev-form">
-          <div class="fgrid">
-            <div><label>SATS No. (9 Digits) *</label><input id="eSats" maxlength="9"></div>
-            <div><label>Paper Version (1–5) *</label>
-              <select id="eVer"><option value="1">Version 1</option><option value="2">Version 2</option><option value="3">Version 3</option><option value="4">Version 4</option><option value="5">Version 5</option></select>
+
+        <div class="row" style="justify-content:space-between;">
+          <div class="row">
+            <label style="font-weight:bold;font-size:13.5px;">Fallback Version/Set:</label>
+            <select id="fallbackVer"></select>
+            <label style="font-weight:bold;font-size:13.5px;margin-left:6px;">Shade Threshold:</label>
+            <input type="number" id="threshInp" value="0.28" step="0.02" min="0.12" max="0.65" style="width:78px;" title="Darkness threshold for shaded bubbles (default 0.28)" />
+            <button class="btn btn-sm" id="btnReEvalAll">🔄 Re-Evaluate All</button>
+          </div>
+          <div class="row">
+            <button class="btn btn-green" id="btnUploadAll">☁️ Upload Confirmed to Cloud</button>
+            <button class="btn btn-primary" id="btnExportCsv">📥 Export Results CSV</button>
+            <button class="btn btn-danger btn-sm" id="btnDeleteSelected">🗑️ Delete Selected</button>
+          </div>
+        </div>
+        <div id="readStatus" style="margin-top:8px;font-weight:bold;font-size:13.5px;color:var(--navy);">Ready — all 20 answer keys (V1-A to V5-D) loaded and verified.</div>
+        <div class="progress-bar"><div id="readProg"></div></div>
+      </div>
+
+      <div class="card">
+        <div class="row" style="justify-content:space-between;margin-bottom:8px;">
+          <input type="search" id="tblSearch" placeholder="🔍 Search SATS, File Name, Version (e.g. V3-C)…" style="min-width:260px;flex:1;max-width:420px;" />
+          <div class="row">
+            <select id="tblVerFilter"></select>
+            <button class="btn btn-sm" id="btnConfirmAllValid">✅ Confirm All Valid Sheets</button>
+          </div>
+        </div>
+        <div class="scroll">
+          <table>
+            <thead>
+              <tr>
+                <th class="c" style="width:34px;"><input type="checkbox" id="chkAll" /></th>
+                <th class="c" style="width:40px;">#</th>
+                <th>File / Page</th>
+                <th style="width:125px;">SATS Number</th>
+                <th class="c" style="width:105px;">Version / Set</th>
+                <th class="c">Phy<br><small>(10)</small></th>
+                <th class="c">Chem<br><small>(10)</small></th>
+                <th class="c">Math<br><small>(20)</small></th>
+                <th class="c">Bio<br><small>(10)</small></th>
+                <th class="c">MA<br><small>(10)</small></th>
+                <th class="c">Total<br><small>(60)</small></th>
+                <th class="c">C / W / U</th>
+                <th class="c">Status</th>
+                <th class="c" style="width:170px;">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="resTbody">
+              <tr><td colspan="14" class="c" style="padding:22px;color:#64748b;">Upload scanned OMR sheets above to begin automatic 20-set evaluation.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===============================================================
+         TAB 2: OMR SHEET GENERATOR (A4 PRINTABLE WITH VERSION 1-5 & SET A-D)
+         =============================================================== -->
+    <div id="tab-generator" style="display:none;">
+      <div class="card">
+        <div class="row" style="justify-content:space-between;">
+          <div class="row">
+            <label style="font-weight:bold;">Sheet Mode:</label>
+            <select id="genMode">
+              <option value="BLANK">Universal Blank OMR Sheet (Student Shades Version 1–5 &amp; Set A–D)</option>
+              <option value="PRESET">Pre-Coded OMR Sheet (Prints &amp; Pre-Shades Selected Version &amp; Set)</option>
+            </select>
+            <select id="genPresetVer" style="display:none;"></select>
+            <label style="display:inline-flex;align-items:center;gap:5px;font-weight:bold;cursor:pointer;">
+              <input type="checkbox" id="genPreShade" checked /> Pre-shade Version/Set bubbles
+            </label>
+          </div>
+          <div class="row">
+            <button class="btn btn-primary" id="btnPrintOmr">🖨️ Print A4 / Save PDF</button>
+            <button class="btn btn-green" id="btnDownloadPng">📥 Download 300 DPI PNG</button>
+            <button class="btn" id="btnTestSelfRead">🧪 Test Reader on Generated Sheet</button>
+          </div>
+        </div>
+        <p style="margin:8px 0 0;font-size:13.5px;color:#475569;">
+          Designed with an ink-saving unfilled header, left-side Pragathi P.U. College crest, 4 alignment fiducials, <b>9-Digit SATS bubble grid</b>, upgraded <b>QUESTION PAPER VERSION (1–5) &amp; SET (A–D)</b> bubbles matching <b>VERSION – 1A (V.1-A)</b> through <b>VERSION – 5D (V.5-D)</b>, and 60 large answer bubbles.
+        </p>
+      </div>
+      <div class="omr-preview-box">
+        <canvas id="omrSheetCanvas" width="1240" height="1754"></canvas>
+      </div>
+    </div>
+
+    <!-- ===============================================================
+         TAB 3: MASTER ANSWER KEYS (ALL 20 SETS VERIFIED)
+         =============================================================== -->
+    <div id="tab-keys" style="display:none;">
+      <div class="card">
+        <div class="row" style="justify-content:space-between;margin-bottom:10px;">
+          <div>
+            <h3 style="margin:0;color:var(--navy);">🔑 PGTSE – 2027 Consolidated Master Answer Key (All 20 Sets: V1-A to V5-D)</h3>
+            <small style="color:#475569;">1,200 answers cross-verified against PGTSE-2027_Master_Answer_Key_20_Sets.csv &amp; DOCX. Physics (Q1–10), Chemistry (Q11–20), Maths (Q21–40), Biology (Q41–50), Mental Ability (Q51–60).</small>
+          </div>
+          <div class="row">
+            <select id="keyInspectVer"></select>
+            <label class="btn btn-sm" style="margin:0;cursor:pointer;">📤 Import Custom CSV<input type="file" id="keyCsvFile" accept=".csv" hidden /></label>
+            <button class="btn btn-primary btn-sm" id="btnDownloadKeysJson">📥 Download Keys JSON</button>
+          </div>
+        </div>
+        <div id="keyDistInfo" style="margin-bottom:10px;font-weight:bold;font-size:13.5px;color:var(--navy);"></div>
+        <div class="scroll" style="max-height:66vh;">
+          <table id="keysTable"></table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Inspect / Correct Modal -->
+  <div class="modal-bg" id="inspectModal">
+    <div class="modal">
+      <div class="modal-hdr">
+        <strong id="inspectTitle" style="font-size:16px;">Inspect &amp; Verify OMR Sheet</strong>
+        <button class="btn btn-sm" id="btnCloseInspect">✕ Close</button>
+      </div>
+      <div class="modal-body">
+        <div>
+          <canvas id="inspectCanvas" width="1240" height="1754"></canvas>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:10px;">
+          <div class="row">
+            <div>
+              <label style="display:block;font-size:12px;font-weight:bold;color:var(--navy);">SATS Number (9 Digits)</label>
+              <input type="text" id="inpSats" maxlength="12" style="width:155px;font-weight:bold;" />
             </div>
-            <div class="full"><label>Student Full Name</label><input id="eName"></div>
-            <div class="full"><label>Father's Name</label><input id="eFather"></div>
-            <div class="full"><label>High School Name</label><input id="eSchool"></div>
-            <div><label>Exam Date (DD/MM/YYYY)</label><input id="eDate" placeholder="DD/MM/YYYY"></div>
-            <div><label>Contact No. (10 Digits)</label><input id="eContact" maxlength="12"></div>
+            <div>
+              <label style="display:block;font-size:12px;font-weight:bold;color:var(--navy);">Paper Version &amp; Set (20 Sets)</label>
+              <select id="inpVer" style="width:140px;font-weight:bold;"></select>
+            </div>
+            <div style="flex:1;min-width:130px;">
+              <label style="display:block;font-size:12px;font-weight:bold;color:var(--navy);">Live Score</label>
+              <div id="inpScoreSummary" style="font-weight:bold;font-size:15px;color:var(--maroon);padding-top:5px;">-- / 60</div>
+            </div>
           </div>
-          <div class="ocr-note" id="eOcrNote"></div>
-          <div class="score-bar" id="eScoreBar">Score: 0 / 60</div>
-          <div style="font-size:11.5px;font-weight:700;color:var(--navy)">Answers Read (A / B / C / D, blank = Unattempted, M = Multiple):</div>
-          <div class="ans-grid" id="eAnsGrid"></div>
-          <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;align-items:center">
-            <button type="button" class="btn b-green" id="btnConfirmOk">✅ OK — Confirm &amp; Upload to Sheets (Background)</button>
-            <button type="button" class="btn b-out" id="btnSaveDraft">💾 Save Edits Only</button>
-            <button type="button" class="btn b-out" id="btnSkipNext">⏭️ Skip to Next</button>
+          <div id="inpBreakdown" style="font-size:13.5px;background:#f8fafc;border:1px solid var(--line);padding:7px 10px;border-radius:5px;"></div>
+          <div style="font-size:12.5px;color:#475569;">
+            Green = Correct · Red = Wrong · Amber = Unattempted/Multi. Adjust any question below to recalculate immediately:
+          </div>
+          <div class="q-grid" id="inspectQGrid"></div>
+          <div class="row" style="justify-content:flex-end;margin-top:auto;padding-top:6px;">
+            <button class="btn" id="btnSaveInspect">💾 Save Edits</button>
+            <button class="btn btn-green" id="btnConfirmInspect">✅ Confirm &amp; Ready to Upload</button>
           </div>
         </div>
       </div>
     </div>
   </div>
-</div>
 
-<!-- Settings Modal -->
-<div class="modal" id="settingsModal">
-  <div class="mbox sbox">
-    <div class="mhdr">
-      <h2>⚙️ OMR Reader, Gemini OCR &amp; Google Sheets Settings</h2>
-      <button type="button" class="btn b-red-out sm" id="btnCloseSet">✕ Close</button>
-    </div>
-    <div class="mbody">
-      <div class="sgrid">
-        <div class="full">
-          <label>Google Apps Script Web App URL (Direct Upload to PGTSE-2027 Results Sheet)</label>
-          <input id="sUrl" type="url">
-        </div>
-        <div class="full">
-          <label style="display:flex;align-items:center;gap:8px;cursor:pointer">
-            <input id="sOcrOn" type="checkbox" style="width:auto">
-            <span>Enable Background Gemini Handwriting OCR (reads Student Name, Father Name, School, Exam Date &amp; Contact No.)</span>
-          </label>
-        </div>
-        <div class="full">
-          <label>Gemini API Key (saved only in your browser's local storage)</label>
-          <input id="sKey" type="password" placeholder="AIza...">
-        </div>
-        <div>
-          <label>Gemini Model (use <code>gemini-3.5-flash-lite</code> for fastest OCR)</label>
-          <input id="sModel" list="geminiModels">
-          <datalist id="geminiModels">
-            <option value="gemini-3.5-flash">
-            <option value="gemini-3.5-flash-lite">
-            <option value="gemini-3.8-flash">
-          </datalist>
-        </div>
-        <div>
-          <label>Max Requests / Min (RPM) &amp; Parallel Workers</label>
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">
-            <input id="sRpm" type="number" min="1" max="120" title="Requests per minute">
-            <select id="sConc" title="Parallel Gemini workers"><option value="1">1 Worker</option><option value="2">2 Parallel</option><option value="3">3 Parallel</option></select>
-          </div>
-        </div>
-        <div>
-          <label>Bubble Darkness Threshold (Default 0.48)</label>
-          <input id="sThresh" type="number" step="0.02" min="0.25" max="0.75">
-        </div>
-        <div>
-          <label>Optional Answer Key JSON Override</label>
-          <input id="sKeyFile" type="file" accept=".json">
-        </div>
-        <div class="full">
-          <label>Optional Official School Names List (one per line for auto spelling snap)</label>
-          <textarea id="sSchools" rows="3" placeholder="GOVT HIGH SCHOOL GURUMATKAL&#10;MORARJI DESAI RESIDENTIAL SCHOOL..."></textarea>
-        </div>
-      </div>
-      <div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;margin-top:14px">
-        <div class="toolbar-grp">
-          <button type="button" class="btn b-out sm" id="btnTestGemini">🧪 Test Gemini Key</button>
-          <button type="button" class="btn b-out sm" id="btnTestSheet">🔗 Test Sheet URL</button>
-          <button type="button" class="btn b-red-out sm" id="btnResetKey">Reset to Built-in V1–V5 Key</button>
-        </div>
-        <button type="button" class="btn b-green" id="btnSaveSet">💾 Save Settings</button>
-      </div>
-      <div id="setTestMsg" style="margin-top:8px;font-size:12.5px;font-weight:700"></div>
-    </div>
-  </div>
-</div>
+  <!-- Hidden Print Host -->
+  <div id="printHost" style="display:none;"></div>
 
-<script>
-(() => {
-  if (new URLSearchParams(location.search).get("embed") === "1") {
-    document.getElementById("topHdr").style.display = "none";
-  }
+  <script>
+  (function () {
+    "use strict";
 
-  /* =========================================================================
-     1. EXACT OMR GEOMETRY & OFFICIAL 5-VERSION MASTER ANSWER KEYS (V1-V5)
-     ========================================================================= */
-  const PAGE_W = 2480, PAGE_H = 3508;
-  const FID_SIZE = 70, FID_MARGIN_X = 110, FID_MARGIN_Y = 110;
-  const FID = {
-    TL: [FID_MARGIN_X + 35, FID_MARGIN_Y + 35],
-    TR: [PAGE_W - FID_MARGIN_X - 35, FID_MARGIN_Y + 35],
-    BR: [PAGE_W - FID_MARGIN_X - 35, PAGE_H - FID_MARGIN_Y - 35],
-    BL: [FID_MARGIN_X + 35, PAGE_H - FID_MARGIN_Y - 35]
-  };
-  const ORIGIN_X = FID.TL[0], ORIGIN_Y = FID.TL[1];
-  const WARP_W = FID.TR[0] - FID.TL[0]; // 2190
-  const WARP_H = FID.BL[1] - FID.TL[1]; // 3218
-  const BUBBLE_R = 22;
+    const LOGO_DATA_URI = "data:image/png;base64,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";
+    const RESULT_API = "https://script.google.com/macros/s/AKfycbzXedUOZjoAt0qqRR9mrdUSU65NAUY9ajzsE2ZVfAT9VUsJLgP5On3nSWZBjuevxd0E/exec";
 
-  const SATS_DIGITS = 9, SATS_BOX_X0 = 195, SATS_BOX_Y0 = 965, SATS_COL_STEP = 68, SATS_ROW_Y0 = 1110, SATS_ROW_STEP = 60;
-  const VER_OPTIONS = [1, 2, 3, 4, 5], VER_COL_X = 955, VER_ROW_Y0 = 1150, VER_ROW_STEP = 85;
-  const Q_COLS = 4, Q_ROWS_PER_COL = 15, Q_TOTAL = 60, Q_OPTIONS = ["A", "B", "C", "D"];
-  const Q_GRID_X0 = 195, Q_COL_WIDTH = 535, Q_OPT_OFFSET_X = 140, Q_OPT_STEP_X = 82, Q_ROW_Y0 = 1945, Q_ROW_STEP_Y = 85;
-  const SUBJECT_RANGES = [
-    ["Physics", 1, 10],
-    ["Chemistry", 11, 20],
-    ["Mathematics", 21, 40],
-    ["Biology", 41, 50],
-    ["Mental Ability", 51, 60]
-  ];
-
-  // Updated handwritten boxes (Date box completely blank, Room No removed)
-  const OCR_FIELD_BOXES = {
-    Student_Name: [565, 480, 2280, 544],
-    Father_Name:  [565, 565, 2280, 629],
-    School_Name:  [565, 650, 2280, 714],
-    Exam_Date:    [430, 735, 1120, 797],
-    Contact_No:   [1460, 735, 2280, 797]
-  };
-
-  const DEFAULT_APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzXedUOZjoAt0qqRR9mrdUSU65NAUY9ajzsE2ZVfAT9VUsJLgP5On3nSWZBjuevxd0E/exec";
-  const DEFAULT_ANSWER_KEYS = {"1":{"1":"B","2":"A","3":"B","4":"B","5":"B","6":"B","7":"B","8":"C","9":"C","10":"C","11":"B","12":"B","13":"A","14":"C","15":"B","16":"C","17":"B","18":"B","19":"B","20":"C","21":"B","22":"B","23":"B","24":"B","25":"B","26":"B","27":"A","28":"B","29":"B","30":"B","31":"C","32":"B","33":"B","34":"A","35":"A","36":"C","37":"C","38":"A","39":"B","40":"C","41":"B","42":"B","43":"B","44":"B","45":"C","46":"B","47":"B","48":"C","49":"B","50":"B","51":"B","52":"A","53":"A","54":"B","55":"D","56":"B","57":"B","58":"C","59":"C","60":"A"},"2":{"1":"B","2":"B","3":"B","4":"A","5":"B","6":"A","7":"C","8":"B","9":"A","10":"B","11":"B","12":"B","13":"D","14":"B","15":"B","16":"B","17":"B","18":"C","19":"B","20":"B","21":"B","22":"C","23":"A","24":"B","25":"B","26":"B","27":"B","28":"B","29":"B","30":"C","31":"C","32":"C","33":"B","34":"B","35":"B","36":"B","37":"B","38":"B","39":"C","40":"A","41":"B","42":"B","43":"B","44":"C","45":"C","46":"B","47":"B","48":"A","49":"B","50":"B","51":"B","52":"B","53":"A","54":"C","55":"D","56":"B","57":"B","58":"C","59":"C","60":"C"},"3":{"1":"B","2":"A","3":"B","4":"C","5":"B","6":"A","7":"C","8":"C","9":"B","10":"B","11":"B","12":"B","13":"C","14":"B","15":"B","16":"B","17":"B","18":"C","19":"B","20":"C","21":"B","22":"B","23":"B","24":"B","25":"B","26":"C","27":"C","28":"B","29":"B","30":"C","31":"C","32":"B","33":"B","34":"A","35":"C","36":"B","37":"A","38":"B","39":"B","40":"B","41":"B","42":"A","43":"B","44":"A","45":"D","46":"B","47":"B","48":"B","49":"C","50":"B","51":"B","52":"B","53":"A","54":"B","55":"C","56":"B","57":"B","58":"C","59":"C","60":"B"},"4":{"1":"B","2":"A","3":"B","4":"A","5":"B","6":"A","7":"C","8":"B","9":"B","10":"B","11":"B","12":"B","13":"B","14":"B","15":"B","16":"B","17":"B","18":"C","19":"B","20":"A","21":"B","22":"B","23":"A","24":"B","25":"B","26":"B","27":"B","28":"B","29":"B","30":"B","31":"B","32":"B","33":"B","34":"A","35":"B","36":"B","37":"B","38":"B","39":"B","40":"B","41":"B","42":"B","43":"B","44":"B","45":"B","46":"B","47":"B","48":"C","49":"B","50":"B","51":"C","52":"B","53":"A","54":"C","55":"C","56":"B","57":"B","58":"C","59":"C","60":"B"},"5":{"1":"B","2":"A","3":"A","4":"C","5":"B","6":"B","7":"B","8":"C","9":"A","10":"D","11":"A","12":"B","13":"D","14":"B","15":"B","16":"B","17":"B","18":"B","19":"B","20":"A","21":"B","22":"C","23":"B","24":"B","25":"B","26":"B","27":"B","28":"C","29":"B","30":"C","31":"C","32":"C","33":"B","34":"A","35":"A","36":"C","37":"A","38":"B","39":"B","40":"B","41":"B","42":"B","43":"B","44":"B","45":"B","46":"B","47":"B","48":"B","49":"A","50":"C","51":"B","52":"B","53":"A","54":"C","55":"C","56":"B","57":"B","58":"C","59":"C","60":"B"}};
-
-  const GEMINI_PROMPT =
-    "These five images are stacked from top to bottom. They are boxes from an Indian school exam OMR sheet, " +
-    "all filled in by hand with a pen: (1) the student's full name, (2) the father's name, (3) the high school name, " +
-    "(4) the exam date written completely by hand by the student, (5) a 10-digit mobile contact number. " +
-    "Read ONLY the handwriting. Names are meant to be in CAPITAL letters. " +
-    'Reply with JSON only, exactly like {"student_name":"","father_name":"","school_name":"","exam_date":"","contact_no":""}. ' +
-    "exam_date must be DD/MM/YYYY (or empty string if blank). contact_no must contain digits only. " +
-    "Use UPPERCASE letters for names and keep spaces between words. If a box is empty or you cannot read it, use an empty string. Never guess or invent anything.";
-
-  const $ = s => document.querySelector(s);
-  const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-  const getSatsCenter = (col, d) => [SATS_BOX_X0 + col * SATS_COL_STEP + 28, SATS_ROW_Y0 + d * SATS_ROW_STEP];
-  const getVerCenter = idx => [VER_COL_X, VER_ROW_Y0 + idx * VER_ROW_STEP];
-  const getQCenter = (qNum, optIdx) => {
-    const col = Math.floor((qNum - 1) / Q_ROWS_PER_COL);
-    const row = (qNum - 1) % Q_ROWS_PER_COL;
-    return [Q_GRID_X0 + col * Q_COL_WIDTH + Q_OPT_OFFSET_X + optIdx * Q_OPT_STEP_X, Q_ROW_Y0 + row * Q_ROW_STEP_Y];
-  };
-  const pageToWarped = ([x, y]) => [x - ORIGIN_X, y - ORIGIN_Y];
-
-  /* =========================================================================
-     2. SETTINGS (localStorage) & PERSISTENT REVIEW FOLDER (IndexedDB)
-     ========================================================================= */
-  const SET_KEY = "pragathi_pgtse_omr_settings_v2";
-  function loadSettings() {
-    const def = {
-      appsScriptUrl: DEFAULT_APPS_SCRIPT_URL,
-      ocrEnabled: true,
-      geminiKey: "",
-      geminiModel: "gemini-3.5-flash",
-      geminiRpm: 15,
-      concurrency: 2,
-      fillThreshold: 0.48,
-      schoolsText: "",
-      customKeys: null
-    };
-    try { return { ...def, ...(JSON.parse(localStorage.getItem(SET_KEY) || "{}")) }; }
-    catch { return def; }
-  }
-  let CFG = loadSettings();
-  function saveSettings() {
-    localStorage.setItem(SET_KEY, JSON.stringify(CFG));
-    renderCfgBanner();
-  }
-  const activeKeys = () => CFG.customKeys || DEFAULT_ANSWER_KEYS;
-
-  // IndexedDB store for Review Folder so uploaded & reviewed sheets survive page refreshes
-  const DB_NAME = "PragathiPgtseOmrReviewDB", STORE_NAME = "sheets";
-  let dbPromise = null;
-  function openDb() {
-    if (dbPromise) return dbPromise;
-    dbPromise = new Promise((res, rej) => {
-      const req = indexedDB.open(DB_NAME, 1);
-      req.onupgradeneeded = e => {
-        const db = e.target.result;
-        if (!db.objectStoreNames.contains(STORE_NAME)) {
-          db.createObjectStore(STORE_NAME, { keyPath: "id" });
-        }
-      };
-      req.onsuccess = e => res(e.target.result);
-      req.onerror = e => rej(e.target.error);
-    });
-    return dbPromise;
-  }
-  async function dbPut(rec) {
-    const db = await openDb();
-    return new Promise((res, rej) => {
-      const tx = db.transaction(STORE_NAME, "readwrite");
-      tx.objectStore(STORE_NAME).put(rec);
-      tx.oncomplete = () => res();
-      tx.onerror = () => rej(tx.error);
-    });
-  }
-  async function dbDel(id) {
-    const db = await openDb();
-    return new Promise((res, rej) => {
-      const tx = db.transaction(STORE_NAME, "readwrite");
-      tx.objectStore(STORE_NAME).delete(id);
-      tx.oncomplete = () => res();
-      tx.onerror = () => rej(tx.error);
-    });
-  }
-  async function dbAll() {
-    const db = await openDb();
-    return new Promise((res, rej) => {
-      const tx = db.transaction(STORE_NAME, "readonly");
-      const r = tx.objectStore(STORE_NAME).getAll();
-      r.onsuccess = () => res(r.result || []);
-      r.onerror = () => rej(r.error);
-    });
-  }
-
-  let RECORDS = [];
-  let FILTER = "all";
-  let ACTIVE_REVIEW_ID = null;
-  const FILE_CACHE = new Map(); // holds original File objects for queued_read items in current session
-
-  /* =========================================================================
-     3. PRINTABLE 300-DPI A4 OMR GENERATOR (Times New Roman, Blank Date, No Room)
-     ========================================================================= */
-  function loadLogoImage() {
-    return new Promise(resolve => {
-      const img = new Image();
-      img.crossOrigin = "anonymous";
-      img.onload = () => resolve(img);
-      img.onerror = () => {
-        const img2 = new Image();
-        img2.onload = () => resolve(img2);
-        img2.onerror = () => resolve(null);
-        img2.src = "favicon.png";
-      };
-      img.src = "media/logo-pragathi.png";
-    });
-  }
-
-  async function renderOmrCanvas(sampleData = null) {
-    const c = document.createElement("canvas");
-    c.width = PAGE_W; c.height = PAGE_H;
-    const ctx = c.getContext("2d");
-
-    const BLACK = "#000000", NAVY = "#122858", RED = "#a52030", LIGHT = "#f4f7fc", LRED = "#fdf4f5",
-          GRAY = "#505a6e", BUB_OUT = "#5a283c", BUB_TXT = "#6e374b";
-
-    ctx.fillStyle = "#ffffff";
-    ctx.fillRect(0, 0, PAGE_W, PAGE_H);
-    ctx.textBaseline = "top";
-
-    const rect = (x0, y0, x1, y1, fill, stroke, lw = 2) => {
-      if (fill) { ctx.fillStyle = fill; ctx.fillRect(x0, y0, x1 - x0, y1 - y0); }
-      if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw; ctx.strokeRect(x0, y0, x1 - x0, y1 - y0); }
-    };
-    const centerTxt = (cx, y, txt, font, color) => {
-      ctx.font = font; ctx.fillStyle = color; ctx.textAlign = "center";
-      ctx.fillText(txt, cx, y);
-      ctx.textAlign = "left";
-    };
-    const circle = (cx, cy, r, fill, stroke, lw = 3) => {
-      ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2);
-      if (fill) { ctx.fillStyle = fill; ctx.fill(); }
-      if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw; ctx.stroke(); }
-    };
-
-    // 1. 4 Corner Fiducial Squares
-    for (const [cx, cy] of Object.values(FID)) {
-      const x0 = cx - FID_SIZE / 2, y0 = cy - FID_SIZE / 2;
-      rect(x0, y0, x0 + FID_SIZE, y0 + FID_SIZE, BLACK, null);
-      rect(x0 - 12, y0 - 12, x0 + FID_SIZE + 12, y0 + FID_SIZE + 12, null, BLACK, 2);
-    }
-
-    // Timing marks along left & right
-    for (let r = 0; r < Q_ROWS_PER_COL; r++) {
-      const ty = Q_ROW_Y0 + r * Q_ROW_STEP_Y;
-      rect(115, ty - 8, 145, ty + 8, BLACK, null);
-      rect(PAGE_W - 145, ty - 8, PAGE_W - 115, ty + 8, BLACK, null);
-    }
-
-    // 2. Header Block (College Name in Times New Roman Bold!)
-    const hdrX0 = 200, hdrY0 = 120, hdrX1 = 2280, hdrY1 = 385;
-    rect(hdrX0, hdrY0, hdrX1, hdrY1, LIGHT, NAVY, 4);
-    const logo = await loadLogoImage();
-    let targetW = 0;
-    if (logo) {
-      const targetH = 225;
-      targetW = Math.round(logo.width * (targetH / logo.height));
-      ctx.drawImage(logo, hdrX0 + 22, hdrY0 + 20, targetW, targetH);
-    }
-    const tcx = Math.round((hdrX0 + targetW + 30 + hdrX1 - 20) / 2);
-    centerTxt(tcx, 134, "DECCAN EDUCATION SOCIETY (R.)", "bold 28px Arial,sans-serif", RED);
-    centerTxt(tcx, 174, "PRAGATHI P.U. COLLEGE, GURUMATKAL", 'bold 56px "Times New Roman",Times,Georgia,serif', NAVY);
-    centerTxt(tcx, 242, "Tq: Gurumatkal, Dist: Yadgir, Karnataka - 585214  |  College Code: KY0434", "26px Arial,sans-serif", BLACK);
-    rect(hdrX0 + targetW + 35, 290, hdrX1 - 25, 368, NAVY, null);
-    centerTxt(tcx, 310, "PRAGATHI GENIUS TALENT SEARCH EXAM - 2027 (OMR ANSWER SHEET)", "bold 36px Arial,sans-serif", "#ffffff");
-
-    // 3. Part A: Candidate Details (Blank Exam Date, Room No REMOVED)
-    const infoX0 = 165, infoY0 = 410, infoX1 = 2315, infoY1 = 815;
-    rect(infoX0, infoY0, infoX1, infoY1, null, NAVY, 3);
-    rect(infoX0, infoY0, infoX1, infoY0 + 52, NAVY, null);
-    ctx.font = "bold 28px Arial,sans-serif"; ctx.fillStyle = "#ffffff";
-    ctx.fillText("PART A : CANDIDATE DETAILS (TO BE WRITTEN IN CAPITAL LETTERS USING BLACK/BLUE BALL PEN)", infoX0 + 25, infoY0 + 12);
-
-    const fields = [
-      ["1. STUDENT FULL NAME :", 480],
-      ["2. FATHER'S NAME      :", 565],
-      ["3. HIGH SCHOOL NAME   :", 650]
+    // Verified 60-Question Master Answer Keys for ALL 20 Sets (V1-A through V5-D)
+    const MASTER_KEYS = {"V1-A": "BABBBBBCCCBBACBCBBBCBBBBBBABBBCBBAACCABCBBBBCBBCBBBAABDBBCCA", "V1-B": "BDDCBCACDBACCABCADDBBCCACCCCCBBCDAAAAAABCBBAACAABBCCABAABBCA", "V1-C": "DCBACDADDDACCCACADCDCACAACADDCBABCCDABBDABABDDBAADBDACBACBCA", "V1-D": "ADBDAAACBDBDCDCAADACDBAACDADDBCCCDDCBBCACBACDDDDDBCCDACCCBDC", "V2-A": "BBBABACBABBBDBBBBCBBBCABBBBBBCCCBBBBBBCABBBCCBBABBBBACDBBCCC", "V2-B": "CCAAACDDCDCAACDACDDBDCBBAADCCACAAAADCACCAACACAABCACCCDDDBDCD", "V2-C": "DAAADDABDDBBACDDBBCCCABADCCBABBAABAACCDCCCACADBBBBADBDCDBABC", "V2-D": "BBBBCDCDACDBBBBCCBCAADDBDAAABACBDCDDADDDACBBBCACCBDABDAAAADC", "V3-A": "BABCBACCBBBBCBBBBCBCBBBBBCCBBCCBBACBABBBBABADBBBCBBBABCBBCCB", "V3-B": "DADBBCADDADDBBCBBCDBDADABDDBDCCBABDDDDAADDCBAAABDDADCCDDDCCB", "V3-C": "DDABCAAACBDCAAACBDACCCBCADCBDCDDBDCCCBDDCADDDBDBCDBACADBCAAB", "V3-D": "DABCDCACACDCBBABDBABCBBCCABCABDBDACCCDBCDABADBCACADBACDBDABB", "V4-A": "BABABACBBBBBBBBBBCBABBABBBBBBBBBBABBBBBBBBBBBBBCBBCBACCBBCCB", "V4-B": "CDBCACDDDDBCBDDCBBCDBDCAABDDBACCCCAAADACDCDBBCCDADBBDABACCBD", "V4-C": "DCBBBDBABDACDCCAACADCADADCBCAABAAACCBBDCDCCCCADDAABCCCCCBACD", "V4-D": "DBCCCBDABDAACCBCAACBCBACDDACACCCCADBBACCACDBABCBCADDCBAACAAA", "V5-A": "BAACBBBCADABDBBBBBBABCBBBBBCBCCCBAACABBBBBBBBBBBACBBACCBBCCB", "V5-B": "DDADCDADACAAACBCADDADCDDCCCCADBDCBCBBBBDDCDCBBDACDDDBCBDCBAA", "V5-C": "CABCABCADBBDCBCCCDDDBDCBDBACDBDBBBBDCCDBABBDAAAAAAABCCCABDBD", "V5-D": "BCCAABDBDCBADBBBBBAAACDACBCAACADCDDABBDBAACDBCACAABABAAADCCA"};
+    const VERSION_LIST = Object.keys(MASTER_KEYS); // ["V1-A", "V1-B", ..., "V5-D"]
+    const SECTIONS = [
+      { name: "Physics", start: 1, end: 10 },
+      { name: "Chemistry", start: 11, end: 20 },
+      { name: "Mathematics", start: 21, end: 40 },
+      { name: "Biology", start: 41, end: 50 },
+      { name: "Mental Ability", start: 51, end: 60 }
     ];
-    for (const [lbl, fy] of fields) {
-      ctx.font = "bold 26px Arial,sans-serif"; ctx.fillStyle = NAVY;
-      ctx.fillText(lbl, infoX0 + 30, fy + 16);
-      rect(565, fy, 2280, fy + 64, "#fcfdff", GRAY, 2);
-      const sw = (2280 - 565) / 28;
-      ctx.strokeStyle = "#bec8d7"; ctx.lineWidth = 2;
-      for (let s = 1; s < 28; s++) {
-        const sx = Math.round(565 + s * sw);
-        ctx.beginPath(); ctx.moveTo(sx, fy + 50); ctx.lineTo(sx, fy + 64); ctx.stroke();
-      }
+
+    if (new URLSearchParams(location.search).get("embed") === "1") {
+      document.body.classList.add("embed");
     }
 
-    // Row 4: Completely EMPTY Exam Date box + Contact No box (NO Room No.)
-    const fy4 = 735;
-    ctx.font = "bold 26px Arial,sans-serif"; ctx.fillStyle = NAVY;
-    ctx.fillText("4. EXAM DATE :", infoX0 + 30, fy4 + 16);
-    rect(430, fy4, 1120, fy4 + 62, "#fcfdff", GRAY, 2);
+    const logoImg = new Image();
+    logoImg.src = LOGO_DATA_URI;
+    document.getElementById("hdrLogo").src = LOGO_DATA_URI;
 
-    ctx.fillText("5. CONTACT NO :", 1175, fy4 + 16);
-    rect(1460, fy4, 2280, fy4 + 62, "#fcfdff", GRAY, 2);
+    // =========================================================================
+    // SHARED MATHEMATICAL OMR LAYOUT GEOMETRY (IDENTICAL FOR GENERATOR & READER)
+    // All coordinates are in canonical canvas space W=1240, H=1754 (A4 portrait)
+    // =========================================================================
+    const CW = 1240, CH = 1754;
+    const FID = {
+      tl: { x: 56, y: 56 },
+      tr: { x: CW - 56, y: 56 },
+      bl: { x: 56, y: CH - 56 },
+      br: { x: CW - 56, y: CH - 56 },
+      size: 34
+    };
 
-    // 4. Middle Section: SATS + Paper Version + Instructions
-    const midY0 = 840, midY1 = 1715;
-
-    // 4A. SATS Grid
-    rect(165, midY0, 825, midY1, null, NAVY, 3);
-    rect(165, midY0, 825, midY0 + 52, NAVY, null);
-    ctx.font = "bold 28px Arial,sans-serif"; ctx.fillStyle = "#ffffff";
-    ctx.fillText("SATS NUMBER (9 DIGITS)", 210, midY0 + 12);
-    ctx.font = "bold 22px Arial,sans-serif"; ctx.fillStyle = RED;
-    ctx.fillText("Write SATS No. in boxes & darken matching circles:", 190, midY0 + 64);
-
-    for (let d = 0; d < 10; d++) {
-      if (d % 2 === 1) {
-        const [, cy] = getSatsCenter(0, d);
-        rect(173, cy - BUBBLE_R - 4, 817, cy + BUBBLE_R + 4, "#f8f4f6", null);
-      }
-    }
-    for (let col = 0; col < SATS_DIGITS; col++) {
-      const bx = SATS_BOX_X0 + col * SATS_COL_STEP;
-      rect(bx, SATS_BOX_Y0, bx + 56, SATS_BOX_Y0 + 68, LRED, NAVY, 3);
-      ctx.font = "21px Arial,sans-serif"; ctx.fillStyle = GRAY;
-      ctx.fillText(String(col + 1), bx + 20, SATS_BOX_Y0 - 26);
-      for (let d = 0; d < 10; d++) {
-        const [cx, cy] = getSatsCenter(col, d);
-        circle(cx, cy, BUBBLE_R, null, BUB_OUT, 3);
-        centerTxt(cx, cy - 11, String(d), "bold 22px Arial,sans-serif", BUB_TXT);
-      }
-    }
-
-    // 4B. Paper Version Grid
-    rect(850, midY0, 1310, midY1, null, NAVY, 3);
-    rect(850, midY0, 1310, midY0 + 52, RED, null);
-    ctx.font = "bold 28px Arial,sans-serif"; ctx.fillStyle = "#ffffff";
-    ctx.fillText("QUESTION PAPER VERSION", 885, midY0 + 12);
-    ctx.font = "bold 22px Arial,sans-serif"; ctx.fillStyle = NAVY;
-    ctx.fillText("Write & Darken Paper Version", 875, midY0 + 70);
-    ctx.font = "21px Arial,sans-serif"; ctx.fillStyle = BLACK;
-    ctx.fillText("(Version 1 / 2 / 3 / 4 / 5):", 875, midY0 + 100);
-    rect(985, 975, 1175, 1060, LIGHT, NAVY, 3);
-
-    VER_OPTIONS.forEach((vn, idx) => {
-      const [cx, cy] = getVerCenter(idx);
-      rect(880, cy - 32, 1280, cy + 32, idx % 2 === 0 ? LRED : "#ffffff", "#d2bec3", 2);
-      circle(cx, cy, BUBBLE_R, null, BUB_OUT, 3);
-      centerTxt(cx, cy - 11, String(vn), "bold 22px Arial,sans-serif", BUB_TXT);
-      ctx.font = "bold 26px Arial,sans-serif"; ctx.fillStyle = NAVY;
-      ctx.fillText(`VERSION - ${vn}`, cx + 48, cy - 13);
-    });
-
-    rect(868, 1545, 1292, 1698, LIGHT, NAVY, 2);
-    ctx.font = "bold 21px Arial,sans-serif"; ctx.fillStyle = RED;
-    ctx.fillText("EXAM PATTERN (60 Qs):", 880, 1554);
-    ctx.font = "19px Arial,sans-serif"; ctx.fillStyle = BLACK;
-    ["• Physics (Q1-10)        : 10 Qs", "• Chemistry (Q11-20)     : 10 Qs", "• Mathematics (Q21-40)   : 20 Qs",
-     "• Biology (Q41-50)       : 10 Qs", "• Mental Ability (Q51-60): 10 Qs"].forEach((s, i) => ctx.fillText(s, 878, 1582 + i * 22));
-
-    // 4C. Instructions & Signatures
-    rect(1335, midY0, 2315, midY1, null, NAVY, 3);
-    rect(1335, midY0, 2315, midY0 + 52, NAVY, null);
-    ctx.font = "bold 28px Arial,sans-serif"; ctx.fillStyle = "#ffffff";
-    ctx.fillText("IMPORTANT INSTRUCTIONS FOR CANDIDATES", 1365, midY0 + 12);
-    ctx.font = "21px Arial,sans-serif"; ctx.fillStyle = BLACK;
-    [
-      "1. Use ONLY Black or Dark Blue Ball Point Pen to darken circles.",
-      "2. Darken the circle COMPLETELY. Light or partial marks are invalid.",
-      "3. Darken ONLY ONE circle per question. Multiple marks get 0 Marks.",
-      "4. Do NOT fold, tear, or make stray marks near the 4 corner squares.",
-      "5. Darken both your 9-digit SATS No. and Paper Version (1 to 5).",
-      "6. Each question carries 1 Mark (No negative marking). Max Marks = 60."
-    ].forEach((ln, i) => ctx.fillText(ln, 1360, midY0 + 72 + i * 48));
-
-    rect(1360, 1200, 2290, 1410, LIGHT, GRAY, 2);
-    ctx.font = "bold 22px Arial,sans-serif"; ctx.fillStyle = "#007828";
-    ctx.fillText("CORRECT METHOD OF DARKENING :", 1380, 1216);
-    ["A", "B", "C", "D"].forEach((ch, i) => {
-      const ex = 1855 + i * 75, ey = 1228;
-      if (i === 2) circle(ex, ey, 20, BLACK, BLACK, 2);
-      else { circle(ex, ey, 20, null, BUB_OUT, 3); centerTxt(ex, ey - 11, ch, "bold 22px Arial,sans-serif", BUB_TXT); }
-    });
-    ctx.font = "bold 22px Arial,sans-serif"; ctx.fillStyle = RED;
-    ctx.fillText("WRONG METHODS (INVALID) :", 1380, 1308);
-    ["cross", "tick", "half", "dot"].forEach((mode, i) => {
-      const ex = 1815 + i * 105, ey = 1320;
-      circle(ex, ey, 20, null, BUB_OUT, 3);
-      ctx.strokeStyle = BLACK; ctx.fillStyle = BLACK; ctx.lineWidth = 4;
-      if (mode === "cross") {
-        ctx.beginPath(); ctx.moveTo(ex - 14, ey - 14); ctx.lineTo(ex + 14, ey + 14);
-        ctx.moveTo(ex - 14, ey + 14); ctx.lineTo(ex + 14, ey - 14); ctx.stroke();
-      } else if (mode === "tick") {
-        ctx.beginPath(); ctx.moveTo(ex - 12, ey); ctx.lineTo(ex - 2, ey + 12); ctx.lineTo(ex + 15, ey - 12); ctx.stroke();
-      } else if (mode === "half") {
-        ctx.beginPath(); ctx.arc(ex, ey, 20, Math.PI / 2, Math.PI * 1.5); ctx.closePath(); ctx.fill();
-      } else {
-        circle(ex, ey, 7, BLACK, null);
-      }
-    });
-
-    const sigY0 = 1435, sigY1 = 1695, midSig = 1825;
-    rect(1360, sigY0, midSig - 12, sigY1, null, NAVY, 2);
-    rect(1360, sigY1 - 45, midSig - 12, sigY1, LIGHT, NAVY, 2);
-    centerTxt((1360 + midSig - 12) / 2, sigY1 - 33, "CANDIDATE'S SIGNATURE", "bold 21px Arial,sans-serif", NAVY);
-    rect(midSig + 12, sigY0, 2290, sigY1, null, NAVY, 2);
-    rect(midSig + 12, sigY1 - 45, 2290, sigY1, LIGHT, NAVY, 2);
-    centerTxt((midSig + 12 + 2290) / 2, sigY1 - 33, "INVIGILATOR'S SIGNATURE", "bold 21px Arial,sans-serif", NAVY);
-
-    // 5. Part B: 60 Questions Bubble Grid
-    rect(165, 1745, 2315, 3290, null, NAVY, 3);
-    rect(165, 1745, 2315, 1800, NAVY, null);
-    ctx.font = "bold 28px Arial,sans-serif"; ctx.fillStyle = "#ffffff";
-    ctx.fillText("PART B : ANSWERS FOR 60 QUESTIONS (DARKEN ONLY ONE CIRCLE A, B, C, OR D PER QUESTION)", 190, 1759);
-
-    const colHeaders = [
-      "Q1–10: Physics | Q11–15: Chem",
-      "Q16–20: Chem | Q21–30: Maths",
-      "Q31–40: Maths | Q41–45: Bio",
-      "Q46–50: Bio | Q51–60: Mental Ab."
-    ];
-    for (let col = 0; col < Q_COLS; col++) {
-      const cx0 = Q_GRID_X0 + col * Q_COL_WIDTH, cx1 = cx0 + Q_COL_WIDTH - 22;
-      rect(cx0 - 8, 1812, cx1, 3268, null, GRAY, 2);
-      rect(cx0 - 8, 1812, cx1, 1856, LIGHT, GRAY, 2);
-      ctx.font = "bold 22px Arial,sans-serif"; ctx.fillStyle = NAVY;
-      ctx.fillText(colHeaders[col], cx0 + 8, 1823);
-      ctx.fillStyle = RED;
-      ctx.fillText("Q.No", cx0 + 12, 1868);
-      Q_OPTIONS.forEach((ch, oi) => ctx.fillText(ch, cx0 + Q_OPT_OFFSET_X + oi * Q_OPT_STEP_X - 8, 1868));
-
-      for (let r = 0; r < Q_ROWS_PER_COL; r++) {
-        const qNum = col * Q_ROWS_PER_COL + r + 1;
-        const [, cy] = getQCenter(qNum, 0);
-        if (r % 2 === 1) rect(cx0 - 6, cy - BUBBLE_R - 10, cx1 - 2, cy + BUBBLE_R + 10, LRED, null);
-        if ([10, 20, 40, 50].includes(qNum) && r < Q_ROWS_PER_COL - 1) {
-          ctx.strokeStyle = NAVY; ctx.lineWidth = 3;
-          ctx.beginPath(); ctx.moveTo(cx0 - 6, cy + Q_ROW_STEP_Y / 2); ctx.lineTo(cx1 - 2, cy + Q_ROW_STEP_Y / 2); ctx.stroke();
+    // Build exact bubble coordinates for SATS (9x10), VERSION (1-5), SET (A-D), and Q1-60 (4 options)
+    function buildGeometry() {
+      const sats = []; // sats[col][digit] -> {x, y, r}
+      const satsX0 = 116, satsDx = 54, satsY0 = 420, satsDy = 33, satsR = 12.5;
+      for (let col = 0; col < 9; col++) {
+        const colArr = [];
+        for (let d = 0; d < 10; d++) {
+          colArr.push({ x: satsX0 + col * satsDx, y: satsY0 + d * satsDy, r: satsR, label: String(d) });
         }
-        ctx.font = "bold 26px Arial,sans-serif"; ctx.fillStyle = NAVY;
-        ctx.fillText(String(qNum).padStart(2, "0"), cx0 + 22, cy - 13);
-        Q_OPTIONS.forEach((ch, oi) => {
-          const [bx, by] = getQCenter(qNum, oi);
-          circle(bx, by, BUBBLE_R, null, BUB_OUT, 3);
-          centerTxt(bx, by - 11, ch, "bold 22px Arial,sans-serif", BUB_TXT);
-        });
+        sats.push(colArr);
       }
-    }
 
-    centerTxt(PAGE_W / 2, 3318, "PRAGATHI P.U. COLLEGE, GURUMATKAL  •  PGTSE-2027 AUTOMATED OMR EVALUATION SYSTEM  •  DO NOT FOLD", "bold 22px Arial,sans-serif", NAVY);
-
-    // Optional synthetic filled sample overlay for self-test
-    if (sampleData) {
-      ctx.font = "bold 32px Arial,sans-serif"; ctx.fillStyle = "#141e5a";
-      ctx.fillText(sampleData.studentName || "RAHUL PATIL", 585, 495);
-      ctx.fillText(sampleData.fatherName || "SURESH PATIL", 585, 580);
-      ctx.fillText(sampleData.schoolName || "GOVT HIGH SCHOOL GURUMATKAL", 585, 665);
-      ctx.fillText(sampleData.examDate || "24/01/2027", 460, 750);
-      ctx.fillText(sampleData.contactNo || "9845012345", 1490, 750);
-      const satsStr = String(sampleData.sats || "291045672").padStart(9, "0").slice(0, 9);
-      for (let i = 0; i < 9; i++) {
-        const d = parseInt(satsStr[i], 10);
-        const [bx, by] = getSatsCenter(i, d);
-        ctx.fillText(satsStr[i], SATS_BOX_X0 + i * SATS_COL_STEP + 18, SATS_BOX_Y0 + 18);
-        circle(bx, by, BUBBLE_R - 2, "#111116", null);
+      // Right box: QUESTION PAPER VERSION (1-5) & SET (A-D)
+      // Box occupies x: 640..1160, y: 318..748
+      const verBubbles = []; // 1, 2, 3, 4, 5
+      for (let i = 0; i < 5; i++) {
+        verBubbles.push({ x: 705 + i * 96, y: 472, r: 19, label: String(i + 1) });
       }
-      const v = Number(sampleData.version || 2);
-      ctx.fillText(String(v), 1068, 1002);
-      const [vx, vy] = getVerCenter(v - 1);
-      circle(vx, vy, BUBBLE_R - 2, "#111116", null);
-      const key = activeKeys()[String(v)] || DEFAULT_ANSWER_KEYS["1"];
+      const setBubbles = []; // A, B, C, D
+      const setLetters = ["A", "B", "C", "D"];
+      for (let i = 0; i < 4; i++) {
+        setBubbles.push({ x: 735 + i * 112, y: 586, r: 19, label: setLetters[i] });
+      }
+
+      // Bottom 60 Questions: 3 equal 336px columns x 20 rows (Q1-20, Q21-40, Q41-60)
+      const qBubbles = {}; // qBubbles[qNo] = [{x,y,r,opt}, ...]
+      const colStartsX = [98, 452, 806];
+      const optDx = 62, qR = 13.5;
+
+      function rowYForCol(colIdx, idxInCol) {
+        if (colIdx === 1) {
+          return 820 + idxInCol * 38.5;
+        }
+        if (idxInCol < 10) return 818 + idxInCol * 36;
+        return 1226 + (idxInCol - 10) * 36;
+      }
+
       for (let q = 1; q <= 60; q++) {
-        let opt = key[String(q)];
-        if ([5, 14, 28, 35, 44, 53].includes(q)) opt = opt !== "D" ? "D" : "A";
-        if ([19, 58].includes(q)) continue;
-        const [qx, qy] = getQCenter(q, Q_OPTIONS.indexOf(opt));
-        circle(qx, qy, BUBBLE_R - 2, "#111116", null);
+        const colIdx = Math.floor((q - 1) / 20);
+        const idxInCol = (q - 1) % 20;
+        const y = rowYForCol(colIdx, idxInCol);
+        const xBase = colStartsX[colIdx] + 94;
+        qBubbles[q] = ["A", "B", "C", "D"].map((opt, oi) => ({
+          x: xBase + oi * optDx,
+          y: y,
+          r: qR,
+          opt: opt
+        }));
       }
-    }
-    return c;
-  }
 
-  /* =========================================================================
-     4. PURE-JS OPENCV-EQUIVALENT PERSPECTIVE WARP & OMR BUBBLE READER
-     ========================================================================= */
-  function solveHomography(srcPts, dstPts) {
-    // Computes 3x3 H mapping dstPts -> srcPts (for inverse warping)
-    const A = [], B = [];
-    for (let i = 0; i < 4; i++) {
-      const [x, y] = dstPts[i], [u, v] = srcPts[i];
-      A.push([x, y, 1, 0, 0, 0, -u * x, -u * y]); B.push(u);
-      A.push([0, 0, 0, x, y, 1, -v * x, -v * y]); B.push(v);
-    }
-    const n = 8;
-    for (let col = 0; col < n; col++) {
-      let piv = col;
-      for (let r = col + 1; r < n; r++) if (Math.abs(A[r][col]) > Math.abs(A[piv][col])) piv = r;
-      [A[col], A[piv]] = [A[piv], A[col]];
-      [B[col], B[piv]] = [B[piv], B[col]];
-      const div = A[col][col] || 1e-12;
-      for (let c = col; c < n; c++) A[col][c] /= div;
-      B[col] /= div;
-      for (let r = 0; r < n; r++) {
-        if (r === col) continue;
-        const f = A[r][col];
-        for (let c = col; c < n; c++) A[r][c] -= f * A[col][c];
-        B[r] -= f * B[col];
-      }
-    }
-    return [B[0], B[1], B[2], B[3], B[4], B[5], B[6], B[7], 1];
-  }
-
-  function otsuThreshold(gray) {
-    const hist = new Uint32Array(256);
-    for (let i = 0; i < gray.length; i++) hist[gray[i]]++;
-    const total = gray.length;
-    let sum = 0;
-    for (let t = 0; t < 256; t++) sum += t * hist[t];
-    let sumB = 0, wB = 0, varMax = 0, thresh = 140;
-    for (let t = 0; t < 256; t++) {
-      wB += hist[t];
-      if (!wB) continue;
-      const wF = total - wB;
-      if (!wF) break;
-      sumB += t * hist[t];
-      const mB = sumB / wB, mF = (sum - sumB) / wF;
-      const v = wB * wF * (mB - mF) * (mB - mF);
-      if (v > varMax) { varMax = v; thresh = t; }
-    }
-    return thresh;
-  }
-
-  function detectFiducials(srcCanvas) {
-    const sw = srcCanvas.width, sh = srcCanvas.height;
-    // Downsample to ~700px wide for ultra-fast (<25ms) connected-components fiducial search
-    const scale = Math.min(1, 750 / Math.max(sw, sh));
-    const w = Math.max(1, Math.round(sw * scale)), h = Math.max(1, Math.round(sh * scale));
-    const tmp = document.createElement("canvas");
-    tmp.width = w; tmp.height = h;
-    const tctx = tmp.getContext("2d");
-    tctx.drawImage(srcCanvas, 0, 0, w, h);
-    const data = tctx.getImageData(0, 0, w, h).data;
-    const gray = new Uint8Array(w * h);
-    for (let i = 0, p = 0; i < gray.length; i++, p += 4) {
-      gray[i] = (data[p] * 77 + data[p + 1] * 150 + data[p + 2] * 29) >> 8;
-    }
-    const th = otsuThreshold(gray);
-    const bin = new Uint8Array(w * h);
-    for (let i = 0; i < gray.length; i++) bin[i] = gray[i] < th ? 1 : 0;
-
-    const visited = new Uint8Array(w * h);
-    const areaTotal = w * h;
-    const minArea = areaTotal * 0.00012, maxArea = areaTotal * 0.006;
-    const stack = new Int32Array(w * h);
-    const cands = [];
-
-    for (let idx = 0; idx < bin.length; idx++) {
-      if (!bin[idx] || visited[idx]) continue;
-      let sp = 0;
-      stack[sp++] = idx;
-      visited[idx] = 1;
-      let cnt = 0, sx = 0, sy = 0, minX = w, maxX = 0, minY = h, maxY = 0;
-      while (sp > 0) {
-        const cur = stack[--sp];
-        const y = (cur / w) | 0, x = cur - y * w;
-        cnt++; sx += x; sy += y;
-        if (x < minX) minX = x; if (x > maxX) maxX = x;
-        if (y < minY) minY = y; if (y > maxY) maxY = y;
-        if (x > 0 && bin[cur - 1] && !visited[cur - 1]) { visited[cur - 1] = 1; stack[sp++] = cur - 1; }
-        if (x + 1 < w && bin[cur + 1] && !visited[cur + 1]) { visited[cur + 1] = 1; stack[sp++] = cur + 1; }
-        if (y > 0 && bin[cur - w] && !visited[cur - w]) { visited[cur - w] = 1; stack[sp++] = cur - w; }
-        if (y + 1 < h && bin[cur + w] && !visited[cur + w]) { visited[cur + w] = 1; stack[sp++] = cur + w; }
-      }
-      if (cnt > minArea && cnt < maxArea) {
-        const bw = maxX - minX + 1, bh = maxY - minY + 1;
-        const aspect = bw / bh, extent = cnt / (bw * bh);
-        if (aspect >= 0.65 && aspect <= 1.45 && extent >= 0.62) {
-          cands.push([sx / cnt / scale, sy / cnt / scale, cnt]);
-        }
-      }
+      return { sats, verBubbles, setBubbles, qBubbles };
     }
 
-    const targets = [[0, 0], [sw, 0], [sw, sh], [0, sh]];
-    if (cands.length >= 4) {
-      return targets.map(([tx, ty]) => {
-        let best = cands[0], bd = Infinity;
-        for (const c of cands) {
-          const d = (c[0] - tx) ** 2 + (c[1] - ty) ** 2;
-          if (d < bd) { bd = d; best = c; }
-        }
-        return [best[0], best[1]];
+    const GEOM = buildGeometry();
+
+    // =========================================================================
+    // OMR SHEET RENDERER (DRAWS AT 1x PREVIEW OR 2x 300-DPI PRINT/PNG)
+    // =========================================================================
+    function renderOmrSheet(canvas, options) {
+      const opts = options || {};
+      const scale = opts.scale || 1;
+      canvas.width = Math.round(CW * scale);
+      canvas.height = Math.round(CH * scale);
+      const ctx = canvas.getContext("2d");
+      ctx.save();
+      ctx.scale(scale, scale);
+
+      // White paper background
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, CW, CH);
+
+      // 1. Four Corner Black Fiducial Markers
+      ctx.fillStyle = "#000000";
+      const hs = FID.size / 2;
+      [FID.tl, FID.tr, FID.bl, FID.br].forEach(pt => {
+        ctx.fillRect(pt.x - hs, pt.y - hs, FID.size, FID.size);
       });
-    }
-    const sx = sw / PAGE_W, sy = sh / PAGE_H;
-    return [
-      [FID.TL[0] * sx, FID.TL[1] * sy],
-      [FID.TR[0] * sx, FID.TR[1] * sy],
-      [FID.BR[0] * sx, FID.BR[1] * sy],
-      [FID.BL[0] * sx, FID.BL[1] * sy]
-    ];
-  }
 
-  function warpCanonical(srcCanvas) {
-    const srcPts = detectFiducials(srcCanvas);
-    const dstPts = [[0, 0], [WARP_W - 1, 0], [WARP_W - 1, WARP_H - 1], [0, WARP_H - 1]];
-    const H = solveHomography(srcPts, dstPts);
+      // Outer crisp page border inside fiducials
+      ctx.strokeStyle = "#111111";
+      ctx.lineWidth = 2;
+      ctx.strokeRect(86, 48, CW - 172, CH - 96);
 
-    const sw = srcCanvas.width, sh = srcCanvas.height;
-    const sctx = srcCanvas.getContext("2d");
-    const sData = new Uint32Array(sctx.getImageData(0, 0, sw, sh).data.buffer);
-
-    const wCanvas = document.createElement("canvas");
-    wCanvas.width = WARP_W; wCanvas.height = WARP_H;
-    const wctx = wCanvas.getContext("2d");
-    const wImg = wctx.createImageData(WARP_W, WARP_H);
-    const d32 = new Uint32Array(wImg.data.buffer);
-    const d8 = wImg.data;
-    const gray = new Uint8Array(WARP_W * WARP_H);
-
-    const [h0, h1, h2, h3, h4, h5, h6, h7, h8] = H;
-    let p = 0;
-    for (let y = 0; y < WARP_H; y++) {
-      const ny = h1 * y + h2, vy = h4 * y + h5, wy = h7 * y + h8;
-      for (let x = 0; x < WARP_W; x++, p++) {
-        const denom = h6 * x + wy;
-        const sx = ((h0 * x + ny) / denom + 0.5) | 0;
-        const sy = ((h3 * x + vy) / denom + 0.5) | 0;
-        if (sx >= 0 && sx < sw && sy >= 0 && sy < sh) {
-          d32[p] = sData[sy * sw + sx];
-        } else {
-          d32[p] = 0xffffffff;
-        }
-        const i4 = p << 2;
-        gray[p] = (d8[i4] * 77 + d8[i4 + 1] * 150 + d8[i4 + 2] * 29) >> 8;
+      // 2. Ink-Saving Unfilled Header with Left-Side College Logo
+      if (logoImg.complete && logoImg.naturalWidth > 0) {
+        ctx.drawImage(logoImg, 104, 62, 108, 108);
       }
-    }
-    wctx.putImageData(wImg, 0, 0);
+      ctx.fillStyle = "#000000";
+      ctx.textAlign = "center";
+      ctx.font = 'bold 17px "Times New Roman", serif';
+      ctx.fillText("DECCAN EDUCATION SOCIETY (R.)", 652, 82);
+      ctx.font = 'bold 28px "Times New Roman", serif';
+      ctx.fillText("PRAGATHI P.U. COLLEGE, GURUMATKAL (KY0434)", 652, 114);
+      ctx.font = 'italic bold 21px "Times New Roman", serif';
+      ctx.fillText("PRAGATHI GENIUS TALENT SEARCH EXAMINATION – 2027 (PGTSE – 2027)", 652, 144);
+      ctx.font = 'bold 15px "Times New Roman", serif';
+      ctx.fillText("OMR ANSWER SHEET  |  60 QUESTIONS  |  60 MARKS  |  NO NEGATIVE MARKING", 652, 168);
 
-    // Robust threshold: ~165 for clean white scans, adapts gracefully for slightly dimmer phone photos
-    const hist = new Uint32Array(256);
-    for (let i = 0; i < gray.length; i += 4) hist[gray[i]]++;
-    let acc = 0, p85 = 240, target = (gray.length >> 2) * 0.85;
-    for (let t = 0; t < 256; t++) { acc += hist[t]; if (acc >= target) { p85 = t; break; } }
-    const binThresh = Math.min(172, Math.max(125, Math.round(p85 * 0.68)));
-    const binInv = new Uint8Array(WARP_W * WARP_H);
-    for (let i = 0; i < gray.length; i++) binInv[i] = gray[i] < binThresh ? 1 : 0;
+      // If pre-coded set selected, show crisp version box on top-right
+      let presetVer = "", presetSet = "";
+      if (opts.presetCode && /^V([1-5])-([A-D])$/.test(opts.presetCode)) {
+        const m = opts.presetCode.match(/^V([1-5])-([A-D])$/);
+        presetVer = m[1];
+        presetSet = m[2];
+        ctx.strokeStyle = "#000000";
+        ctx.lineWidth = 2;
+        ctx.strokeRect(1026, 60, 114, 44);
+        ctx.font = 'bold 20px "Times New Roman", serif';
+        ctx.fillText(opts.presetCode, 1083, 89);
+      }
 
-    return { wCanvas, binInv };
-  }
+      // Header divider
+      ctx.beginPath();
+      ctx.moveTo(86, 182);
+      ctx.lineTo(CW - 86, 182);
+      ctx.lineWidth = 2;
+      ctx.stroke();
 
-  function measureBubbleFill(binInv, wx, wy, radius = 17) {
-    const x0 = Math.max(0, wx - radius), x1 = Math.min(WARP_W - 1, wx + radius);
-    const y0 = Math.max(0, wy - radius), y1 = Math.min(WARP_H - 1, wy + radius);
-    const r2 = radius * radius;
-    let total = 0, dark = 0;
-    for (let y = y0; y <= y1; y++) {
-      const dy2 = (y - wy) * (y - wy), rowOff = y * WARP_W;
-      for (let x = x0; x <= x1; x++) {
-        if ((x - wx) * (x - wx) + dy2 <= r2) {
-          total++;
-          if (binInv[rowOff + x]) dark++;
+      // 3. Candidate Information Box
+      ctx.strokeStyle = "#222222";
+      ctx.lineWidth = 1.4;
+      ctx.strokeRect(98, 194, CW - 196, 106);
+      ctx.textAlign = "left";
+      ctx.font = 'bold 16px "Times New Roman", serif';
+      ctx.fillText("Student Name (IN BLOCK LETTERS): ______________________________________________", 112, 224);
+      ctx.fillText("Father's Name: _____________________________    Mobile No.: _______________________", 112, 256);
+      ctx.fillText("High School Name & Place: _______________________________________________________", 112, 288);
+
+      // 4. Left Identification Box: 9-DIGIT SATS NUMBER
+      ctx.strokeStyle = "#111111";
+      ctx.lineWidth = 1.6;
+      ctx.strokeRect(98, 314, 526, 434);
+      ctx.textAlign = "center";
+      ctx.font = 'bold 16.5px "Times New Roman", serif';
+      ctx.fillText("SATS NUMBER (9 DIGITS)", 361, 338);
+      ctx.beginPath();
+      ctx.moveTo(98, 348);
+      ctx.lineTo(624, 348);
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+
+      // Write-in digit boxes for SATS
+      for (let col = 0; col < 9; col++) {
+        const cx = GEOM.sats[col][0].x;
+        ctx.strokeRect(cx - 18, 358, 36, 36);
+        if (opts.testSats && opts.testSats[col]) {
+          ctx.font = 'bold 20px "Times New Roman", serif';
+          ctx.fillText(opts.testSats[col], cx, 383);
         }
       }
-    }
-    return total ? dark / total : 0;
-  }
+      // SATS bubbles 0-9
+      for (let col = 0; col < 9; col++) {
+        for (let d = 0; d < 10; d++) {
+          const b = GEOM.sats[col][d];
+          const filled = Boolean(opts.testSats && opts.testSats[col] === String(d));
+          drawBubble(ctx, b.x, b.y, b.r, b.label, filled);
+        }
+      }
 
-  function gradeResponses(responses, version) {
-    const keys = activeKeys();
-    const vKey = keys[String(version)] || keys["1"] || DEFAULT_ANSWER_KEYS["1"];
-    const subj = { Physics: 0, Chemistry: 0, Mathematics: 0, Biology: 0, "Mental Ability": 0 };
-    let correct = 0, wrong = 0, blank = 0;
-    for (let q = 1; q <= Q_TOTAL; q++) {
-      const ans = responses[`Q${q}`] || "UNATTEMPTED";
-      const k = String(vKey[String(q)] || "B").trim().toUpperCase();
-      if (Q_OPTIONS.includes(ans)) {
-        if (ans === k) {
-          correct++;
-          for (const [sn, a, b] of SUBJECT_RANGES) if (q >= a && q <= b) { subj[sn]++; break; }
-        } else wrong++;
-      } else blank++;
-    }
-    return {
-      Physics: subj.Physics, Chemistry: subj.Chemistry, Mathematics: subj.Mathematics,
-      Biology: subj.Biology, Mental_Ability: subj["Mental Ability"],
-      Total_Marks: correct, Max_Marks: Q_TOTAL,
-      Percentage: Number(((correct / Q_TOTAL) * 100).toFixed(2)),
-      Correct_Count: correct, Wrong_Count: wrong, Unattempted_Count: blank
-    };
-  }
+      // 5. Right Identification Box: QUESTION PAPER VERSION (1-5) & SET (A-D)
+      ctx.strokeStyle = "#111111";
+      ctx.lineWidth = 1.6;
+      ctx.strokeRect(640, 314, 502, 434);
+      ctx.fillStyle = "#000000";
+      ctx.textAlign = "center";
+      ctx.font = 'bold 16.5px "Times New Roman", serif';
+      ctx.fillText("QUESTION PAPER VERSION & SET (V1-A to V5-D)", 891, 338);
+      ctx.beginPath();
+      ctx.moveTo(640, 348);
+      ctx.lineTo(1142, 348);
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
 
-  function buildStripAndOcrImages(wCanvas) {
-    // 1. Wide Candidate Details Strip for operator Review modal
-    const [sx0, sy0] = pageToWarped([165, 472]);
-    const [sx1, sy1] = pageToWarped([2315, 805]);
-    const sw = sx1 - sx0, sh = sy1 - sy0;
-    const sc = document.createElement("canvas");
-    const sScale = Math.min(1, 1150 / sw);
-    sc.width = Math.round(sw * sScale); sc.height = Math.round(sh * sScale);
-    sc.getContext("2d").drawImage(wCanvas, sx0, sy0, sw, sh, 0, 0, sc.width, sc.height);
-    const stripDataUrl = sc.toDataURL("image/jpeg", 0.84);
+      // Write-in Version & Set boxes
+      ctx.font = 'bold 15.5px "Times New Roman", serif';
+      ctx.textAlign = "right";
+      ctx.fillText("VERSION (1–5):", 825, 383);
+      ctx.strokeRect(834, 358, 44, 36);
+      ctx.fillText("SET (A–D):", 995, 383);
+      ctx.strokeRect(1004, 358, 44, 36);
 
-    // 2. Stacked 5-box canvas for fast Gemini OCR (~960px wide)
-    const boxes = Object.values(OCR_FIELD_BOXES).map(([x0, y0, x1, y1]) => {
-      const [wx0, wy0] = pageToWarped([x0 - 6, y0 - 6]);
-      const [wx1, wy1] = pageToWarped([x1 + 6, y1 + 6]);
-      return [Math.max(0, wx0), Math.max(0, wy0), Math.min(WARP_W, wx1) - Math.max(0, wx0), Math.min(WARP_H, wy1) - Math.max(0, wy0)];
-    });
-    const gap = 22;
-    const maxW = Math.max(...boxes.map(b => b[2]));
-    const totH = boxes.reduce((a, b) => a + b[3], 0) + gap * (boxes.length - 1);
-    const oc = document.createElement("canvas");
-    const oScale = Math.min(1, 960 / maxW);
-    oc.width = Math.round(maxW * oScale); oc.height = Math.round(totH * oScale);
-    const octx = oc.getContext("2d");
-    octx.fillStyle = "#ffffff";
-    octx.fillRect(0, 0, oc.width, oc.height);
-    let cy = 0;
-    for (const [bx, by, bw, bh] of boxes) {
-      octx.drawImage(wCanvas, bx, by, bw, bh, 0, Math.round(cy * oScale), Math.round(bw * oScale), Math.round(bh * oScale));
-      cy += bh + gap;
-    }
-    const ocrJpegB64 = oc.toDataURL("image/jpeg", 0.82).split(",")[1];
-    return { stripDataUrl, ocrJpegB64 };
-  }
+      ctx.textAlign = "center";
+      if (presetVer) {
+        ctx.font = 'bold 22px "Times New Roman", serif';
+        ctx.fillText(presetVer, 856, 383);
+      }
+      if (presetSet) {
+        ctx.font = 'bold 22px "Times New Roman", serif';
+        ctx.fillText(presetSet, 1026, 383);
+      }
 
-  async function loadImageToCanvas(fileOrCanvas) {
-    if (fileOrCanvas instanceof HTMLCanvasElement) return fileOrCanvas;
-    const url = URL.createObjectURL(fileOrCanvas);
-    try {
-      const img = await new Promise((res, rej) => {
-        const im = new Image();
-        im.onload = () => res(im);
-        im.onerror = () => rej(new Error("Could not decode image"));
-        im.src = url;
+      // Row 1: VERSION (1, 2, 3, 4, 5)
+      ctx.font = 'bold 15.5px "Times New Roman", serif';
+      ctx.fillText("SHADE PAPER VERSION (1 to 5)", 891, 434);
+      GEOM.verBubbles.forEach(b => {
+        const shade = Boolean(opts.preShade && presetVer === b.label);
+        drawBubble(ctx, b.x, b.y, b.r, b.label, shade);
       });
-      const maxDim = 2600;
-      const scale = Math.min(1, maxDim / Math.max(img.naturalWidth, img.naturalHeight));
-      const c = document.createElement("canvas");
-      c.width = Math.round(img.naturalWidth * scale);
-      c.height = Math.round(img.naturalHeight * scale);
-      c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
-      return c;
-    } finally {
-      URL.revokeObjectURL(url);
-    }
-  }
 
-  async function scanOmrLocal(fileOrCanvas, fileName) {
-    const srcCanvas = await loadImageToCanvas(fileOrCanvas);
-    const { wCanvas, binInv } = warpCanonical(srcCanvas);
-    const { stripDataUrl, ocrJpegB64 } = buildStripAndOcrImages(wCanvas);
+      // Divider
+      ctx.strokeStyle = "#94a3b8";
+      ctx.beginPath();
+      ctx.moveTo(660, 514);
+      ctx.lineTo(1122, 514);
+      ctx.lineWidth = 1;
+      ctx.stroke();
 
-    const thresh = Number(CFG.fillThreshold || 0.48);
-    const ctx = wCanvas.getContext("2d");
-    const drawCircle = (x, y, r, color, lw = 4) => {
-      ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2);
-      ctx.strokeStyle = color; ctx.lineWidth = lw; ctx.stroke();
-    };
-
-    // 1. Read 9-Digit SATS Number
-    let sats = "";
-    for (let col = 0; col < SATS_DIGITS; col++) {
-      const fills = [];
-      for (let d = 0; d < 10; d++) {
-        const [wx, wy] = pageToWarped(getSatsCenter(col, d));
-        fills.push([measureBubbleFill(binInv, wx, wy), d, wx, wy]);
-      }
-      fills.sort((a, b) => b[0] - a[0]);
-      if (fills[0][0] >= thresh && (fills[0][0] - fills[1][0]) >= 0.12) {
-        sats += String(fills[0][1]);
-        drawCircle(fills[0][2], fills[0][3], BUBBLE_R, "#00b400", 4);
-      } else {
-        sats += "?";
-        drawCircle(fills[0][2], fills[0][3], BUBBLE_R, "#ff8c00", 4);
-      }
-    }
-
-    // 2. Read Question Paper Version (1-5)
-    const vFills = VER_OPTIONS.map((vn, idx) => {
-      const [wx, wy] = pageToWarped(getVerCenter(idx));
-      return [measureBubbleFill(binInv, wx, wy), String(vn), wx, wy];
-    }).sort((a, b) => b[0] - a[0]);
-    let version = "1";
-    if (vFills[0][0] >= thresh && (vFills[0][0] - vFills[1][0]) >= 0.12) {
-      version = vFills[0][1];
-      drawCircle(vFills[0][2], vFills[0][3], BUBBLE_R, "#00b400", 5);
-    } else {
-      drawCircle(vFills[0][2], vFills[0][3], BUBBLE_R, "#dc2626", 5);
-    }
-
-    // 3. Read & Annotate all 60 Questions
-    const vKey = activeKeys()[version] || DEFAULT_ANSWER_KEYS["1"];
-    const responses = {};
-    for (let q = 1; q <= Q_TOTAL; q++) {
-      const optFills = Q_OPTIONS.map((ch, oi) => {
-        const [wx, wy] = pageToWarped(getQCenter(q, oi));
-        return [measureBubbleFill(binInv, wx, wy), ch, wx, wy];
+      // Row 2: PAPER SET (A, B, C, D)
+      ctx.fillStyle = "#000000";
+      ctx.font = 'bold 15.5px "Times New Roman", serif';
+      ctx.fillText("SHADE PAPER SET (A, B, C or D)", 891, 548);
+      GEOM.setBubbles.forEach(b => {
+        const shade = Boolean(opts.preShade && presetSet === b.label);
+        drawBubble(ctx, b.x, b.y, b.r, b.label, shade);
       });
-      const marked = optFills.filter(o => o[0] >= thresh);
-      const corr = String(vKey[String(q)] || "B").toUpperCase();
-      if (marked.length === 0) {
-        responses[`Q${q}`] = "UNATTEMPTED";
-        const co = optFills.find(o => o[1] === corr);
-        if (co) drawCircle(co[2], co[3], BUBBLE_R, "#eab308", 4);
-      } else if (marked.length > 1) {
-        responses[`Q${q}`] = "MULTIPLE";
-        marked.forEach(m => drawCircle(m[2], m[3], BUBBLE_R, "#f97316", 4));
-      } else {
-        const ans = marked[0][1];
-        responses[`Q${q}`] = ans;
-        if (ans === corr) {
-          drawCircle(marked[0][2], marked[0][3], BUBBLE_R, "#16a34a", 5);
-        } else {
-          drawCircle(marked[0][2], marked[0][3], BUBBLE_R, "#dc2626", 5);
-          const co = optFills.find(o => o[1] === corr);
-          if (co) drawCircle(co[2], co[3], BUBBLE_R - 4, "#2563eb", 3);
-        }
-      }
-    }
 
-    const graded = gradeResponses(responses, version);
+      // Helper instructions inside Version/Set box
+      ctx.strokeStyle = "#94a3b8";
+      ctx.beginPath();
+      ctx.moveTo(660, 628);
+      ctx.lineTo(1122, 628);
+      ctx.stroke();
+      ctx.fillStyle = "#111111";
+      ctx.font = 'italic bold 14px "Times New Roman", serif';
+      ctx.fillText("Example: For VERSION – 3C (V.3-C), shade BOTH 3 and C", 891, 654);
 
-    // Draw top summary banner on annotated sheet & compress for storage
-    ctx.fillStyle = "#122858";
-    ctx.fillRect(20, 15, WARP_W - 40, 78);
-    ctx.fillStyle = "#ffffff";
-    ctx.font = "bold 34px Arial,sans-serif";
-    ctx.fillText(
-      `SATS: ${sats} | Ver: ${version} | Score: ${graded.Total_Marks}/60 (${graded.Percentage}%) | P:${graded.Physics} C:${graded.Chemistry} M:${graded.Mathematics} B:${graded.Biology} MA:${graded.Mental_Ability}`,
-      42, 42
-    );
-    const annC = document.createElement("canvas");
-    const aScale = 960 / WARP_W;
-    annC.width = 960; annC.height = Math.round(WARP_H * aScale);
-    annC.getContext("2d").drawImage(wCanvas, 0, 0, annC.width, annC.height);
-    const annotatedDataUrl = annC.toDataURL("image/jpeg", 0.80);
+      // Correct vs Wrong shading mini-guide
+      ctx.font = 'bold 13.5px "Times New Roman", serif';
+      ctx.textAlign = "left";
+      ctx.fillText("Shading Method:", 664, 692);
+      drawBubble(ctx, 795, 687, 11, "", true);
+      ctx.fillText("Correct", 814, 692);
+      drawBubble(ctx, 896, 687, 11, "✓", false);
+      drawBubble(ctx, 926, 687, 11, "✕", false);
+      ctx.fillText("Wrong (Use Black/Blue Ball Pen)", 944, 692);
+      ctx.textAlign = "center";
+      ctx.font = '13px "Times New Roman", serif';
+      ctx.fillText("Do not fold, staple, or mark near the 4 corner black squares.", 891, 728);
 
-    return {
-      SATS_Number: sats,
-      Paper_Version: version,
-      Responses: responses,
-      ...graded,
-      stripDataUrl,
-      annotatedDataUrl,
-      ocrJpegB64,
-      Source_File: fileName,
-      Scanned_At: new Date().toLocaleString("en-IN", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit", hour12: true })
-    };
-  }
+      // 6. Bottom 60-Question Answer Grid (3 Columns)
+      const colBoxes = [
+        { x: 98, w: 336, headers: [{ y: 786, txt: "SECTION A: PHYSICS (Q. 1 – 10)" }, { y: 1193, txt: "SECTION B: CHEMISTRY (Q. 11 – 20)" }] },
+        { x: 452, w: 336, headers: [{ y: 786, txt: "SECTION C: MATHEMATICS (Q. 21 – 40)" }] },
+        { x: 806, w: 336, headers: [{ y: 786, txt: "SECTION D: BIOLOGY (Q. 41 – 50)" }, { y: 1193, txt: "SECTION E: MENTAL ABILITY (Q. 51 – 60)" }] }
+      ];
 
-  /* =========================================================================
-     5. BACKGROUND GEMINI HANDWRITING OCR (NON-BLOCKING + THROTTLED)
-     ========================================================================= */
-  let lastGeminiTs = 0;
-  async function waitGeminiSlot() {
-    const rpm = Math.max(1, Math.min(120, Number(CFG.geminiRpm || 15)));
-    const gapMs = Math.ceil(60000 / rpm);
-    const now = Date.now();
-    const nextSlot = Math.max(now, lastGeminiTs + gapMs);
-    lastGeminiTs = nextSlot;
-    const wait = nextSlot - now;
-    if (wait > 0) await new Promise(r => setTimeout(r, wait));
-  }
-
-  function normDate(txt) {
-    const nums = String(txt || "").match(/\d+/g) || [];
-    let d, m, y;
-    if (nums.length >= 3) [d, m, y] = nums;
-    else if (nums.length === 2) [d, m, y] = [nums[0], nums[1], "2027"];
-    else return "";
-    if (y.length === 2) y = "20" + y;
-    const di = +d, mi = +m, yi = +y;
-    if (di < 1 || di > 31 || mi < 1 || mi > 12 || yi < 2000 || yi > 2100) return "";
-    return `${String(di).padStart(2, "0")}/${String(mi).padStart(2, "0")}/${yi}`;
-  }
-  function normContact(txt) {
-    let d = String(txt || "").replace(/\D/g, "");
-    if (d.length === 12 && d.startsWith("91")) d = d.slice(2);
-    else if (d.length === 11 && d.startsWith("0")) d = d.slice(1);
-    return d;
-  }
-  function cleanName(txt) {
-    return String(txt || "").toUpperCase().replace(/[^A-Z .'-]/g, " ").replace(/\s+/g, " ").trim();
-  }
-  function snapSchool(txt) {
-    const list = (CFG.schoolsText || "").split(/\r?\n/).map(s => s.trim().toUpperCase()).filter(Boolean);
-    if (!txt || !list.length) return txt;
-    const up = txt.toUpperCase();
-    for (const s of list) if (s === up || s.includes(up) || up.includes(s)) return s;
-    return up;
-  }
-
-  async function callGeminiOcr(ocrJpegB64) {
-    const key = (CFG.geminiKey || "").trim();
-    const model = (CFG.geminiModel || "gemini-3.5-flash").trim();
-    if (!CFG.ocrEnabled) return { details: {}, status: "OCR OFF" };
-    if (!key) return { details: {}, status: "NO GEMINI KEY — Type in Review or set API Key in Settings" };
-
-    const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
-    const body = JSON.stringify({
-      contents: [{ parts: [
-        { text: GEMINI_PROMPT },
-        { inline_data: { mime_type: "image/jpeg", data: ocrJpegB64 } }
-      ]}],
-      generationConfig: { temperature: 0, responseMimeType: "application/json" }
-    });
-
-    for (let attempt = 0; attempt < 3; attempt++) {
-      await waitGeminiSlot();
-      try {
-        const resp = await fetch(url, {
-          method: "POST",
-          headers: { "Content-Type": "application/json", "x-goog-api-key": key },
-          body
+      ctx.strokeStyle = "#111111";
+      ctx.lineWidth = 1.6;
+      colBoxes.forEach(cb => {
+        ctx.strokeRect(cb.x, 764, cb.w, 846);
+        cb.headers.forEach(h => {
+          ctx.fillStyle = "#f1f5f9";
+          ctx.fillRect(cb.x + 1, h.y - 21, cb.w - 2, 28);
+          ctx.strokeStyle = "#111111";
+          ctx.lineWidth = 1;
+          ctx.strokeRect(cb.x + 1, h.y - 21, cb.w - 2, 28);
+          ctx.fillStyle = "#000000";
+          ctx.textAlign = "center";
+          ctx.font = 'bold 13.5px "Times New Roman", serif';
+          ctx.fillText(h.txt, cb.x + cb.w / 2, h.y - 2);
         });
-        const j = await resp.json().catch(() => ({}));
-        if (resp.status === 429) {
-          const msg = (j.error && j.error.message) || "Rate limited";
-          if (/daily|per[\s_-]?day/i.test(msg)) return { details: {}, status: "REVIEW — Gemini daily quota reached" };
-          const m = msg.match(/retry in ([\d.]+)\s*s/i);
-          const waitSec = m ? Math.min(60, parseFloat(m[1]) + 1) : 15;
-          await new Promise(r => setTimeout(r, waitSec * 1000));
-          continue;
-        }
-        if (!resp.ok) {
-          return { details: {}, status: `REVIEW — Gemini HTTP ${resp.status}: ${(j.error && j.error.message) || resp.statusText}` };
-        }
-        const parts = (((j.candidates || [{}])[0].content || {}).parts) || [];
-        let txt = parts.filter(p => !p.thought).map(p => p.text || "").join("").trim();
-        txt = txt.replace(/```(?:json)?/gi, "").replace(/```/g, "").trim();
-        const parsed = JSON.parse(txt);
-        const details = {
-          Student_Name: cleanName(parsed.student_name),
-          Father_Name: cleanName(parsed.father_name),
-          School_Name: snapSchool(cleanName(parsed.school_name)),
-          Exam_Date: normDate(parsed.exam_date),
-          Contact_No: normContact(parsed.contact_no)
-        };
-        const missing = Object.entries(details).filter(([, v]) => !v).map(([k]) => k.replace("_", " "));
-        if (details.Contact_No && details.Contact_No.length !== 10) missing.push("Contact digits");
-        return { details, status: missing.length ? "REVIEW — Check: " + missing.join(", ") : "OK (Gemini)" };
-      } catch (err) {
-        if (attempt === 2) return { details: {}, status: "REVIEW — OCR error: " + (err.message || err) };
-        await new Promise(r => setTimeout(r, 2500));
-      }
-    }
-    return { details: {}, status: "REVIEW — OCR skipped" };
-  }
-
-  /* =========================================================================
-     6. DUAL ASYNC BACKGROUND WORKERS (READER + GOOGLE SHEETS UPLOADER)
-     ========================================================================= */
-  let activeReaders = 0;
-  let currentReadingFile = "";
-  let uploaderRunning = false;
-
-  async function kickReaderWorkers() {
-    const maxConc = Math.max(1, Math.min(3, Number(CFG.concurrency || 2)));
-    while (activeReaders < maxConc) {
-      const next = RECORDS.find(r => r.status === "queued_read");
-      if (!next) break;
-      next.status = "reading";
-      activeReaders++;
-      currentReadingFile = next.Source_File;
-      await dbPut(next);
-      renderAll();
-      processOneRead(next).finally(() => {
-        activeReaders--;
-        if (activeReaders === 0) currentReadingFile = "";
-        renderAll();
-        kickReaderWorkers();
       });
-    }
-  }
 
-  async function processOneRead(rec) {
-    try {
-      const fileObj = FILE_CACHE.get(rec.id);
-      if (!fileObj) throw new Error("Original image missing from session memory — please re-upload.");
-      // Phase A: Fast OMR bubble reading
-      const scanned = await scanOmrLocal(fileObj, rec.Source_File);
-      Object.assign(rec, scanned);
-      await dbPut(rec);
-      renderAll();
+      // Draw all 60 questions and bubbles
+      for (let q = 1; q <= 60; q++) {
+        const bList = GEOM.qBubbles[q];
+        const y = bList[0].y;
+        const qNumX = bList[0].x - 36;
+        ctx.fillStyle = "#000000";
+        ctx.textAlign = "right";
+        ctx.font = 'bold 15px "Times New Roman", serif';
+        ctx.fillText(String(q) + ".", qNumX, y + 5);
 
-      // Phase B: Background Gemini OCR (reads name, father, school, date, contact)
-      const { details, status } = await callGeminiOcr(scanned.ocrJpegB64);
-      rec.Student_Name = details.Student_Name || "";
-      rec.Father_Name = details.Father_Name || "";
-      rec.School_Name = details.School_Name || "";
-      rec.Exam_Date = details.Exam_Date || "";
-      rec.Contact_No = details.Contact_No || "";
-      rec.OCR_Status = status;
-      delete rec.ocrJpegB64; // free IndexedDB space
-      FILE_CACHE.delete(rec.id);
-      rec.status = "ready_review";
-      await dbPut(rec);
-    } catch (err) {
-      rec.status = "read_error";
-      rec.errorMsg = err.message || String(err);
-      await dbPut(rec);
-    }
-  }
-
-  async function kickUploadWorker() {
-    if (uploaderRunning) return;
-    uploaderRunning = true;
-    try {
-      while (true) {
-        const next = RECORDS.find(r => r.status === "queued_upload");
-        if (!next) break;
-        next.status = "uploading";
-        await dbPut(next);
-        renderAll();
-
-        const url = (CFG.appsScriptUrl || "").trim();
-        if (!url || !url.startsWith("http")) {
-          next.status = "upload_error";
-          next.errorMsg = "Apps Script URL not set in Settings.";
-          await dbPut(next);
-          renderAll();
-          continue;
-        }
-
-        const payload = {
-          action: "uploadOmrResults",
-          exam: "PGTSE-2027",
-          results: [{
-            satsNumber: next.SATS_Number,
-            studentName: next.Student_Name || "",
-            fatherName: next.Father_Name || "",
-            schoolName: next.School_Name || "",
-            examDate: next.Exam_Date || "",
-            contactNo: next.Contact_No || "",
-            ocrStatus: next.OCR_Status || "VERIFIED",
-            paperVersion: String(next.Paper_Version || "1"),
-            physics: Number(next.Physics || 0),
-            chemistry: Number(next.Chemistry || 0),
-            mathematics: Number(next.Mathematics || 0),
-            biology: Number(next.Biology || 0),
-            mentalAbility: Number(next.Mental_Ability || 0),
-            totalMarks: Number(next.Total_Marks || 0),
-            maxMarks: Number(next.Max_Marks || 60),
-            percentage: Number(next.Percentage || 0),
-            correctCount: Number(next.Correct_Count || 0),
-            wrongCount: Number(next.Wrong_Count || 0),
-            unattemptedCount: Number(next.Unattempted_Count || 0),
-            scannedAt: next.Scanned_At || ""
-          }]
-        };
-
-        let uploadedOk = false, lastErr = "";
-        for (let attempt = 0; attempt < 3; attempt++) {
-          try {
-            const resp = await fetch(url, {
-              method: "POST",
-              headers: { "Content-Type": "text/plain;charset=utf-8" },
-              body: JSON.stringify(payload)
-            });
-            const bodyTxt = await resp.text();
-            let j = {};
-            try { j = JSON.parse(bodyTxt); } catch { j = { status: resp.ok ? "success" : "error", raw: bodyTxt.slice(0, 160) }; }
-            if (resp.ok && String(j.status || "").toLowerCase() !== "error") {
-              uploadedOk = true;
-              break;
-            }
-            lastErr = j.message || j.raw || `HTTP ${resp.status}`;
-          } catch (e) {
-            lastErr = e.message || String(e);
-          }
-          await new Promise(r => setTimeout(r, 2000));
-        }
-
-        if (uploadedOk) {
-          next.status = "uploaded";
-          next.errorMsg = "";
-          next.uploadedAt = new Date().toLocaleTimeString("en-IN");
-        } else {
-          next.status = "upload_error";
-          next.errorMsg = lastErr;
-        }
-        await dbPut(next);
-        renderAll();
+        const testAns = opts.testAnswers ? opts.testAnswers[q - 1] : "";
+        bList.forEach(b => {
+          drawBubble(ctx, b.x, b.y, b.r, b.opt, testAns === b.opt);
+        });
       }
-    } finally {
-      uploaderRunning = false;
-      renderAll();
-    }
-  }
 
-  /* =========================================================================
-     7. UI RENDERING, CORNER STATUS WIDGET & PARENT POSTMESSAGE SYNC
-     ========================================================================= */
-  function renderCfgBanner() {
-    const ocrTxt = !CFG.ocrEnabled ? "OFF" : (CFG.geminiKey ? `Gemini (${CFG.geminiModel}, ${CFG.concurrency}x)` : "NO API KEY (Set in Settings)");
-    $("#cfgSummary").innerHTML =
-      `<b>Sheet Upload:</b> ${CFG.appsScriptUrl ? "✅ Ready" : "⚠️ Not Set"} &nbsp;|&nbsp; ` +
-      `<b>Handwriting OCR:</b> ${esc(ocrTxt)} &nbsp;|&nbsp; ` +
-      `<b>Answer Key:</b> ${CFG.customKeys ? "Custom JSON" : "Built-in Official V1–V5"}`;
-  }
+      // 7. Signature Footer
+      ctx.strokeStyle = "#111111";
+      ctx.lineWidth = 1.2;
+      ctx.strokeRect(98, 1624, 480, 62);
+      ctx.strokeRect(662, 1624, 480, 62);
+      ctx.fillStyle = "#000000";
+      ctx.textAlign = "center";
+      ctx.font = 'bold 14.5px "Times New Roman", serif';
+      ctx.fillText("Signature of the Candidate", 338, 1678);
+      ctx.fillText("Signature of the Invigilator", 902, 1678);
 
-  function renderCornerAndParent() {
-    const total = RECORDS.length;
-    const readingCnt = RECORDS.filter(r => r.status === "queued_read" || r.status === "reading").length;
-    const readErrCnt = RECORDS.filter(r => r.status === "read_error").length;
-    const readDone = total - readingCnt - readErrCnt;
-    const readyRev = RECORDS.filter(r => r.status === "ready_review").length;
-    const upQueued = RECORDS.filter(r => r.status === "queued_upload" || r.status === "uploading").length;
-    const upDone = RECORDS.filter(r => r.status === "uploaded").length;
-    const upErr = RECORDS.filter(r => r.status === "upload_error").length;
-    const upTotal = upQueued + upDone + upErr;
-
-    $("#kTotal").textContent = total;
-    $("#kReading").textContent = readingCnt;
-    $("#kReview").textContent = readyRev;
-    $("#kUploaded").textContent = upDone;
-    $("#kFailed").textContent = readErrCnt + upErr;
-    $("#revNextCnt").textContent = readyRev;
-
-    const rPct = total ? Math.round((readDone / total) * 100) : 0;
-    $("#csReadTxt").textContent = readingCnt > 0 ? `Reading (${readDone}/${total})` : (total ? `Done (${readDone}/${total})` : "Idle (0/0)");
-    $("#csReadBar").style.width = rPct + "%";
-    $("#csReadSub").textContent = currentReadingFile ? `Reading: ${currentReadingFile}` : (readingCnt > 0 ? `${readingCnt} queued…` : (total ? "All uploaded OMRs read" : "Waiting for OMR images…"));
-
-    $("#csRevTxt").textContent = `${readyRev} ready to review`;
-
-    const uPct = upTotal ? Math.round((upDone / upTotal) * 100) : 0;
-    $("#csUpTxt").textContent = upQueued > 0 ? `Uploading (${upDone}/${upTotal})` : (upTotal ? `${upDone}/${upTotal} uploaded` : "Idle (0/0)");
-    $("#csUpBar").style.width = uPct + "%";
-    $("#csUpSub").textContent = upErr > 0 ? `⚠️ ${upErr} failed — click Retry Failed Uploads` : (upQueued > 0 ? `Uploading ${upQueued} confirmed sheet(s) to Google Sheets…` : (upDone ? `✅ ${upDone} sheet(s) synced to Google Sheets` : "Click OK in Review Folder to upload"));
-
-    // Broadcast live status to parent College Login window
-    if (window.parent && window.parent !== window) {
-      window.parent.postMessage({
-        type: "pgtse-omr-status",
-        total, readingCnt, readDone, readyRev, upQueued, upDone, upErr,
-        currentReadingFile
-      }, "*");
-    }
-  }
-
-  function statusBadge(r) {
-    if (r.status === "queued_read") return '<span class="badge bg-wait">⏳ Queued to Read</span>';
-    if (r.status === "reading") return '<span class="badge bg-read">🔄 Reading OMR &amp; OCR…</span>';
-    if (r.status === "ready_review") return '<span class="badge bg-rev">🟡 Ready for Review</span>';
-    if (r.status === "queued_upload") return '<span class="badge bg-upq">☁️ Queued Upload</span>';
-    if (r.status === "uploading") return '<span class="badge bg-read">⏫ Uploading to Sheets…</span>';
-    if (r.status === "uploaded") return '<span class="badge bg-done">✅ Uploaded to Sheets</span>';
-    if (r.status === "upload_error") return `<span class="badge bg-err" title="${esc(r.errorMsg)}">❌ Upload Error</span>`;
-    return `<span class="badge bg-err" title="${esc(r.errorMsg)}">❌ Read Error</span>`;
-  }
-
-  function renderTable() {
-    const q = ($("#qSearch").value || "").trim().toLowerCase();
-    const list = RECORDS.filter(r => {
-      if (FILTER === "reading" && r.status !== "queued_read" && r.status !== "reading") return false;
-      if (FILTER === "ready_review" && r.status !== "ready_review") return false;
-      if (FILTER === "uploading" && r.status !== "queued_upload" && r.status !== "uploading") return false;
-      if (FILTER === "uploaded" && r.status !== "uploaded") return false;
-      if (FILTER === "error" && r.status !== "read_error" && r.status !== "upload_error") return false;
-      if (q) {
-        const hay = [r.Source_File, r.SATS_Number, r.Student_Name, r.Father_Name, r.School_Name, r.Contact_No].join(" ").toLowerCase();
-        if (!hay.includes(q)) return false;
-      }
-      return true;
-    });
-
-    const tb = $("#queueTbody");
-    if (!list.length) {
-      tb.innerHTML = `<tr><td colspan="11" class="c" style="padding:26px;color:var(--mut)">${RECORDS.length ? "No sheets match this filter." : "No OMR images uploaded yet. Click <b>Select Multiple OMR Images</b> above to start background reading."}</td></tr>`;
-      return;
+      ctx.restore();
     }
 
-    tb.innerHTML = list.map((r, i) => `
-      <tr>
-        <td class="c">${i + 1}</td>
-        <td style="max-width:170px;word-break:break-word"><b>${esc(r.Source_File)}</b></td>
-        <td><b>${esc(r.SATS_Number || "—")}</b></td>
-        <td class="c">${r.Paper_Version ? "V" + esc(r.Paper_Version) : "—"}</td>
-        <td><b>${esc(r.Student_Name || "—")}</b></td>
-        <td>${esc(r.Father_Name || "—")}</td>
-        <td>${esc(r.School_Name || "—")}</td>
-        <td><small>${esc(r.Exam_Date || "—")}<br>${esc(r.Contact_No || "—")}</small></td>
-        <td class="c">${r.Total_Marks !== undefined ? `<b style="color:var(--maroon)">${r.Total_Marks}/60</b><br><small>${r.Percentage}%</small>` : "—"}</td>
-        <td>${statusBadge(r)}${r.OCR_Status ? `<br><small style="color:var(--mut)">${esc(r.OCR_Status).slice(0, 48)}</small>` : ""}</td>
-        <td class="c" style="white-space:nowrap">
-          ${["ready_review", "uploaded", "upload_error", "queued_upload"].includes(r.status) ? `<button type="button" class="btn b-navy sm" data-rev="${r.id}">✏️ Review</button>` : ""}
-          ${r.status === "upload_error" ? `<button type="button" class="btn b-green sm" data-up="${r.id}">☁️ Retry</button>` : ""}
-          <button type="button" class="btn b-red-out sm" data-del="${r.id}" title="Remove">🗑️</button>
-        </td>
-      </tr>
-    `).join("");
-  }
-
-  function renderAll() {
-    renderCornerAndParent();
-    renderTable();
-  }
-
-  /* =========================================================================
-     8. OPERATOR REVIEW & EDIT MODAL
-     ========================================================================= */
-  function openReviewModal(id) {
-    const rec = RECORDS.find(r => r.id === id);
-    if (!rec) return;
-    ACTIVE_REVIEW_ID = id;
-    const readyList = RECORDS.filter(r => r.status === "ready_review");
-    const pos = readyList.findIndex(r => r.id === id);
-    $("#revTitle").textContent = `Review OMR ${pos >= 0 ? `(${pos + 1} of ${readyList.length} pending)` : ""} — ${rec.Source_File}`;
-    $("#revStripImg").src = rec.stripDataUrl || "";
-    $("#revFullImg").src = rec.annotatedDataUrl || "";
-    $("#revFullImg").classList.remove("zoomed");
-
-    $("#eSats").value = rec.SATS_Number || "";
-    $("#eVer").value = String(rec.Paper_Version || "1");
-    $("#eName").value = rec.Student_Name || "";
-    $("#eFather").value = rec.Father_Name || "";
-    $("#eSchool").value = rec.School_Name || "";
-    $("#eDate").value = rec.Exam_Date || "";
-    $("#eContact").value = rec.Contact_No || "";
-    $("#eOcrNote").textContent = (rec.SATS_Number && rec.SATS_Number.includes("?") ? "⚠️ SATS contains '?' — verify 9 digits!  |  " : "") + "OCR: " + (rec.OCR_Status || "—");
-
-    // Build 4 columns x 15 questions editable answer grid
-    const grid = $("#eAnsGrid");
-    grid.innerHTML = "";
-    for (let col = 0; col < 4; col++) {
-      const colDiv = document.createElement("div");
-      colDiv.className = "ans-col";
-      for (let r = 0; r < 15; r++) {
-        const q = col * 15 + r + 1;
-        const raw = (rec.Responses && rec.Responses[`Q${q}`]) || "UNATTEMPTED";
-        const val = Q_OPTIONS.includes(raw) ? raw : (raw === "MULTIPLE" ? "M" : "");
-        const cell = document.createElement("div");
-        cell.className = "ans-cell";
-        cell.innerHTML = `<span>${q}</span><input maxlength="1" data-q="${q}" value="${val}">`;
-        colDiv.appendChild(cell);
-      }
-      grid.appendChild(colDiv);
-    }
-
-    const updateLiveScore = () => {
-      const ver = $("#eVer").value;
-      const vKey = activeKeys()[ver] || DEFAULT_ANSWER_KEYS["1"];
-      const resp = {};
-      grid.querySelectorAll("input[data-q]").forEach(inp => {
-        const q = inp.dataset.q;
-        let v = inp.value.trim().toUpperCase().slice(0, 1);
-        if (v !== inp.value) inp.value = v;
-        resp[`Q${q}`] = Q_OPTIONS.includes(v) ? v : (v === "M" ? "MULTIPLE" : "UNATTEMPTED");
-        const corr = String(vKey[q] || "B").toUpperCase();
-        inp.className = Q_OPTIONS.includes(v) ? (v === corr ? "ok" : "bad") : "blk";
-      });
-      const g = gradeResponses(resp, ver);
-      $("#eScoreBar").textContent =
-        `Score: ${g.Total_Marks}/60 (${g.Percentage}%)  |  Ver ${ver}  |  P:${g.Physics}  C:${g.Chemistry}  M:${g.Mathematics}  B:${g.Biology}  MA:${g.Mental_Ability}  |  Wrong:${g.Wrong_Count}  Blank/Multi:${g.Unattempted_Count}`;
-      return resp;
-    };
-
-    grid.oninput = updateLiveScore;
-    $("#eVer").onchange = updateLiveScore;
-    updateLiveScore();
-    $("#reviewModal").classList.add("open");
-  }
-
-  async function saveReviewEdits(andUpload) {
-    const rec = RECORDS.find(r => r.id === ACTIVE_REVIEW_ID);
-    if (!rec) return;
-    const sats = $("#eSats").value.trim().replace(/\s+/g, "");
-    const ver = $("#eVer").value.trim();
-    const dt = $("#eDate").value.trim();
-    const contact = $("#eContact").value.trim().replace(/[\s-]/g, "");
-
-    if (andUpload) {
-      if (!/^\d{9}$/.test(sats)) {
-        alert("SATS Number must be exactly 9 digits before uploading to Sheets.");
-        $("#eSats").focus();
-        return;
-      }
-      if (dt && !/^\d{2}\/\d{2}\/\d{4}$/.test(dt)) {
-        alert("Exam Date must be DD/MM/YYYY (or leave empty).");
-        $("#eDate").focus();
-        return;
-      }
-    }
-
-    const resp = {};
-    $("#eAnsGrid").querySelectorAll("input[data-q]").forEach(inp => {
-      const v = inp.value.trim().toUpperCase();
-      resp[`Q${inp.dataset.q}`] = Q_OPTIONS.includes(v) ? v : (v === "M" ? "MULTIPLE" : "UNATTEMPTED");
-    });
-
-    const changed = sats !== rec.SATS_Number || ver !== String(rec.Paper_Version) ||
-      $("#eName").value.trim() !== (rec.Student_Name || "") ||
-      $("#eFather").value.trim() !== (rec.Father_Name || "") ||
-      $("#eSchool").value.trim() !== (rec.School_Name || "") ||
-      dt !== (rec.Exam_Date || "") || contact !== (rec.Contact_No || "");
-
-    Object.assign(rec, gradeResponses(resp, ver), {
-      SATS_Number: sats,
-      Paper_Version: ver,
-      Student_Name: $("#eName").value.trim().toUpperCase(),
-      Father_Name: $("#eFather").value.trim().toUpperCase(),
-      School_Name: $("#eSchool").value.trim().toUpperCase(),
-      Exam_Date: dt,
-      Contact_No: contact,
-      Responses: resp,
-      OCR_Status: andUpload ? (changed ? "VERIFIED (corrected)" : "VERIFIED") : rec.OCR_Status
-    });
-
-    if (andUpload) {
-      rec.status = "queued_upload";
-      rec.errorMsg = "";
-    }
-    await dbPut(rec);
-    renderAll();
-
-    if (andUpload) {
-      kickUploadWorker();
-      // Auto-advance to the next sheet ready in Review Folder!
-      const nextReady = RECORDS.find(r => r.status === "ready_review");
-      if (nextReady) openReviewModal(nextReady.id);
-      else $("#reviewModal").classList.remove("open");
-    } else {
-      $("#reviewModal").classList.remove("open");
-    }
-  }
-
-  /* =========================================================================
-     9. BULK FILE QUEUING, EXPORT, PRINTABLE OMR & EVENT HANDLERS
-     ========================================================================= */
-  async function enqueueFiles(fileList) {
-    const imgs = [...fileList].filter(f => f.type.startsWith("image/") && !f.name.toLowerCase().startsWith("graded_"));
-    if (!imgs.length) return;
-    for (const f of imgs) {
-      const id = `omr_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
-      const rec = {
-        id,
-        Source_File: f.name,
-        status: "queued_read",
-        SATS_Number: "",
-        Student_Name: "", Father_Name: "", School_Name: "", Exam_Date: "", Contact_No: "",
-        OCR_Status: "Queued…",
-        createdAt: Date.now()
-      };
-      FILE_CACHE.set(id, f);
-      RECORDS.unshift(rec);
-      await dbPut(rec);
-    }
-    renderAll();
-    kickReaderWorkers();
-  }
-
-  function exportRows() {
-    return RECORDS.filter(r => r.Total_Marks !== undefined).map(r => ({
-      "SATS Number": r.SATS_Number,
-      "Student Name": r.Student_Name || "",
-      "Father Name": r.Father_Name || "",
-      "School Name": r.School_Name || "",
-      "Exam Date": r.Exam_Date || "",
-      "Contact No": r.Contact_No || "",
-      "OCR Status": r.OCR_Status || "",
-      "Question Paper Version": r.Paper_Version,
-      "Physics (10)": r.Physics,
-      "Chemistry (10)": r.Chemistry,
-      "Mathematics (20)": r.Mathematics,
-      "Biology (10)": r.Biology,
-      "Mental Ability (10)": r.Mental_Ability,
-      "Total Marks (60)": r.Total_Marks,
-      "Percentage (%)": r.Percentage,
-      "Correct": r.Correct_Count,
-      "Wrong": r.Wrong_Count,
-      "Unattempted": r.Unattempted_Count,
-      "Scanned Date & Time": r.Scanned_At,
-      "Upload Status": r.status,
-      "OMR Image File": r.Source_File
-    }));
-  }
-
-  // Event bindings
-  const dz = $("#dropzone");
-  $("#btnPickFiles").onclick = e => { e.stopPropagation(); $("#fileInput").click(); };
-  $("#btnPickFolder").onclick = e => { e.stopPropagation(); $("#folderInput").click(); };
-  dz.onclick = e => { if (e.target.tagName !== "BUTTON") $("#fileInput").click(); };
-  dz.ondragover = e => { e.preventDefault(); dz.classList.add("drag"); };
-  dz.ondragleave = () => dz.classList.remove("drag");
-  dz.ondrop = e => { e.preventDefault(); dz.classList.remove("drag"); enqueueFiles(e.dataTransfer.files); };
-  $("#fileInput").onchange = e => { enqueueFiles(e.target.files); e.target.value = ""; };
-  $("#folderInput").onchange = e => { enqueueFiles(e.target.files); e.target.value = ""; };
-
-  $("#btnSelfTest").onclick = async e => {
-    e.stopPropagation();
-    const c = await renderOmrCanvas({ sats: "291045672", version: 2, studentName: "RAHUL PATIL", fatherName: "SURESH PATIL", schoolName: "GOVT HIGH SCHOOL GURUMATKAL", examDate: "24/01/2027", contactNo: "9845012345" });
-    c.toBlob(blob => {
-      const f = new File([blob], "Sample_Filled_OMR_V2_SATS_291045672.png", { type: "image/png" });
-      enqueueFiles([f]);
-    }, "image/png");
-  };
-
-  $("#btnGenPng").onclick = async () => {
-    $("#btnGenPng").disabled = true;
-    try {
-      const c = await renderOmrCanvas();
-      const a = document.createElement("a");
-      a.download = "PGTSE_2027_OMR_Sheet_A4.png";
-      a.href = c.toDataURL("image/png");
-      a.click();
-    } finally { $("#btnGenPng").disabled = false; }
-  };
-
-  $("#btnGenPdf").onclick = async () => {
-    $("#btnGenPdf").disabled = true;
-    try {
-      const c = await renderOmrCanvas();
-      const imgData = c.toDataURL("image/jpeg", 0.95);
-      const { jsPDF } = window.jspdf;
-      const pdf = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
-      pdf.addImage(imgData, "JPEG", 0, 0, 210, 297);
-      pdf.save("PGTSE_2027_OMR_Sheet_A4.pdf");
-    } finally { $("#btnGenPdf").disabled = false; }
-  };
-
-  $("#btnReviewNext").onclick = () => {
-    const next = RECORDS.find(r => r.status === "ready_review");
-    if (!next) return alert("No sheets ready in Review Folder right now.");
-    openReviewModal(next.id);
-  };
-
-  $("#queueTbody").onclick = async e => {
-    const bRev = e.target.closest("button[data-rev]");
-    if (bRev) return openReviewModal(bRev.dataset.rev);
-    const bUp = e.target.closest("button[data-up]");
-    if (bUp) {
-      const rec = RECORDS.find(r => r.id === bUp.dataset.up);
-      if (rec) { rec.status = "queued_upload"; rec.errorMsg = ""; await dbPut(rec); renderAll(); kickUploadWorker(); }
-      return;
-    }
-    const bDel = e.target.closest("button[data-del]");
-    if (bDel) {
-      if (!confirm("Remove this OMR sheet from the Review Folder?")) return;
-      RECORDS = RECORDS.filter(r => r.id !== bDel.dataset.del);
-      await dbDel(bDel.dataset.del);
-      renderAll();
-    }
-  };
-
-  $("#btnRetryUploads").onclick = async () => {
-    const failed = RECORDS.filter(r => r.status === "upload_error");
-    if (!failed.length) return alert("No failed uploads to retry.");
-    for (const r of failed) { r.status = "queued_upload"; r.errorMsg = ""; await dbPut(r); }
-    renderAll();
-    kickUploadWorker();
-  };
-
-  $("#btnClearUploaded").onclick = async () => {
-    const done = RECORDS.filter(r => r.status === "uploaded");
-    if (!done.length) return alert("No uploaded sheets to clear.");
-    if (!confirm(`Clear ${done.length} already-uploaded sheet(s) from this local Review Folder? (They remain safely in Google Sheets.)`)) return;
-    for (const r of done) await dbDel(r.id);
-    RECORDS = RECORDS.filter(r => r.status !== "uploaded");
-    renderAll();
-  };
-
-  $("#btnExportXlsx").onclick = () => {
-    const rows = exportRows();
-    if (!rows.length) return alert("No scanned OMR records to export yet.");
-    const ws = XLSX.utils.json_to_sheet(rows);
-    const wb = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(wb, ws, "PGTSE_2027_OMR_Results");
-    XLSX.writeFile(wb, "PGTSE_2027_OMR_Results.xlsx");
-  };
-
-  $("#btnExportCsv").onclick = () => {
-    const rows = exportRows();
-    if (!rows.length) return alert("No scanned OMR records to export yet.");
-    const cols = Object.keys(rows[0]);
-    const csv = "\ufeff" + [cols.join(","), ...rows.map(r => cols.map(c => `"${String(r[c] ?? "").replace(/"/g, '""')}"`).join(","))].join("\r\n");
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
-    a.download = "PGTSE_2027_OMR_Results.csv";
-    a.click();
-  };
-
-  $("#filterPills").onclick = e => {
-    const b = e.target.closest("button[data-f]");
-    if (!b) return;
-    FILTER = b.dataset.f;
-    $("#filterPills").querySelectorAll("button[data-f]").forEach(x => x.classList.toggle("on", x === b));
-    renderTable();
-  };
-  $("#qSearch").oninput = renderTable;
-
-  $("#csToggle").onclick = () => {
-    const collapsed = $("#csBody").classList.toggle("collapsed");
-    $("#csCaret").textContent = collapsed ? "▸" : "▾";
-  };
-
-  // Review Modal Controls
-  $("#btnCloseRev").onclick = () => $("#reviewModal").classList.remove("open");
-  $("#btnConfirmOk").onclick = () => saveReviewEdits(true);
-  $("#btnSaveDraft").onclick = () => saveReviewEdits(false);
-  $("#btnSkipNext").onclick = () => {
-    const ready = RECORDS.filter(r => r.status === "ready_review");
-    const idx = ready.findIndex(r => r.id === ACTIVE_REVIEW_ID);
-    if (ready.length > 1) openReviewModal(ready[(idx + 1) % ready.length].id);
-    else $("#reviewModal").classList.remove("open");
-  };
-  $("#btnToggleZoom").onclick = () => $("#revFullImg").classList.toggle("zoomed");
-  $("#revFullImg").onclick = () => $("#revFullImg").classList.toggle("zoomed");
-
-  // Settings Modal Controls
-  $("#btnSettings").onclick = () => {
-    $("#sUrl").value = CFG.appsScriptUrl || DEFAULT_APPS_SCRIPT_URL;
-    $("#sOcrOn").checked = Boolean(CFG.ocrEnabled);
-    $("#sKey").value = CFG.geminiKey || "";
-    $("#sModel").value = CFG.geminiModel || "gemini-3.5-flash";
-    $("#sRpm").value = CFG.geminiRpm || 15;
-    $("#sConc").value = String(CFG.concurrency || 2);
-    $("#sThresh").value = CFG.fillThreshold || 0.48;
-    $("#sSchools").value = CFG.schoolsText || "";
-    $("#setTestMsg").textContent = "";
-    $("#settingsModal").classList.add("open");
-  };
-  $("#btnCloseSet").onclick = () => $("#settingsModal").classList.remove("open");
-  $("#sKeyFile").onchange = async e => {
-    const f = e.target.files[0];
-    if (!f) return;
-    try {
-      const j = JSON.parse(await f.text());
-      if (!j["1"]) throw new Error("JSON must have keys '1'..'5'");
-      CFG.customKeys = j;
-      $("#setTestMsg").style.color = "#15803d";
-      $("#setTestMsg").textContent = "✅ Custom 5-Version Answer Key JSON loaded.";
-    } catch (err) {
-      $("#setTestMsg").style.color = "#b91c1c";
-      $("#setTestMsg").textContent = "❌ Invalid JSON: " + err.message;
-    }
-  };
-  $("#btnResetKey").onclick = () => {
-    CFG.customKeys = null;
-    $("#setTestMsg").style.color = "#15803d";
-    $("#setTestMsg").textContent = "✅ Reset to built-in Official PGTSE-2027 V1–V5 Master Key.";
-  };
-  $("#btnSaveSet").onclick = () => {
-    CFG.appsScriptUrl = $("#sUrl").value.trim() || DEFAULT_APPS_SCRIPT_URL;
-    CFG.ocrEnabled = $("#sOcrOn").checked;
-    CFG.geminiKey = $("#sKey").value.trim();
-    CFG.geminiModel = $("#sModel").value.trim() || "gemini-3.5-flash";
-    CFG.geminiRpm = Math.max(1, Math.min(120, Number($("#sRpm").value || 15)));
-    CFG.concurrency = Math.max(1, Math.min(3, Number($("#sConc").value || 2)));
-    CFG.fillThreshold = Math.max(0.25, Math.min(0.75, Number($("#sThresh").value || 0.48)));
-    CFG.schoolsText = $("#sSchools").value;
-    saveSettings();
-    $("#settingsModal").classList.remove("open");
-  };
-  $("#btnTestGemini").onclick = async () => {
-    const key = $("#sKey").value.trim(), model = $("#sModel").value.trim() || "gemini-3.5-flash";
-    if (!key) return alert("Enter a Gemini API Key first.");
-    $("#setTestMsg").style.color = "#1d4ed8";
-    $("#setTestMsg").textContent = "⏳ Testing Gemini API key…";
-    try {
-      const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json", "x-goog-api-key": key },
-        body: JSON.stringify({ contents: [{ parts: [{ text: "Reply OK" }] }] })
-      });
-      const j = await r.json();
-      if (r.ok) { $("#setTestMsg").style.color = "#15803d"; $("#setTestMsg").textContent = `✅ Gemini API Key works with ${model}!`; }
-      else { $("#setTestMsg").style.color = "#b91c1c"; $("#setTestMsg").textContent = `❌ HTTP ${r.status}: ${(j.error && j.error.message) || r.statusText}`; }
-    } catch (err) {
-      $("#setTestMsg").style.color = "#b91c1c"; $("#setTestMsg").textContent = "❌ " + err.message;
-    }
-  };
-  $("#btnTestSheet").onclick = async () => {
-    const u = $("#sUrl").value.trim();
-    $("#setTestMsg").style.color = "#1d4ed8";
-    $("#setTestMsg").textContent = "⏳ Testing Google Apps Script URL…";
-    try {
-      const sep = u.includes("?") ? "&" : "?";
-      const r = await fetch(`${u}${sep}action=getAllResults&_t=${Date.now()}`);
-      const j = await r.json();
-      if (j && j.status === "success") {
-        $("#setTestMsg").style.color = "#15803d";
-        $("#setTestMsg").textContent = `✅ Connected to Google Sheet! (${(j.results || []).length} existing result rows)`;
+    function drawBubble(ctx, x, y, r, label, filled) {
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(x, y, r, 0, Math.PI * 2);
+      if (filled) {
+        ctx.fillStyle = "#111111";
+        ctx.fill();
       } else {
-        $("#setTestMsg").style.color = "#b91c1c";
-        $("#setTestMsg").textContent = "⚠️ Unexpected reply from script.";
+        ctx.fillStyle = "#ffffff";
+        ctx.fill();
+        ctx.strokeStyle = "#111111";
+        ctx.lineWidth = 1.6;
+        ctx.stroke();
+        if (label) {
+          ctx.fillStyle = "#333333";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.font = `bold ${Math.round(r * 0.96)}px "Times New Roman", serif`;
+          ctx.fillText(label, x, y + 0.5);
+        }
       }
-    } catch (err) {
-      $("#setTestMsg").style.color = "#b91c1c"; $("#setTestMsg").textContent = "❌ Cannot reach script: " + err.message;
+      ctx.restore();
     }
-  };
 
-  // Boot: restore any persisted Review Folder records from IndexedDB
-  (async () => {
-    renderCfgBanner();
-    try {
-      const saved = await dbAll();
-      saved.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-      for (const r of saved) {
-        if (r.status === "reading" || r.status === "queued_read") {
-          r.status = "read_error";
-          r.errorMsg = "Interrupted before reading finished — re-upload this image.";
-          await dbPut(r);
-        }
-        if (r.status === "uploading") {
-          r.status = "queued_upload";
-          await dbPut(r);
+    // =========================================================================
+    // PURE-JS PERSPECTIVE ALIGNMENT (HOMOGRAPHY) & OMR BUBBLE READER ENGINE
+    // =========================================================================
+    function findCornerFiducial(gray, w, h, x0Frac, x1Frac, y0Frac, y1Frac) {
+      const x0 = Math.max(0, Math.floor(w * x0Frac));
+      const x1 = Math.min(w - 1, Math.floor(w * x1Frac));
+      const y0 = Math.max(0, Math.floor(h * y0Frac));
+      const y1 = Math.min(h - 1, Math.floor(h * y1Frac));
+
+      // Compute adaptive local threshold in corner zone
+      let sum = 0, cnt = 0;
+      for (let y = y0; y <= y1; y += 2) {
+        const row = y * w;
+        for (let x = x0; x <= x1; x += 2) {
+          sum += gray[row + x];
+          cnt++;
         }
       }
-      RECORDS = saved;
-    } catch {}
-    renderAll();
-    kickUploadWorker();
+      const mean = cnt ? sum / cnt : 180;
+      const darkCut = Math.min(135, mean * 0.62);
+
+      // Sliding window matching expected fiducial square (~2.5% of width)
+      const box = Math.max(8, Math.round(w * 0.025));
+      const half = Math.floor(box / 2);
+      const step = Math.max(2, Math.floor(box / 6));
+      let bestScore = -1, bestX = (x0 + x1) / 2, bestY = (y0 + y1) / 2;
+
+      for (let cy = y0 + half + 4; cy <= y1 - half - 4; cy += step) {
+        for (let cx = x0 + half + 4; cx <= x1 - half - 4; cx += step) {
+          let darkIn = 0, totIn = 0;
+          for (let dy = -half; dy <= half; dy += 2) {
+            const rOff = (cy + dy) * w;
+            for (let dx = -half; dx <= half; dx += 2) {
+              if (gray[rOff + cx + dx] < darkCut) darkIn++;
+              totIn++;
+            }
+          }
+          const fillRatio = darkIn / totIn;
+          if (fillRatio < 0.55) continue;
+
+          // Check bright border outside square (fiducial quiet zone)
+          let lightRing = 0, totRing = 0;
+          const ringR = half + Math.max(4, Math.round(box * 0.35));
+          for (let k = -ringR; k <= ringR; k += 3) {
+            const pts = [
+              [cx + k, cy - ringR], [cx + k, cy + ringR],
+              [cx - ringR, cy + k], [cx + ringR, cy + k]
+            ];
+            for (const [px, py] of pts) {
+              if (px >= 0 && px < w && py >= 0 && py < h) {
+                if (gray[py * w + px] > darkCut + 35) lightRing++;
+                totRing++;
+              }
+            }
+          }
+          const score = fillRatio * 0.65 + (totRing ? (lightRing / totRing) * 0.35 : 0);
+          if (score > bestScore) {
+            bestScore = score;
+            bestX = cx;
+            bestY = cy;
+          }
+        }
+      }
+
+      if (bestScore < 0.60) return null;
+
+      // Refine centroid of dark pixels around bestX, bestY
+      const rad = Math.round(box * 0.72);
+      let sx = 0, sy = 0, sc = 0;
+      for (let y = Math.max(0, bestY - rad); y <= Math.min(h - 1, bestY + rad); y++) {
+        const rOff = y * w;
+        for (let x = Math.max(0, bestX - rad); x <= Math.min(w - 1, bestX + rad); x++) {
+          if (gray[rOff + x] < darkCut) {
+            sx += x; sy += y; sc++;
+          }
+        }
+      }
+      return sc > 20 ? { x: sx / sc, y: sy / sc } : { x: bestX, y: bestY };
+    }
+
+    // Solve 8x8 linear system for projective homography (canonical -> source image)
+    function computeHomography(srcPts, dstPts) {
+      const A = [], B = [];
+      for (let i = 0; i < 4; i++) {
+        const x = srcPts[i].x, y = srcPts[i].y;
+        const u = dstPts[i].x, v = dstPts[i].y;
+        A.push([x, y, 1, 0, 0, 0, -u * x, -u * y]); B.push(u);
+        A.push([0, 0, 0, x, y, 1, -v * x, -v * y]); B.push(v);
+      }
+      const n = 8;
+      for (let i = 0; i < n; i++) {
+        let maxR = i;
+        for (let r = i + 1; r < n; r++) {
+          if (Math.abs(A[r][i]) > Math.abs(A[maxR][i])) maxR = r;
+        }
+        [A[i], A[maxR]] = [A[maxR], A[i]];
+        [B[i], B[maxR]] = [B[maxR], B[i]];
+        const piv = A[i][i] || 1e-12;
+        for (let j = i; j < n; j++) A[i][j] /= piv;
+        B[i] /= piv;
+        for (let r = 0; r < n; r++) {
+          if (r === i) continue;
+          const f = A[r][i];
+          for (let j = i; j < n; j++) A[r][j] -= f * A[i][j];
+          B[r] -= f * B[i];
+        }
+      }
+      return [B[0], B[1], B[2], B[3], B[4], B[5], B[6], B[7], 1];
+    }
+
+    function applyH(H, x, y) {
+      const w = H[6] * x + H[7] * y + H[8];
+      return { x: (H[0] * x + H[1] * y + H[2]) / w, y: (H[3] * x + H[4] * y + H[5]) / w };
+    }
+
+    function warpToCanonical(srcCanvas) {
+      const w = srcCanvas.width, h = srcCanvas.height;
+      const sctx = srcCanvas.getContext("2d", { willReadFrequently: true });
+      const imgData = sctx.getImageData(0, 0, w, h).data;
+      const gray = new Uint8Array(w * h);
+      for (let i = 0, p = 0; i < gray.length; i++, p += 4) {
+        gray[i] = (imgData[p] * 77 + imgData[p + 1] * 150 + imgData[p + 2] * 29) >> 8;
+      }
+
+      const tl = findCornerFiducial(gray, w, h, 0.00, 0.18, 0.00, 0.14);
+      const tr = findCornerFiducial(gray, w, h, 0.82, 1.00, 0.00, 0.14);
+      const bl = findCornerFiducial(gray, w, h, 0.00, 0.18, 0.86, 1.00);
+      const br = findCornerFiducial(gray, w, h, 0.82, 1.00, 0.86, 1.00);
+
+      const alignedCanvas = document.createElement("canvas");
+      alignedCanvas.width = CW;
+      alignedCanvas.height = CH;
+      const actx = alignedCanvas.getContext("2d", { willReadFrequently: true });
+
+      if (tl && tr && bl && br) {
+        const H = computeHomography([FID.tl, FID.tr, FID.bl, FID.br], [tl, tr, bl, br]);
+        const outImg = actx.createImageData(CW, CH);
+        const out = outImg.data;
+        for (let y = 0; y < CH; y++) {
+          for (let x = 0; x < CW; x++) {
+            const pt = applyH(H, x, y);
+            const sx = Math.round(pt.x), sy = Math.round(pt.y);
+            const dstIdx = (y * CW + x) * 4;
+            if (sx >= 0 && sx < w && sy >= 0 && sy < h) {
+              const srcIdx = (sy * w + sx) * 4;
+              out[dstIdx] = imgData[srcIdx];
+              out[dstIdx + 1] = imgData[srcIdx + 1];
+              out[dstIdx + 2] = imgData[srcIdx + 2];
+              out[dstIdx + 3] = 255;
+            } else {
+              out[dstIdx] = 255; out[dstIdx + 1] = 255; out[dstIdx + 2] = 255; out[dstIdx + 3] = 255;
+            }
+          }
+        }
+        actx.putImageData(outImg, 0, 0);
+        return { alignedCanvas, alignedOk: true };
+      } else {
+        actx.drawImage(srcCanvas, 0, 0, CW, CH);
+        return { alignedCanvas, alignedOk: false };
+      }
+    }
+
+    function measureBubbleFill(gray, cx, cy, r) {
+      // Measure average darkness inside inner 72% radius vs local paper background
+      const innerR = Math.max(4, r * 0.72);
+      const r2 = innerR * innerR;
+      let darkSum = 0, darkCnt = 0;
+      const x0 = Math.max(0, Math.floor(cx - innerR));
+      const x1 = Math.min(CW - 1, Math.ceil(cx + innerR));
+      const y0 = Math.max(0, Math.floor(cy - innerR));
+      const y1 = Math.min(CH - 1, Math.ceil(cy + innerR));
+
+      // Estimate local white paper level from 4 sample points just outside the bubble ring
+      const bgPts = [
+        [cx - r - 5, cy - r - 5], [cx + r + 5, cy - r - 5],
+        [cx - r - 5, cy + r + 5], [cx + r + 5, cy + r + 5]
+      ];
+      let bgMax = 215;
+      bgPts.forEach(([bx, by]) => {
+        const ix = Math.max(0, Math.min(CW - 1, Math.round(bx)));
+        const iy = Math.max(0, Math.min(CH - 1, Math.round(by)));
+        const v = gray[iy * CW + ix];
+        if (v > bgMax) bgMax = v;
+      });
+      const darkCutoff = Math.max(95, bgMax * 0.68);
+
+      for (let y = y0; y <= y1; y++) {
+        const dy = y - cy;
+        for (let x = x0; x <= x1; x++) {
+          const dx = x - cx;
+          if (dx * dx + dy * dy <= r2) {
+            if (gray[y * CW + x] < darkCutoff) darkSum++;
+            darkCnt++;
+          }
+        }
+      }
+      return darkCnt ? darkSum / darkCnt : 0;
+    }
+
+    function pickBestBubble(scores, threshold) {
+      let maxVal = -1, maxIdx = -1, secondVal = -1;
+      for (let i = 0; i < scores.length; i++) {
+        if (scores[i] > maxVal) {
+          secondVal = maxVal;
+          maxVal = scores[i];
+          maxIdx = i;
+        } else if (scores[i] > secondVal) {
+          secondVal = scores[i];
+        }
+      }
+      if (maxVal < threshold) return { state: "BLANK", idx: -1, maxVal };
+      if (secondVal >= threshold && secondVal >= maxVal * 0.78 && (maxVal - secondVal) < 0.14) {
+        return { state: "MULTI", idx: maxIdx, maxVal };
+      }
+      return { state: "OK", idx: maxIdx, maxVal };
+    }
+
+    function readOmrFromAligned(alignedCanvas, threshold, fallbackVersion) {
+      const ctx = alignedCanvas.getContext("2d", { willReadFrequently: true });
+      const data = ctx.getImageData(0, 0, CW, CH).data;
+      const gray = new Uint8Array(CW * CH);
+      for (let i = 0, p = 0; i < gray.length; i++, p += 4) {
+        gray[i] = (data[p] * 77 + data[p + 1] * 150 + data[p + 2] * 29) >> 8;
+      }
+
+      // 1. Read 9-Digit SATS Number
+      let satsDigits = "";
+      let satsFlag = false;
+      for (let col = 0; col < 9; col++) {
+        const sc = GEOM.sats[col].map(b => measureBubbleFill(gray, b.x, b.y, b.r));
+        const pick = pickBestBubble(sc, threshold);
+        if (pick.state === "OK") satsDigits += String(pick.idx);
+        else { satsDigits += "?"; satsFlag = true; }
+      }
+
+      // 2. Read Paper Version (1-5) and Set (A-D) -> V1-A .. V5-D
+      const verScores = GEOM.verBubbles.map(b => measureBubbleFill(gray, b.x, b.y, b.r));
+      const setScores = GEOM.setBubbles.map(b => measureBubbleFill(gray, b.x, b.y, b.r));
+      const verPick = pickBestBubble(verScores, threshold);
+      const setPick = pickBestBubble(setScores, threshold);
+
+      let detectedVer = fallbackVersion || "V1-A";
+      let verDetectedExact = false;
+      if (verPick.state === "OK" && setPick.state === "OK") {
+        detectedVer = `V${verPick.idx + 1}-${["A", "B", "C", "D"][setPick.idx]}`;
+        verDetectedExact = true;
+      }
+
+      // 3. Read all 60 questions
+      const answers = [];
+      let multiCount = 0;
+      for (let q = 1; q <= 60; q++) {
+        const sc = GEOM.qBubbles[q].map(b => measureBubbleFill(gray, b.x, b.y, b.r));
+        const pick = pickBestBubble(sc, threshold);
+        if (pick.state === "OK") answers.push(["A", "B", "C", "D"][pick.idx]);
+        else if (pick.state === "MULTI") { answers.push("M"); multiCount++; }
+        else answers.push("-");
+      }
+
+      return {
+        satsNumber: satsDigits.replace(/\?/g, ""),
+        rawSats: satsDigits,
+        satsFlag,
+        paperVersion: detectedVer,
+        verDetectedExact,
+        answers,
+        multiCount
+      };
+    }
+
+    function scoreRecord(paperVersion, answers) {
+      const key = MASTER_KEYS[paperVersion] || MASTER_KEYS["V1-A"];
+      let phy = 0, chem = 0, math = 0, bio = 0, ma = 0;
+      let correct = 0, wrong = 0, unatt = 0;
+      for (let i = 0; i < 60; i++) {
+        const a = answers[i] || "-";
+        const exp = key[i];
+        if (a !== "A" && a !== "B" && a !== "C" && a !== "D") {
+          unatt++;
+        } else if (a === exp) {
+          correct++;
+          if (i < 10) phy++;
+          else if (i < 20) chem++;
+          else if (i < 40) math++;
+          else if (i < 50) bio++;
+          else ma++;
+        } else {
+          wrong++;
+        }
+      }
+      return {
+        physics: phy, chemistry: chem, mathematics: math, biology: bio, mentalAbility: ma,
+        totalMarks: correct,
+        percentage: ((correct / 60) * 100).toFixed(2),
+        correctCount: correct, wrongCount: wrong, unattemptedCount: unatt
+      };
+    }
+
+    // =========================================================================
+    // STATE & UI CONTROLLER
+    // =========================================================================
+    let SHEETS = []; // { id, fileName, alignedDataUrl, alignedOk, satsNumber, rawSats, paperVersion, verDetectedExact, answers, scores, state: 'REVIEW'|'CONFIRMED'|'UPLOADING'|'UPLOADED'|'ERROR', errMsg, selected }
+    let readingCount = 0;
+    let activeInspectId = null;
+
+    function notifyParentStatus() {
+      const total = SHEETS.length;
+      const readDone = SHEETS.length;
+      const readyRev = SHEETS.filter(s => s.state === "REVIEW").length;
+      const upDone = SHEETS.filter(s => s.state === "UPLOADED").length;
+      const upQueued = SHEETS.filter(s => s.state === "UPLOADING").length;
+      const upErr = SHEETS.filter(s => s.state === "ERROR").length;
+
+      document.getElementById("kpiTotal").textContent = total + readingCount;
+      document.getElementById("kpiRead").textContent = readDone;
+      document.getElementById("kpiReview").textContent = readyRev;
+      document.getElementById("kpiUploaded").textContent = upDone;
+      document.getElementById("kpiErrors").textContent = upErr;
+
+      if (window.parent && window.parent !== window) {
+        try {
+          window.parent.postMessage({
+            type: "pgtse-omr-status",
+            total: total + readingCount,
+            readDone, readingCnt: readingCount, readyRev, upDone, upQueued, upErr
+          }, "*");
+        } catch (e) {}
+      }
+    }
+
+    function populateVersionDropdowns() {
+      const opts = VERSION_LIST.map(v => `<option value="${v}">${v}</option>`).join("");
+      document.getElementById("fallbackVer").innerHTML = opts;
+      document.getElementById("genPresetVer").innerHTML = opts;
+      document.getElementById("inpVer").innerHTML = opts;
+      document.getElementById("keyInspectVer").innerHTML = `<option value="ALL">All 20 Sets (Consolidated Table)</option>` + opts;
+      document.getElementById("tblVerFilter").innerHTML = `<option value="">All 20 Versions</option>` + opts;
+    }
+
+    // Tab Navigation
+    document.getElementById("mainNav").addEventListener("click", e => {
+      const btn = e.target.closest("button[data-tab]");
+      if (!btn) return;
+      document.querySelectorAll("#mainNav button").forEach(b => b.classList.toggle("on", b === btn));
+      ["reader", "generator", "keys"].forEach(t => {
+        document.getElementById("tab-" + t).style.display = (btn.dataset.tab === t) ? "block" : "none";
+      });
+      if (btn.dataset.tab === "generator") drawGeneratorPreview();
+      if (btn.dataset.tab === "keys") renderKeysTable();
+    });
+
+    // Generator Controls
+    function drawGeneratorPreview() {
+      const mode = document.getElementById("genMode").value;
+      const presetSel = document.getElementById("genPresetVer");
+      presetSel.style.display = mode === "PRESET" ? "inline-block" : "none";
+      const presetCode = mode === "PRESET" ? presetSel.value : "";
+      const preShade = document.getElementById("genPreShade").checked;
+      renderOmrSheet(document.getElementById("omrSheetCanvas"), {
+        scale: 1,
+        presetCode,
+        preShade: mode === "PRESET" && preShade
+      });
+    }
+
+    document.getElementById("genMode").addEventListener("change", drawGeneratorPreview);
+    document.getElementById("genPresetVer").addEventListener("change", drawGeneratorPreview);
+    document.getElementById("genPreShade").addEventListener("change", drawGeneratorPreview);
+    logoImg.onload = drawGeneratorPreview;
+
+    document.getElementById("btnDownloadPng").addEventListener("click", () => {
+      const mode = document.getElementById("genMode").value;
+      const presetCode = mode === "PRESET" ? document.getElementById("genPresetVer").value : "Blank";
+      const hi = document.createElement("canvas");
+      renderOmrSheet(hi, {
+        scale: 2,
+        presetCode: mode === "PRESET" ? presetCode : "",
+        preShade: mode === "PRESET" && document.getElementById("genPreShade").checked
+      });
+      const a = document.createElement("a");
+      a.download = `PGTSE-2027_OMR_Sheet_${presetCode}.png`;
+      a.href = hi.toDataURL("image/png");
+      a.click();
+    });
+
+    document.getElementById("btnPrintOmr").addEventListener("click", () => {
+      const mode = document.getElementById("genMode").value;
+      const presetCode = mode === "PRESET" ? document.getElementById("genPresetVer").value : "";
+      const hi = document.createElement("canvas");
+      renderOmrSheet(hi, {
+        scale: 2,
+        presetCode,
+        preShade: mode === "PRESET" && document.getElementById("genPreShade").checked
+      });
+      const host = document.getElementById("printHost");
+      host.innerHTML = `<img src="${hi.toDataURL("image/png")}" />`;
+      host.style.display = "block";
+      setTimeout(() => {
+        window.print();
+        host.style.display = "none";
+      }, 250);
+    });
+
+    // Self-test button: synthesizes a filled sheet for a chosen version & feeds it straight into the reader!
+    document.getElementById("btnTestSelfRead").addEventListener("click", () => {
+      const ver = document.getElementById("genMode").value === "PRESET"
+        ? document.getElementById("genPresetVer").value
+        : "V3-C";
+      const keyStr = MASTER_KEYS[ver];
+      const testCanvas = document.createElement("canvas");
+      renderOmrSheet(testCanvas, {
+        scale: 1.5,
+        presetCode: ver,
+        preShade: true,
+        testSats: "123456789",
+        testAnswers: keyStr.split("")
+      });
+      processImageCanvas(testCanvas, `SELF_TEST_${ver}_60of60.png`);
+      document.querySelector('#mainNav button[data-tab="reader"]').click();
+    });
+
+    // File Upload & PDF Support
+    const dropZone = document.getElementById("dropZone");
+    const fileInp = document.getElementById("omrFiles");
+    dropZone.addEventListener("click", () => fileInp.click());
+    dropZone.addEventListener("dragover", e => { e.preventDefault(); dropZone.classList.add("drag"); });
+    dropZone.addEventListener("dragleave", () => dropZone.classList.remove("drag"));
+    dropZone.addEventListener("drop", e => {
+      e.preventDefault();
+      dropZone.classList.remove("drag");
+      handleFiles(e.dataTransfer.files);
+    });
+    fileInp.addEventListener("change", e => {
+      handleFiles(e.target.files);
+      e.target.value = "";
+    });
+
+    async function ensurePdfJs() {
+      if (window.pdfjsLib) return window.pdfjsLib;
+      await new Promise((resolve, reject) => {
+        const s = document.createElement("script");
+        s.src = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js";
+        s.onload = resolve;
+        s.onerror = () => reject(new Error("Could not load PDF.js library."));
+        document.head.appendChild(s);
+      });
+      window.pdfjsLib.GlobalWorkerOptions.workerSrc =
+        "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+      return window.pdfjsLib;
+    }
+
+    async function handleFiles(fileList) {
+      const files = Array.from(fileList || []);
+      if (!files.length) return;
+      const st = document.getElementById("readStatus");
+      const prog = document.getElementById("readProg");
+      readingCount += files.length;
+      notifyParentStatus();
+
+      let done = 0;
+      for (const file of files) {
+        st.textContent = `Reading ${file.name} (${done + 1} / ${files.length})…`;
+        prog.style.width = `${Math.round((done / files.length) * 100)}%`;
+        try {
+          if (file.type === "application/pdf" || file.name.toLowerCase().endsWith(".pdf")) {
+            const pdfjs = await ensurePdfJs();
+            const pdf = await pdfjs.getDocument({ data: await file.arrayBuffer() }).promise;
+            for (let p = 1; p <= pdf.numPages; p++) {
+              const page = await pdf.getPage(p);
+              const vp = page.getViewport({ scale: 2.0 });
+              const c = document.createElement("canvas");
+              c.width = vp.width;
+              c.height = vp.height;
+              await page.render({ canvasContext: c.getContext("2d"), viewport: vp }).promise;
+              processImageCanvas(c, `${file.name} [Page ${p}]`);
+              await new Promise(r => setTimeout(r, 15));
+            }
+          } else {
+            const img = await loadImageFromFile(file);
+            const c = document.createElement("canvas");
+            c.width = img.naturalWidth;
+            c.height = img.naturalHeight;
+            c.getContext("2d").drawImage(img, 0, 0);
+            processImageCanvas(c, file.name);
+            await new Promise(r => setTimeout(r, 15));
+          }
+        } catch (err) {
+          console.error("Read error:", err);
+        }
+        done++;
+        readingCount = Math.max(0, readingCount - 1);
+        prog.style.width = `${Math.round((done / files.length) * 100)}%`;
+        notifyParentStatus();
+      }
+      st.textContent = `Completed reading ${files.length} file(s). Total evaluated sheets: ${SHEETS.length}.`;
+    }
+
+    function loadImageFromFile(file) {
+      return new Promise((resolve, reject) => {
+        const url = URL.createObjectURL(file);
+        const img = new Image();
+        img.onload = () => { URL.revokeObjectURL(url); resolve(img); };
+        img.onerror = e => { URL.revokeObjectURL(url); reject(e); };
+        img.src = url;
+      });
+    }
+
+    function processImageCanvas(srcCanvas, fileName) {
+      const thresh = parseFloat(document.getElementById("threshInp").value) || 0.28;
+      const fallbackVer = document.getElementById("fallbackVer").value || "V1-A";
+      const { alignedCanvas, alignedOk } = warpToCanonical(srcCanvas);
+      const read = readOmrFromAligned(alignedCanvas, thresh, fallbackVer);
+      const scores = scoreRecord(read.paperVersion, read.answers);
+      const needsReview = !alignedOk || read.satsFlag || !read.verDetectedExact || read.multiCount > 0 || read.satsNumber.length < 7;
+
+      SHEETS.unshift({
+        id: "sh_" + Date.now() + "_" + Math.floor(Math.random() * 100000),
+        fileName,
+        alignedDataUrl: alignedCanvas.toDataURL("image/jpeg", 0.86),
+        alignedOk,
+        satsNumber: read.satsNumber,
+        rawSats: read.rawSats,
+        paperVersion: read.paperVersion,
+        verDetectedExact: read.verDetectedExact,
+        answers: read.answers,
+        scores,
+        state: needsReview ? "REVIEW" : "CONFIRMED",
+        errMsg: "",
+        selected: false
+      });
+      renderResultsTable();
+      notifyParentStatus();
+    }
+
+    function renderResultsTable() {
+      const q = (document.getElementById("tblSearch").value || "").trim().toLowerCase();
+      const vf = document.getElementById("tblVerFilter").value;
+      const filtered = SHEETS.filter(s => {
+        if (vf && s.paperVersion !== vf) return false;
+        if (q && !`${s.fileName} ${s.satsNumber} ${s.paperVersion}`.toLowerCase().includes(q)) return false;
+        return true;
+      });
+
+      const tb = document.getElementById("resTbody");
+      if (!filtered.length) {
+        tb.innerHTML = `<tr><td colspan="14" class="c" style="padding:22px;color:#64748b;">${SHEETS.length ? "No sheets match current filter." : "Upload scanned OMR sheets above to begin automatic 20-set evaluation."}</td></tr>`;
+        return;
+      }
+
+      tb.innerHTML = filtered.map((s, idx) => {
+        const badge = s.state === "UPLOADED"
+          ? `<span class="badge b-ok">☁️ Uploaded</span>`
+          : s.state === "CONFIRMED"
+            ? `<span class="badge b-ok">✅ Confirmed</span>`
+            : s.state === "UPLOADING"
+              ? `<span class="badge b-ver">⏳ Uploading</span>`
+              : s.state === "ERROR"
+                ? `<span class="badge b-err" title="${esc(s.errMsg)}">❌ Failed</span>`
+                : `<span class="badge b-rev">🟡 Review</span>`;
+        return `<tr>
+          <td class="c"><input type="checkbox" data-sel="${s.id}" ${s.selected ? "checked" : ""} /></td>
+          <td class="c">${idx + 1}</td>
+          <td style="font-size:13px;">${esc(s.fileName)}${!s.alignedOk ? ' <span style="color:#b91c1c;font-weight:bold;">(No Fiducials)</span>' : ""}</td>
+          <td><b>${esc(s.satsNumber || s.rawSats || "MISSING")}</b></td>
+          <td class="c"><span class="badge b-ver">${esc(s.paperVersion)}</span>${!s.verDetectedExact ? ' <span title="Version/Set bubble not clear; fallback used" style="color:#b45309;">⚠️</span>' : ""}</td>
+          <td class="c">${s.scores.physics}</td>
+          <td class="c">${s.scores.chemistry}</td>
+          <td class="c">${s.scores.mathematics}</td>
+          <td class="c">${s.scores.biology}</td>
+          <td class="c">${s.scores.mentalAbility}</td>
+          <td class="c" style="font-weight:bold;color:var(--maroon);font-size:15.5px;">${s.scores.totalMarks}</td>
+          <td class="c"><small><b style="color:var(--green)">${s.scores.correctCount}</b> / <span style="color:var(--red)">${s.scores.wrongCount}</span> / <span style="color:var(--amber)">${s.scores.unattemptedCount}</span></small></td>
+          <td class="c">${badge}</td>
+          <td class="c">
+            <button class="btn btn-sm" data-inspect="${s.id}">🔍 Inspect</button>
+            <button class="btn btn-green btn-sm" data-up="${s.id}">☁️</button>
+          </td>
+        </tr>`;
+      }).join("");
+    }
+
+    document.getElementById("tblSearch").addEventListener("input", renderResultsTable);
+    document.getElementById("tblVerFilter").addEventListener("change", renderResultsTable);
+
+    document.getElementById("chkAll").addEventListener("change", e => {
+      SHEETS.forEach(s => s.selected = e.target.checked);
+      renderResultsTable();
+    });
+
+    document.getElementById("resTbody").addEventListener("click", e => {
+      const sel = e.target.closest("input[data-sel]");
+      if (sel) {
+        const sh = SHEETS.find(x => x.id === sel.dataset.sel);
+        if (sh) sh.selected = sel.checked;
+        return;
+      }
+      const insp = e.target.closest("button[data-inspect]");
+      if (insp) { openInspect(insp.dataset.inspect); return; }
+      const up = e.target.closest("button[data-up]");
+      if (up) { uploadSingleSheet(up.dataset.up); return; }
+    });
+
+    document.getElementById("btnDeleteSelected").addEventListener("click", () => {
+      const cnt = SHEETS.filter(s => s.selected).length;
+      if (!cnt) { alert("Select at least one sheet checkbox to delete."); return; }
+      if (!confirm(`Delete ${cnt} selected OMR sheet(s) from the list?`)) return;
+      SHEETS = SHEETS.filter(s => !s.selected);
+      document.getElementById("chkAll").checked = false;
+      renderResultsTable();
+      notifyParentStatus();
+    });
+
+    document.getElementById("btnConfirmAllValid").addEventListener("click", () => {
+      SHEETS.forEach(s => {
+        if (s.state === "REVIEW" && s.satsNumber.length >= 7 && MASTER_KEYS[s.paperVersion]) {
+          s.state = "CONFIRMED";
+        }
+      });
+      renderResultsTable();
+      notifyParentStatus();
+    });
+
+    document.getElementById("btnReEvalAll").addEventListener("click", () => {
+      SHEETS.forEach(s => {
+        s.scores = scoreRecord(s.paperVersion, s.answers);
+      });
+      renderResultsTable();
+      notifyParentStatus();
+    });
+
+    // =========================================================================
+    // INSPECT & MANUAL CORRECTION MODAL
+    // =========================================================================
+    let tempAnswers = [];
+    function openInspect(id) {
+      const sh = SHEETS.find(x => x.id === id);
+      if (!sh) return;
+      activeInspectId = id;
+      tempAnswers = [...sh.answers];
+      document.getElementById("inspectTitle").textContent = `Inspect & Correct — ${sh.fileName}`;
+      document.getElementById("inpSats").value = sh.satsNumber || "";
+      document.getElementById("inpVer").value = MASTER_KEYS[sh.paperVersion] ? sh.paperVersion : "V1-A";
+      document.getElementById("inspectModal").classList.add("open");
+      renderInspectView(sh);
+    }
+
+    function renderInspectView(sh) {
+      const ver = document.getElementById("inpVer").value;
+      const sats = document.getElementById("inpSats").value.trim();
+      const key = MASTER_KEYS[ver] || MASTER_KEYS["V1-A"];
+      const sc = scoreRecord(ver, tempAnswers);
+
+      document.getElementById("inpScoreSummary").textContent = `${sc.totalMarks} / 60 (${sc.percentage}%)`;
+      document.getElementById("inpBreakdown").innerHTML =
+        `<b>Phy:</b> ${sc.physics}/10 &nbsp;|&nbsp; <b>Chem:</b> ${sc.chemistry}/10 &nbsp;|&nbsp; <b>Math:</b> ${sc.mathematics}/20 &nbsp;|&nbsp; <b>Bio:</b> ${sc.biology}/10 &nbsp;|&nbsp; <b>MA:</b> ${sc.mentalAbility}/10 &nbsp;|&nbsp; <b>C/W/U:</b> ${sc.correctCount}/${sc.wrongCount}/${sc.unattemptedCount}`;
+
+      // Render Q1-60 interactive grid
+      const grid = document.getElementById("inspectQGrid");
+      grid.innerHTML = Array.from({ length: 60 }, (_, i) => {
+        const a = tempAnswers[i] || "-";
+        const exp = key[i];
+        const cls = (a !== "A" && a !== "B" && a !== "C" && a !== "D") ? "blank" : (a === exp ? "ok" : "bad");
+        return `<div class="q-item ${cls}">
+          <span><b>Q${i + 1}</b> <small style="color:#475569">(${exp})</small></span>
+          <select data-qi="${i}">
+            <option value="-" ${a === "-" ? "selected" : ""}>—</option>
+            <option value="A" ${a === "A" ? "selected" : ""}>A</option>
+            <option value="B" ${a === "B" ? "selected" : ""}>B</option>
+            <option value="C" ${a === "C" ? "selected" : ""}>C</option>
+            <option value="D" ${a === "D" ? "selected" : ""}>D</option>
+            <option value="M" ${a === "M" ? "selected" : ""}>Multi</option>
+          </select>
+        </div>`;
+      }).join("");
+
+      // Draw aligned image + live overlays on inspectCanvas
+      const ic = document.getElementById("inspectCanvas");
+      const ictx = ic.getContext("2d");
+      const bg = new Image();
+      bg.onload = () => {
+        ictx.drawImage(bg, 0, 0, CW, CH);
+        // Highlight detected SATS
+        for (let col = 0; col < 9; col++) {
+          const d = parseInt(sats[col], 10);
+          if (!isNaN(d) && d >= 0 && d <= 9) {
+            const b = GEOM.sats[col][d];
+            strokeRing(ictx, b.x, b.y, b.r + 3, "#2563eb", 3.5);
+          }
+        }
+        // Highlight Version & Set
+        const m = ver.match(/^V([1-5])-([A-D])$/);
+        if (m) {
+          const vb = GEOM.verBubbles[parseInt(m[1], 10) - 1];
+          const sb = GEOM.setBubbles[["A", "B", "C", "D"].indexOf(m[2])];
+          if (vb) strokeRing(ictx, vb.x, vb.y, vb.r + 4, "#2563eb", 4);
+          if (sb) strokeRing(ictx, sb.x, sb.y, sb.r + 4, "#2563eb", 4);
+        }
+        // Highlight Q1-60
+        for (let q = 1; q <= 60; q++) {
+          const a = tempAnswers[q - 1];
+          const exp = key[q - 1];
+          const optIdx = ["A", "B", "C", "D"].indexOf(a);
+          const expIdx = ["A", "B", "C", "D"].indexOf(exp);
+          if (optIdx >= 0) {
+            const b = GEOM.qBubbles[q][optIdx];
+            strokeRing(ictx, b.x, b.y, b.r + 3, a === exp ? "#16a34a" : "#dc2626", 3.5);
+          }
+          if (a !== exp && expIdx >= 0) {
+            const eb = GEOM.qBubbles[q][expIdx];
+            strokeRing(ictx, eb.x, eb.y, eb.r + 2, "#d97706", 2);
+          }
+        }
+      };
+      bg.src = sh.alignedDataUrl;
+    }
+
+    function strokeRing(ctx, x, y, r, color, lw) {
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(x, y, r, 0, Math.PI * 2);
+      ctx.strokeStyle = color;
+      ctx.lineWidth = lw;
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    document.getElementById("inspectQGrid").addEventListener("change", e => {
+      const sel = e.target.closest("select[data-qi]");
+      if (!sel) return;
+      tempAnswers[parseInt(sel.dataset.qi, 10)] = sel.value;
+      const sh = SHEETS.find(x => x.id === activeInspectId);
+      if (sh) renderInspectView(sh);
+    });
+    document.getElementById("inpVer").addEventListener("change", () => {
+      const sh = SHEETS.find(x => x.id === activeInspectId);
+      if (sh) renderInspectView(sh);
+    });
+    document.getElementById("inpSats").addEventListener("input", () => {
+      const sh = SHEETS.find(x => x.id === activeInspectId);
+      if (sh) renderInspectView(sh);
+    });
+
+    function commitInspect(markConfirmed) {
+      const sh = SHEETS.find(x => x.id === activeInspectId);
+      if (!sh) return;
+      sh.satsNumber = document.getElementById("inpSats").value.trim();
+      sh.paperVersion = document.getElementById("inpVer").value;
+      sh.verDetectedExact = true;
+      sh.answers = [...tempAnswers];
+      sh.scores = scoreRecord(sh.paperVersion, sh.answers);
+      if (markConfirmed) sh.state = "CONFIRMED";
+      document.getElementById("inspectModal").classList.remove("open");
+      renderResultsTable();
+      notifyParentStatus();
+    }
+
+    document.getElementById("btnSaveInspect").addEventListener("click", () => commitInspect(false));
+    document.getElementById("btnConfirmInspect").addEventListener("click", () => commitInspect(true));
+    document.getElementById("btnCloseInspect").addEventListener("click", () => {
+      document.getElementById("inspectModal").classList.remove("open");
+    });
+
+    // =========================================================================
+    // CLOUD UPLOAD TO PGTSE RESULT_API & CSV EXPORT
+    // =========================================================================
+    async function uploadSingleSheet(id) {
+      const sh = SHEETS.find(x => x.id === id);
+      if (!sh) return;
+      if (!sh.satsNumber) {
+        alert("Please open Inspect and enter the student's SATS Number before uploading.");
+        return;
+      }
+      sh.state = "UPLOADING";
+      sh.errMsg = "";
+      renderResultsTable();
+      notifyParentStatus();
+      try {
+        const payload = {
+          action: "saveOmrResult",
+          satsNumber: sh.satsNumber,
+          paperVersion: sh.paperVersion,
+          physics: sh.scores.physics,
+          chemistry: sh.scores.chemistry,
+          mathematics: sh.scores.mathematics,
+          biology: sh.scores.biology,
+          mentalAbility: sh.scores.mentalAbility,
+          totalMarks: sh.scores.totalMarks,
+          percentage: sh.scores.percentage,
+          correctCount: sh.scores.correctCount,
+          wrongCount: sh.scores.wrongCount,
+          unattemptedCount: sh.scores.unattemptedCount,
+          answers60: sh.answers.join("")
+        };
+        const resp = await fetch(RESULT_API, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(payload)
+        });
+        const j = await resp.json();
+        if (!resp.ok || (j.status !== "success" && j.status !== "ok")) {
+          throw new Error((j && j.message) || `HTTP ${resp.status}`);
+        }
+        sh.state = "UPLOADED";
+      } catch (err) {
+        sh.state = "ERROR";
+        sh.errMsg = String(err.message || err);
+      }
+      renderResultsTable();
+      notifyParentStatus();
+    }
+
+    document.getElementById("btnUploadAll").addEventListener("click", async () => {
+      const targets = SHEETS.filter(s => s.state === "CONFIRMED" || s.state === "ERROR");
+      if (!targets.length) {
+        alert("No confirmed sheets waiting to upload. Confirm sheets first (or click Inspect).");
+        return;
+      }
+      for (const sh of targets) {
+        await uploadSingleSheet(sh.id);
+      }
+    });
+
+    document.getElementById("btnExportCsv").addEventListener("click", () => {
+      if (!SHEETS.length) { alert("No evaluated sheets to export."); return; }
+      const hdr = [
+        "Sl No", "File Name", "SATS Number", "Paper Version/Set",
+        "Physics (10)", "Chemistry (10)", "Mathematics (20)", "Biology (10)", "Mental Ability (10)",
+        "Total Marks (60)", "Percentage (%)", "Correct", "Wrong", "Unattempted", "Status", "Answers60"
+      ];
+      const lines = [hdr.join(",")];
+      SHEETS.forEach((s, i) => {
+        const row = [
+          i + 1, s.fileName, `="${s.satsNumber}"`, s.paperVersion,
+          s.scores.physics, s.scores.chemistry, s.scores.mathematics, s.scores.biology, s.scores.mentalAbility,
+          s.scores.totalMarks, s.scores.percentage, s.scores.correctCount, s.scores.wrongCount, s.scores.unattemptedCount,
+          s.state, s.answers.join("")
+        ];
+        lines.push(row.map(v => `"${String(v ?? "").replace(/"/g, '""')}"`).join(","));
+      });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob(["\ufeff" + lines.join("\r\n")], { type: "text/csv;charset=utf-8" }));
+      a.download = "PGTSE_2027_OMR_Evaluated_20Sets.csv";
+      a.click();
+    });
+
+    // =========================================================================
+    // TAB 3: MASTER ANSWER KEYS VIEWER & CSV IMPORTER
+    // =========================================================================
+    function renderKeysTable() {
+      const sel = document.getElementById("keyInspectVer").value || "ALL";
+      const tbl = document.getElementById("keysTable");
+      const dist = document.getElementById("keyDistInfo");
+
+      if (sel === "ALL") {
+        dist.textContent = "Showing all 20 verified sets (V1-A through V5-D) across 60 questions.";
+        let html = `<thead><tr><th class="c">Q.No</th><th>Section</th>${VERSION_LIST.map(v => `<th class="c">${v}</th>`).join("")}</tr></thead><tbody>`;
+        for (let q = 1; q <= 60; q++) {
+          const sec = SECTIONS.find(s => q >= s.start && q <= s.end)?.name || "";
+          html += `<tr><td class="c"><b>${q}</b></td><td>${sec}</td>${VERSION_LIST.map(v => `<td class="c"><b>${MASTER_KEYS[v][q - 1]}</b></td>`).join("")}</tr>`;
+        }
+        html += "</tbody>";
+        tbl.innerHTML = html;
+      } else {
+        const k = MASTER_KEYS[sel];
+        const counts = { A: 0, B: 0, C: 0, D: 0 };
+        for (const ch of k) counts[ch]++;
+        dist.textContent = `${sel} Distribution — A: ${counts.A} | B: ${counts.B} | C: ${counts.C} | D: ${counts.D} (Total: 60)`;
+        let html = `<thead><tr><th class="c">Q. 1–20</th><th class="c">Ans</th><th class="c">Q. 21–40</th><th class="c">Ans</th><th class="c">Q. 41–60</th><th class="c">Ans</th></tr></thead><tbody>`;
+        for (let i = 0; i < 20; i++) {
+          html += `<tr>
+            <td class="c"><b>Q${i + 1}</b></td><td class="c"><span class="key-pill">${k[i]}</span></td>
+            <td class="c"><b>Q${i + 21}</b></td><td class="c"><span class="key-pill">${k[i + 20]}</span></td>
+            <td class="c"><b>Q${i + 41}</b></td><td class="c"><span class="key-pill">${k[i + 40]}</span></td>
+          </tr>`;
+        }
+        html += "</tbody>";
+        tbl.innerHTML = html;
+      }
+    }
+
+    document.getElementById("keyInspectVer").addEventListener("change", renderKeysTable);
+
+    document.getElementById("keyCsvFile").addEventListener("change", async e => {
+      const f = e.target.files[0];
+      if (!f) return;
+      try {
+        const txt = await f.text();
+        const lines = txt.trim().split(/\r?\n/).map(l => l.split(",").map(x => x.trim().replace(/^"|"$/g, "")));
+        const hdr = lines[0];
+        let updated = 0;
+        for (let ci = 2; ci < hdr.length; ci++) {
+          const code = hdr[ci].toUpperCase();
+          if (/^V[1-5]-[A-D]$/.test(code)) {
+            let str = "";
+            for (let r = 1; r <= 60 && r < lines.length; r++) {
+              str += (lines[r][ci] || "A").toUpperCase();
+            }
+            if (str.length === 60) { MASTER_KEYS[code] = str; updated++; }
+          }
+        }
+        alert(`Updated ${updated} answer key set(s) from CSV!`);
+        renderKeysTable();
+      } catch (err) {
+        alert("CSV import error: " + err.message);
+      } finally {
+        e.target.value = "";
+      }
+    });
+
+    document.getElementById("btnDownloadKeysJson").addEventListener("click", () => {
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([JSON.stringify(MASTER_KEYS, null, 2)], { type: "application/json" }));
+      a.download = "PGTSE_2027_AnswerKeys_20Sets.json";
+      a.click();
+    });
+
+    function esc(s) {
+      return String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+    }
+
+    // Boot
+    populateVersionDropdowns();
+    drawGeneratorPreview();
+    renderKeysTable();
+    notifyParentStatus();
   })();
-})();
-</script>
+  </script>
 </body>
 </html>

@@ -535,7 +535,7 @@ function renderDashPgtseSummary(){
  const scores=PGRES.map(r=>Number(r.totalMarks||0));
  const topScore=Math.max(...scores);
  const avgScore=(scores.reduce((a,b)=>a+b,0)/scores.length).toFixed(1);
- const vCounts=[1,2,3,4,5].map(v=>`<b>V${v}:</b> ${PGRES.filter(r=>String(r.paperVersion)==String(v)).length}`).join(" &nbsp;|&nbsp; ");
+ const vCounts=[1,2,3,4,5].map(v=>`<b>V${v}:</b> ${PGRES.filter(r=>pgVerMajor(r.paperVersion)===String(v)).length}`).join(" &nbsp;|&nbsp; ");
  return `<div class="stats" style="margin:0">
   <div><b>${PGRES.length}</b>Total Evaluated</div>
   <div><b>${topScore} / 60</b>Highest Score (${((topScore/60)*100).toFixed(1)}%)</div>
@@ -843,6 +843,28 @@ async function build(k,f){
 /* =========================================================================
    4. PGTSE-2027 COMPLETE RESULTS & DASHBOARD (NO EXTRA KEY REQUIRED)
    ========================================================================= */
+const PGTSE_VERSIONS_20 = [
+ "V1-A","V1-B","V1-C","V1-D",
+ "V2-A","V2-B","V2-C","V2-D",
+ "V3-A","V3-B","V3-C","V3-D",
+ "V4-A","V4-B","V4-C","V4-D",
+ "V5-A","V5-B","V5-C","V5-D"
+];
+function formatPgVer(v){
+ const raw = String(v||"").trim().toUpperCase().replace(/\s+/g,"");
+ if(!raw) return "—";
+ const m = raw.match(/^V?\.?([1-5])[-_.]?([A-D])$/);
+ if(m) return `V${m[1]}-${m[2]}`;
+ const mNum = raw.match(/^V?\.?([1-5])$/);
+ if(mNum) return `V${mNum[1]}`;
+ return raw;
+}
+function pgVerMajor(v){
+ const f = formatPgVer(v);
+ const m = f.match(/^V([1-5])/);
+ return m ? m[1] : "";
+}
+
 const RESULT_API = C.pgtseResult || "https://script.google.com/macros/s/AKfycbzXedUOZjoAt0qqRR9mrdUSU65NAUY9ajzsE2ZVfAT9VUsJLgP5On3nSWZBjuevxd0E/exec";
 
 function jsonp(url,ms=15000){
@@ -942,7 +964,7 @@ function getFilteredPgRes(){
  const sortVal=$("#resSort")?.value||"marks_desc";
 
  let list=PGRES.filter(r=>{
-  if(ver&&String(r.paperVersion||"").trim()!==ver)return false;
+  if(ver){const fv=formatPgVer(r.paperVersion);if(ver.startsWith("GRP:")){if(pgVerMajor(fv)!==ver.slice(4))return false;}else if(fv!==formatPgVer(ver))return false;}
   if(sch&&String(r.schoolName||"").trim().toUpperCase()!==sch)return false;
   const m=Number(r.totalMarks||0);
   if(bandVal==="50+"&&m<50)return false;
@@ -983,18 +1005,23 @@ function renderPgResDashboard(){
   <div class="kpi-card"><small>Total Evaluated Students</small><b>${PGRES.length}</b><span>PGTSE-2027 OMR Result Records</span></div>
   <div class="kpi-card maroon"><small>Highest Marks Obtained</small><b>${topScore} / 60</b><span>Top Score (${((topScore/60)*100).toFixed(2)}%)</span></div>
   <div class="kpi-card gold"><small>College Average Score</small><b>${avgScore} / 60</b><span>Average Percentage: ${avgPct}%</span></div>
-  <div class="kpi-card green"><small>Version Distribution (V1–V5)</small><b style="font-size:18px;margin-top:6px">${[1,2,3,4,5].map(v=>`V${v}:${PGRES.filter(r=>String(r.paperVersion)==String(v)).length}`).join(" · ")}</b><span>Participating Schools: ${schools.length||"—"}</span></div>
+  <div class="kpi-card green"><small>Version Distribution (20 Sets: V1-A to V5-D)</small><b style="font-size:18px;margin-top:6px">${[1,2,3,4,5].map(v=>`V${v}:${PGRES.filter(r=>pgVerMajor(r.paperVersion)===String(v)).length}`).join(" · ")}</b><span>Participating Schools: ${schools.length||"—"}</span></div>
  </div>
  <div class="card" style="background:#fff;padding:16px">
   <div class="tools res-flt" style="margin-bottom:10px">
    <input id="resQ" placeholder="🔍 Search SATS No, Student Name, Father Name, School…">
    <select id="resVer">
-    <option value="">All Paper Versions (V1–V5)</option>
-    <option value="1">Version 1</option>
-    <option value="2">Version 2</option>
-    <option value="3">Version 3</option>
-    <option value="4">Version 4</option>
-    <option value="5">Version 5</option>
+    <option value="">All Paper Versions (20 Sets: V1-A to V5-D)</option>
+    <optgroup label="By Major Version (All 4 Sets A–D)">
+     <option value="GRP:1">Version 1 (V1-A to V1-D)</option>
+     <option value="GRP:2">Version 2 (V2-A to V2-D)</option>
+     <option value="GRP:3">Version 3 (V3-A to V3-D)</option>
+     <option value="GRP:4">Version 4 (V4-A to V4-D)</option>
+     <option value="GRP:5">Version 5 (V5-A to V5-D)</option>
+    </optgroup>
+    <optgroup label="Exact Paper Version &amp; Set (20 Sets)">
+     ${PGTSE_VERSIONS_20.map(v=>`<option value="${v}">${v}</option>`).join("")}
+    </optgroup>
    </select>
    <select id="resSch">
     <option value="">All Schools (${schools.length})</option>
@@ -1068,7 +1095,7 @@ function renderPgResRows(){
    <td><b>${esc(r.studentName||"—")}</b></td>
    <td>${esc(r.fatherName||"—")}</td>
    <td>${esc(r.schoolName||"—")}</td>
-   <td class="c"><b>V${esc(r.paperVersion)}</b></td>
+   <td class="c"><b>${esc(formatPgVer(r.paperVersion))}</b></td>
    <td class="c">${Number(r.physics||0)}</td>
    <td class="c">${Number(r.chemistry||0)}</td>
    <td class="c">${Number(r.mathematics||0)}</td>
@@ -1087,7 +1114,7 @@ function exportPgResCsv(){
  const safe=v=>{v=String(v??"");return/^[=+\-@\t\r]/.test(v)?"'"+v:v},txt=v=>v?`="${String(v).replace(/"/g,'""')}"`:"",q=v=>`"${safe(v).replace(/"/g,'""')}"`;
  const csvRows=rows.map((r,i)=>[
   i+1,txt(r.satsNumber),q(r.studentName),q(r.fatherName),q(r.schoolName),
-  q("V"+r.paperVersion),Number(r.physics||0),Number(r.chemistry||0),Number(r.mathematics||0),
+  q(formatPgVer(r.paperVersion)),Number(r.physics||0),Number(r.chemistry||0),Number(r.mathematics||0),
   Number(r.biology||0),Number(r.mentalAbility||0),Number(r.totalMarks||0),r.percentage,
   Number(r.correctCount??r.totalMarks??0),Number(r.wrongCount||0),Number(r.unattemptedCount||0),q(r.scannedAt)
  ].join(","));
@@ -1128,7 +1155,7 @@ function printPgResList(){
    <td><b>${esc(r.studentName||"—")}</b></td>
    <td>${esc(r.fatherName||"—")}</td>
    <td>${esc(r.schoolName||"—")}</td>
-   <td class="c">V${esc(r.paperVersion)}</td>
+   <td class="c">${esc(formatPgVer(r.paperVersion))}</td>
    <td class="c">${Number(r.physics||0)}</td>
    <td class="c">${Number(r.chemistry||0)}</td>
    <td class="c">${Number(r.mathematics||0)}</td>
