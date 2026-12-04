@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>PGTSE – 2027 OMR Sheet Generator &amp; Reader (All 20 Sets: V1-A to V5-D) — Pragathi P.U. College</title>
+  <title>PGTSE – 2027 OMR Sheet Generator &amp; Reader (20 Sets + Gemini AI OCR) — Pragathi P.U. College</title>
   <style>
     :root {
       --navy: #0b2a5b;
@@ -12,6 +12,7 @@
       --green: #15803d;
       --amber: #b45309;
       --red: #b91c1c;
+      --blue: #1d4ed8;
       --line: #cbd5e1;
       --bg: #f4f6fa;
     }
@@ -36,10 +37,15 @@
       border-radius: 6px 6px 0 0;
     }
     .nav button.on { background: var(--navy); color: #fff; border-color: var(--navy); }
-    .wrap { max-width: 1340px; margin: 0 auto; padding: 14px 18px 28px; }
+    .wrap { max-width: 1380px; margin: 0 auto; padding: 14px 18px 28px; }
     .card {
       background: #fff; border: 1px solid var(--line); border-radius: 8px;
       padding: 14px 16px; margin-bottom: 14px; box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+    }
+    .ai-bar {
+      background: #eff6ff; border: 1.5px solid #93c5fd; border-radius: 8px;
+      padding: 10px 14px; margin-bottom: 12px;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
     }
     .row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
     .btn {
@@ -50,18 +56,20 @@
     .btn:hover { background: #eef2ff; }
     .btn-primary { background: var(--navy); color: #fff; }
     .btn-primary:hover { background: #081e42; }
+    .btn-blue { background: var(--blue); border-color: var(--blue); color: #fff; }
+    .btn-blue:hover { background: #1e40af; }
     .btn-green { background: var(--green); border-color: var(--green); color: #fff; }
     .btn-green:hover { background: #166534; }
     .btn-danger { border-color: var(--red); color: var(--red); background: #fff; }
     .btn-danger:hover { background: #fef2f2; }
     .btn-sm { padding: 4px 9px; font-size: 13px; }
     .btn:disabled { opacity: 0.55; cursor: not-allowed; }
-    select, input[type="text"], input[type="number"], input[type="search"] {
-      padding: 7px 10px; border: 1.5px solid #94a3b8; border-radius: 5px;
-      font-size: 14.5px; background: #fff; color: #111;
+    select, input[type="text"], input[type="password"], input[type="number"], input[type="search"] {
+      padding: 6px 10px; border: 1.5px solid #94a3b8; border-radius: 5px;
+      font-size: 14px; background: #fff; color: #111;
     }
     .kpi-row {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
       gap: 10px; margin-bottom: 14px;
     }
     .kpi {
@@ -69,23 +77,26 @@
       border-radius: 6px; padding: 10px 12px;
     }
     .kpi.green { border-top-color: var(--green); }
+    .kpi.blue { border-top-color: var(--blue); }
     .kpi.amber { border-top-color: var(--amber); }
     .kpi.red { border-top-color: var(--red); }
-    .kpi small { display: block; font-size: 12px; color: #475569; font-weight: bold; text-transform: uppercase; }
-    .kpi b { font-size: 23px; color: var(--navy); display: block; margin-top: 2px; }
+    .kpi small { display: block; font-size: 11.5px; color: #475569; font-weight: bold; text-transform: uppercase; }
+    .kpi b { font-size: 22px; color: var(--navy); display: block; margin-top: 2px; }
     .kpi.green b { color: var(--green); }
+    .kpi.blue b { color: var(--blue); }
     .kpi.amber b { color: var(--amber); }
     .kpi.red b { color: var(--red); }
     .badge {
       display: inline-block; padding: 2px 8px; border-radius: 12px;
-      font-size: 12px; font-weight: bold; border: 1px solid transparent;
+      font-size: 11.5px; font-weight: bold; border: 1px solid transparent; white-space: nowrap;
     }
     .b-ok { background: #dcfce7; color: #166534; border-color: #86efac; }
     .b-rev { background: #fef3c7; color: #92400e; border-color: #fcd34d; }
     .b-err { background: #fee2e2; color: #991b1b; border-color: #fca5a5; }
     .b-ver { background: #e0e7ff; color: #1e3a8a; border-color: #a5b4fc; }
-    table { width: 100%; border-collapse: collapse; font-size: 14px; }
-    th, td { border: 1px solid #94a3b8; padding: 6px 8px; text-align: left; }
+    .b-ai { background: #dbeafe; color: #1e40af; border-color: #93c5fd; }
+    table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+    th, td { border: 1px solid #94a3b8; padding: 5px 7px; text-align: left; vertical-align: middle; }
     th { background: #e8eef7; color: var(--navy); font-weight: bold; position: sticky; top: 0; z-index: 2; }
     td.c, th.c { text-align: center; }
     tr:nth-child(even) td { background: #f8fafc; }
@@ -100,7 +111,7 @@
     }
     .drop-zone {
       border: 2px dashed var(--navy); background: #f8fbff; border-radius: 8px;
-      padding: 18px; text-align: center; cursor: pointer; margin-bottom: 12px;
+      padding: 16px; text-align: center; cursor: pointer; margin-bottom: 12px;
     }
     .drop-zone:hover, .drop-zone.drag { background: #e0edff; }
     .progress-bar {
@@ -112,11 +123,11 @@
     /* Inspect / Correct Modal */
     .modal-bg {
       position: fixed; inset: 0; background: rgba(15,23,42,0.72);
-      display: none; align-items: center; justify-content: center; z-index: 9999; padding: 12px;
+      display: none; align-items: center; justify-content: center; z-index: 9999; padding: 10px;
     }
     .modal-bg.open { display: flex; }
     .modal {
-      background: #fff; width: min(1240px, 98vw); max-height: 95vh;
+      background: #fff; width: min(1280px, 98vw); max-height: 96vh;
       border-radius: 10px; display: flex; flex-direction: column; overflow: hidden;
       box-shadow: 0 12px 40px rgba(0,0,0,0.35);
     }
@@ -125,23 +136,34 @@
       display: flex; justify-content: space-between; align-items: center;
     }
     .modal-body {
-      display: grid; grid-template-columns: 1.15fr 1fr; gap: 14px;
-      padding: 14px; overflow: auto; flex: 1;
+      display: grid; grid-template-columns: 1.08fr 1fr; gap: 14px;
+      padding: 12px 14px; overflow: auto; flex: 1;
     }
-    @media (max-width: 900px) { .modal-body { grid-template-columns: 1fr; } }
+    @media (max-width: 920px) { .modal-body { grid-template-columns: 1fr; } }
     #inspectCanvas { width: 100%; height: auto; border: 1px solid #94a3b8; background: #fff; }
+    .hdr-crop-box {
+      border: 1.5px solid #93c5fd; background: #f8fbff; border-radius: 6px; padding: 8px;
+    }
+    .hdr-crop-box img {
+      width: 100%; height: auto; display: block; border: 1px solid #cbd5e1; border-radius: 4px; background: #fff;
+    }
+    .cand-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px;
+    }
+    .cand-grid label { display: block; font-size: 11.5px; font-weight: bold; color: var(--navy); margin-bottom: 2px; }
+    .cand-grid input { width: 100%; font-weight: bold; font-size: 13.5px; padding: 5px 8px; }
     .q-grid {
       display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
-      max-height: 48vh; overflow-y: auto; padding: 6px; border: 1px solid var(--line); border-radius: 6px;
+      max-height: 36vh; overflow-y: auto; padding: 6px; border: 1px solid var(--line); border-radius: 6px;
     }
     .q-item {
       display: flex; align-items: center; justify-content: space-between; gap: 4px;
-      border: 1px solid #cbd5e1; border-radius: 4px; padding: 3px 6px; font-size: 13px;
+      border: 1px solid #cbd5e1; border-radius: 4px; padding: 3px 6px; font-size: 12.5px;
     }
     .q-item.ok { background: #f0fdf4; border-color: #86efac; }
     .q-item.bad { background: #fef2f2; border-color: #fca5a5; }
     .q-item.blank { background: #fffbeb; border-color: #fcd34d; }
-    .q-item select { padding: 2px 4px; font-size: 12.5px; border-radius: 3px; }
+    .q-item select { padding: 2px 4px; font-size: 12px; border-radius: 3px; }
     .key-pill {
       display: inline-block; width: 22px; text-align: center; font-weight: bold;
       border-radius: 3px; background: #e2e8f0; color: #0f172a; font-size: 12px;
@@ -166,36 +188,54 @@
       <img id="hdrLogo" alt="Pragathi P.U. College Crest" />
       <div>
         <h1>PRAGATHI P.U. COLLEGE, GURUMATKAL (KY0434)</h1>
-        <small>PGTSE – 2027 OMR Sheet Generator &amp; Evaluator — Upgraded for All 20 Paper Versions (V1-A to V5-D)</small>
+        <small>PGTSE – 2027 OMR Sheet Generator &amp; Evaluator — 20 Paper Versions (V1-A to V5-D) + Gemini AI Handwriting OCR</small>
       </div>
     </div>
-    <span class="badge b-ver" style="font-size:13px;padding:5px 12px;">20 Sets Verified · 60 Questions</span>
+    <span class="badge b-ver" style="font-size:13px;padding:5px 12px;">20 Sets Verified · Gemini AI OCR Ready</span>
   </div>
 
   <div class="nav" id="mainNav">
-    <button data-tab="reader" class="on">📷 Read &amp; Evaluate OMR (20 Sets)</button>
+    <button data-tab="reader" class="on">📷 Read &amp; Evaluate OMR (20 Sets + AI OCR)</button>
     <button data-tab="generator">🖨️ OMR Sheet Generator (Version 1–5 + Set A–D)</button>
     <button data-tab="keys">🔑 Master Answer Keys (All 20 Sets: V1-A – V5-D)</button>
   </div>
 
   <div class="wrap">
     <!-- ===============================================================
-         TAB 1: OMR READER & EVALUATOR (ALL 20 VERSIONS V1-A TO V5-D)
+         TAB 1: OMR READER & EVALUATOR (ALL 20 VERSIONS + GEMINI AI OCR)
          =============================================================== -->
     <div id="tab-reader">
       <div class="kpi-row">
         <div class="kpi"><small>Total Queued Sheets</small><b id="kpiTotal">0</b></div>
-        <div class="kpi green"><small>Read &amp; Evaluated</small><b id="kpiRead">0</b></div>
+        <div class="kpi green"><small>OMR Evaluated</small><b id="kpiRead">0</b></div>
+        <div class="kpi blue"><small>Gemini OCR Read</small><b id="kpiOcr">0</b></div>
         <div class="kpi amber"><small>Needs Review</small><b id="kpiReview">0</b></div>
         <div class="kpi green"><small>Uploaded to Cloud</small><b id="kpiUploaded">0</b></div>
         <div class="kpi red"><small>Upload Errors</small><b id="kpiErrors">0</b></div>
+      </div>
+
+      <!-- Gemini API Handwriting OCR Configuration Bar -->
+      <div class="ai-bar">
+        <div class="row" style="gap:8px;">
+          <strong style="color:var(--navy);">🤖 Gemini AI Handwriting OCR (Name · Father · Mobile · School):</strong>
+          <label style="display:inline-flex;align-items:center;gap:5px;font-weight:bold;cursor:pointer;font-size:13.5px;">
+            <input type="checkbox" id="chkAutoGemini" checked /> Auto-read on scan
+          </label>
+          <span id="geminiStatusBadge" class="badge b-ai">Checking Gemini API…</span>
+        </div>
+        <div class="row" style="gap:6px;">
+          <input type="password" id="geminiKeyInp" placeholder="Paste Gemini API Key (optional if saved in Apps Script)" style="width:270px;" />
+          <button class="btn btn-sm" id="btnToggleKey" title="Show/Hide API Key">👁</button>
+          <button class="btn btn-blue btn-sm" id="btnSaveGeminiKey">💾 Save Key</button>
+          <button class="btn btn-sm" id="btnRunOcrMissing">🤖 Run Gemini OCR on Missing</button>
+        </div>
       </div>
 
       <div class="card">
         <div class="drop-zone" id="dropZone">
           <div style="font-size:17px;font-weight:bold;color:var(--navy);">📤 Upload Scanned PGTSE-2027 OMR Sheets (PNG / JPG / Multi-Page PDF)</div>
           <div style="font-size:13.5px;color:#475569;margin-top:4px;">
-            Automatically reads <b>9-Digit SATS No.</b>, <b>Paper Version (1–5) + Set (A–D) → V1-A to V5-D</b>, and all <b>60 Answers</b> using corner fiducial perspective alignment.
+            Reads <b>9-Digit SATS No.</b>, <b>Paper Version (1–5) + Set (A–D) → V1-A to V5-D</b>, all <b>60 Answers</b>, AND extracts handwritten <b>Student Name, Father's Name, Mobile &amp; School (English/Kannada)</b> via Gemini API.
           </div>
           <input type="file" id="omrFiles" accept="image/png,image/jpeg,application/pdf" multiple hidden />
         </div>
@@ -205,7 +245,7 @@
             <label style="font-weight:bold;font-size:13.5px;">Fallback Version/Set:</label>
             <select id="fallbackVer"></select>
             <label style="font-weight:bold;font-size:13.5px;margin-left:6px;">Shade Threshold:</label>
-            <input type="number" id="threshInp" value="0.28" step="0.02" min="0.12" max="0.65" style="width:78px;" title="Darkness threshold for shaded bubbles (default 0.28)" />
+            <input type="number" id="threshInp" value="0.28" step="0.02" min="0.12" max="0.65" style="width:76px;" title="Darkness threshold for shaded bubbles (default 0.28)" />
             <button class="btn btn-sm" id="btnReEvalAll">🔄 Re-Evaluate All</button>
           </div>
           <div class="row">
@@ -214,13 +254,13 @@
             <button class="btn btn-danger btn-sm" id="btnDeleteSelected">🗑️ Delete Selected</button>
           </div>
         </div>
-        <div id="readStatus" style="margin-top:8px;font-weight:bold;font-size:13.5px;color:var(--navy);">Ready — all 20 answer keys (V1-A to V5-D) loaded and verified.</div>
+        <div id="readStatus" style="margin-top:8px;font-weight:bold;font-size:13.5px;color:var(--navy);">Ready — all 20 answer keys (V1-A to V5-D) &amp; Gemini Handwriting OCR loaded.</div>
         <div class="progress-bar"><div id="readProg"></div></div>
       </div>
 
       <div class="card">
         <div class="row" style="justify-content:space-between;margin-bottom:8px;">
-          <input type="search" id="tblSearch" placeholder="🔍 Search SATS, File Name, Version (e.g. V3-C)…" style="min-width:260px;flex:1;max-width:420px;" />
+          <input type="search" id="tblSearch" placeholder="🔍 Search SATS, Student Name, Father, Mobile, School, Version (e.g. V3-C)…" style="min-width:260px;flex:1;max-width:480px;" />
           <div class="row">
             <select id="tblVerFilter"></select>
             <button class="btn btn-sm" id="btnConfirmAllValid">✅ Confirm All Valid Sheets</button>
@@ -230,24 +270,20 @@
           <table>
             <thead>
               <tr>
-                <th class="c" style="width:34px;"><input type="checkbox" id="chkAll" /></th>
-                <th class="c" style="width:40px;">#</th>
-                <th>File / Page</th>
-                <th style="width:125px;">SATS Number</th>
-                <th class="c" style="width:105px;">Version / Set</th>
-                <th class="c">Phy<br><small>(10)</small></th>
-                <th class="c">Chem<br><small>(10)</small></th>
-                <th class="c">Math<br><small>(20)</small></th>
-                <th class="c">Bio<br><small>(10)</small></th>
-                <th class="c">MA<br><small>(10)</small></th>
+                <th class="c" style="width:32px;"><input type="checkbox" id="chkAll" /></th>
+                <th class="c" style="width:34px;">#</th>
+                <th>SATS / File</th>
+                <th>Student &amp; Father Name (Gemini AI)</th>
+                <th>Mobile &amp; High School</th>
+                <th class="c" style="width:88px;">Version</th>
+                <th class="c">P / C / M / B / MA</th>
                 <th class="c">Total<br><small>(60)</small></th>
-                <th class="c">C / W / U</th>
                 <th class="c">Status</th>
-                <th class="c" style="width:170px;">Actions</th>
+                <th class="c" style="width:162px;">Actions</th>
               </tr>
             </thead>
             <tbody id="resTbody">
-              <tr><td colspan="14" class="c" style="padding:22px;color:#64748b;">Upload scanned OMR sheets above to begin automatic 20-set evaluation.</td></tr>
+              <tr><td colspan="10" class="c" style="padding:22px;color:#64748b;">Upload scanned OMR sheets above to begin automatic 20-set evaluation + Gemini AI OCR.</td></tr>
             </tbody>
           </table>
         </div>
@@ -321,27 +357,56 @@
         <div>
           <canvas id="inspectCanvas" width="1240" height="1754"></canvas>
         </div>
-        <div style="display:flex;flex-direction:column;gap:10px;">
+        <div style="display:flex;flex-direction:column;gap:9px;">
+          <!-- Candidate Header Zoom + Gemini AI OCR Editable Fields -->
+          <div class="hdr-crop-box">
+            <div class="row" style="justify-content:space-between;margin-bottom:5px;">
+              <strong style="font-size:13px;color:var(--navy);">🤖 Handwritten Candidate Header (Gemini AI OCR)</strong>
+              <div class="row" style="gap:6px;">
+                <span id="inpOcrBadge" class="badge b-ai">Ready</span>
+                <button type="button" class="btn btn-blue btn-sm" id="btnInspectGeminiOcr">🤖 Re-Read Header with Gemini</button>
+              </div>
+            </div>
+            <img id="inspectHeaderImg" alt="Candidate Header Crop" />
+            <div class="cand-grid">
+              <div>
+                <label>Student Name</label>
+                <input type="text" id="inpStudentName" placeholder="Detected by Gemini AI…" />
+              </div>
+              <div>
+                <label>Father's Name</label>
+                <input type="text" id="inpFatherName" placeholder="Detected by Gemini AI…" />
+              </div>
+              <div>
+                <label>Mobile Number (10 Digits)</label>
+                <input type="text" id="inpMobile" maxlength="12" placeholder="10-digit mobile" />
+              </div>
+              <div>
+                <label>High School Name &amp; Place</label>
+                <input type="text" id="inpSchoolName" placeholder="Detected by Gemini AI…" />
+              </div>
+            </div>
+          </div>
+
           <div class="row">
             <div>
-              <label style="display:block;font-size:12px;font-weight:bold;color:var(--navy);">SATS Number (9 Digits)</label>
-              <input type="text" id="inpSats" maxlength="12" style="width:155px;font-weight:bold;" />
+              <label style="display:block;font-size:11.5px;font-weight:bold;color:var(--navy);">SATS Number (9 Digits)</label>
+              <input type="text" id="inpSats" maxlength="12" style="width:145px;font-weight:bold;" />
             </div>
             <div>
-              <label style="display:block;font-size:12px;font-weight:bold;color:var(--navy);">Paper Version &amp; Set (20 Sets)</label>
-              <select id="inpVer" style="width:140px;font-weight:bold;"></select>
+              <label style="display:block;font-size:11.5px;font-weight:bold;color:var(--navy);">Paper Version &amp; Set (20 Sets)</label>
+              <select id="inpVer" style="width:130px;font-weight:bold;"></select>
             </div>
-            <div style="flex:1;min-width:130px;">
-              <label style="display:block;font-size:12px;font-weight:bold;color:var(--navy);">Live Score</label>
-              <div id="inpScoreSummary" style="font-weight:bold;font-size:15px;color:var(--maroon);padding-top:5px;">-- / 60</div>
+            <div style="flex:1;min-width:120px;">
+              <label style="display:block;font-size:11.5px;font-weight:bold;color:var(--navy);">Live Score</label>
+              <div id="inpScoreSummary" style="font-weight:bold;font-size:15px;color:var(--maroon);padding-top:4px;">-- / 60</div>
             </div>
           </div>
-          <div id="inpBreakdown" style="font-size:13.5px;background:#f8fafc;border:1px solid var(--line);padding:7px 10px;border-radius:5px;"></div>
-          <div style="font-size:12.5px;color:#475569;">
-            Green = Correct · Red = Wrong · Amber = Unattempted/Multi. Adjust any question below to recalculate immediately:
-          </div>
+
+          <div id="inpBreakdown" style="font-size:13px;background:#f8fafc;border:1px solid var(--line);padding:6px 10px;border-radius:5px;"></div>
           <div class="q-grid" id="inspectQGrid"></div>
-          <div class="row" style="justify-content:flex-end;margin-top:auto;padding-top:6px;">
+
+          <div class="row" style="justify-content:flex-end;margin-top:auto;padding-top:4px;">
             <button class="btn" id="btnSaveInspect">💾 Save Edits</button>
             <button class="btn btn-green" id="btnConfirmInspect">✅ Confirm &amp; Ready to Upload</button>
           </div>
@@ -359,10 +424,13 @@
 
     const LOGO_DATA_URI = "data:image/png;base64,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";
     const RESULT_API = "https://script.google.com/macros/s/AKfycbzXedUOZjoAt0qqRR9mrdUSU65NAUY9ajzsE2ZVfAT9VUsJLgP5On3nSWZBjuevxd0E/exec";
+    const GEMINI_MODELS = ["gemini-3.5-flash-lite", "gemini-4-hydrogen", "gemini-3-flash"];
+    const GEMINI_STORAGE_KEY = "pgtse_gemini_api_key";
+    const LEGACY_GEMINI_KEYS = ["pgtse_gemini_api_key", "gemini_api_key", "geminiApiKey", "GEMINI_API_KEY", "pragathi_gemini_key", "pragathi_omr_gemini_key", "omr_gemini_key"];
 
     // Verified 60-Question Master Answer Keys for ALL 20 Sets (V1-A through V5-D)
     const MASTER_KEYS = {"V1-A": "BABBBBBCCCBBACBCBBBCBBBBBBABBBCBBAACCABCBBBBCBBCBBBAABDBBCCA", "V1-B": "BDDCBCACDBACCABCADDBBCCACCCCCBBCDAAAAAABCBBAACAABBCCABAABBCA", "V1-C": "DCBACDADDDACCCACADCDCACAACADDCBABCCDABBDABABDDBAADBDACBACBCA", "V1-D": "ADBDAAACBDBDCDCAADACDBAACDADDBCCCDDCBBCACBACDDDDDBCCDACCCBDC", "V2-A": "BBBABACBABBBDBBBBCBBBCABBBBBBCCCBBBBBBCABBBCCBBABBBBACDBBCCC", "V2-B": "CCAAACDDCDCAACDACDDBDCBBAADCCACAAAADCACCAACACAABCACCCDDDBDCD", "V2-C": "DAAADDABDDBBACDDBBCCCABADCCBABBAABAACCDCCCACADBBBBADBDCDBABC", "V2-D": "BBBBCDCDACDBBBBCCBCAADDBDAAABACBDCDDADDDACBBBCACCBDABDAAAADC", "V3-A": "BABCBACCBBBBCBBBBCBCBBBBBCCBBCCBBACBABBBBABADBBBCBBBABCBBCCB", "V3-B": "DADBBCADDADDBBCBBCDBDADABDDBDCCBABDDDDAADDCBAAABDDADCCDDDCCB", "V3-C": "DDABCAAACBDCAAACBDACCCBCADCBDCDDBDCCCBDDCADDDBDBCDBACADBCAAB", "V3-D": "DABCDCACACDCBBABDBABCBBCCABCABDBDACCCDBCDABADBCACADBACDBDABB", "V4-A": "BABABACBBBBBBBBBBCBABBABBBBBBBBBBABBBBBBBBBBBBBCBBCBACCBBCCB", "V4-B": "CDBCACDDDDBCBDDCBBCDBDCAABDDBACCCCAAADACDCDBBCCDADBBDABACCBD", "V4-C": "DCBBBDBABDACDCCAACADCADADCBCAABAAACCBBDCDCCCCADDAABCCCCCBACD", "V4-D": "DBCCCBDABDAACCBCAACBCBACDDACACCCCADBBACCACDBABCBCADDCBAACAAA", "V5-A": "BAACBBBCADABDBBBBBBABCBBBBBCBCCCBAACABBBBBBBBBBBACBBACCBBCCB", "V5-B": "DDADCDADACAAACBCADDADCDDCCCCADBDCBCBBBBDDCDCBBDACDDDBCBDCBAA", "V5-C": "CABCABCADBBDCBCCCDDDBDCBDBACDBDBBBBDCCDBABBDAAAAAAABCCCABDBD", "V5-D": "BCCAABDBDCBADBBBBBAAACDACBCAACADCDDABBDBAACDBCACAABABAAADCCA"};
-    const VERSION_LIST = Object.keys(MASTER_KEYS); // ["V1-A", "V1-B", ..., "V5-D"]
+    const VERSION_LIST = Object.keys(MASTER_KEYS);
     const SECTIONS = [
       { name: "Physics", start: 1, end: 10 },
       { name: "Chemistry", start: 11, end: 20 },
@@ -380,8 +448,57 @@
     document.getElementById("hdrLogo").src = LOGO_DATA_URI;
 
     // =========================================================================
+    // GEMINI API KEY MANAGEMENT (BROWSER KEY + APPS SCRIPT SERVER-SIDE PROXY)
+    // =========================================================================
+    let serverGeminiReady = false;
+
+    function getSavedGeminiKey() {
+      try {
+        for (const k of LEGACY_GEMINI_KEYS) {
+          const val = (localStorage.getItem(k) || "").trim();
+          if (val && val.length > 15) return val;
+        }
+      } catch (e) {}
+      return "";
+    }
+
+    function saveGeminiKey(val) {
+      const clean = String(val || "").trim();
+      try {
+        if (clean) localStorage.setItem(GEMINI_STORAGE_KEY, clean);
+        else localStorage.removeItem(GEMINI_STORAGE_KEY);
+      } catch (e) {}
+      updateGeminiBadge();
+    }
+
+    function updateGeminiBadge() {
+      const badge = document.getElementById("geminiStatusBadge");
+      const localKey = getSavedGeminiKey();
+      if (localKey) {
+        badge.className = "badge b-ok";
+        badge.textContent = "✅ Browser Gemini Key Active";
+      } else if (serverGeminiReady) {
+        badge.className = "badge b-ok";
+        badge.textContent = "✅ Server Gemini API Active";
+      } else {
+        badge.className = "badge b-rev";
+        badge.textContent = "⚠️ Paste Gemini API Key (or set in Apps Script)";
+      }
+    }
+
+    async function checkServerGeminiStatus() {
+      try {
+        const r = await fetch(`${RESULT_API}?action=getOcrStatus&_t=${Date.now()}`, { cache: "no-store" });
+        const j = await r.json();
+        if (j && j.status === "success" && j.serverGeminiConfigured) {
+          serverGeminiReady = true;
+        }
+      } catch (e) {}
+      updateGeminiBadge();
+    }
+
+    // =========================================================================
     // SHARED MATHEMATICAL OMR LAYOUT GEOMETRY (IDENTICAL FOR GENERATOR & READER)
-    // All coordinates are in canonical canvas space W=1240, H=1754 (A4 portrait)
     // =========================================================================
     const CW = 1240, CH = 1754;
     const FID = {
@@ -392,9 +509,8 @@
       size: 34
     };
 
-    // Build exact bubble coordinates for SATS (9x10), VERSION (1-5), SET (A-D), and Q1-60 (4 options)
     function buildGeometry() {
-      const sats = []; // sats[col][digit] -> {x, y, r}
+      const sats = [];
       const satsX0 = 116, satsDx = 54, satsY0 = 420, satsDy = 33, satsR = 12.5;
       for (let col = 0; col < 9; col++) {
         const colArr = [];
@@ -404,27 +520,22 @@
         sats.push(colArr);
       }
 
-      // Right box: QUESTION PAPER VERSION (1-5) & SET (A-D)
-      // Box occupies x: 640..1160, y: 318..748
-      const verBubbles = []; // 1, 2, 3, 4, 5
+      const verBubbles = [];
       for (let i = 0; i < 5; i++) {
         verBubbles.push({ x: 705 + i * 96, y: 472, r: 19, label: String(i + 1) });
       }
-      const setBubbles = []; // A, B, C, D
+      const setBubbles = [];
       const setLetters = ["A", "B", "C", "D"];
       for (let i = 0; i < 4; i++) {
         setBubbles.push({ x: 735 + i * 112, y: 586, r: 19, label: setLetters[i] });
       }
 
-      // Bottom 60 Questions: 3 equal 336px columns x 20 rows (Q1-20, Q21-40, Q41-60)
-      const qBubbles = {}; // qBubbles[qNo] = [{x,y,r,opt}, ...]
+      const qBubbles = {};
       const colStartsX = [98, 452, 806];
       const optDx = 62, qR = 13.5;
 
       function rowYForCol(colIdx, idxInCol) {
-        if (colIdx === 1) {
-          return 820 + idxInCol * 38.5;
-        }
+        if (colIdx === 1) return 820 + idxInCol * 38.5;
         if (idxInCol < 10) return 818 + idxInCol * 36;
         return 1226 + (idxInCol - 10) * 36;
       }
@@ -447,6 +558,171 @@
 
     const GEOM = buildGeometry();
 
+    // Extract high-clarity crop of the handwritten Candidate Information box (x: 84..1156, y: 180..314)
+    function extractCandidateHeaderCrop(alignedCanvas) {
+      const cropX = 84, cropY = 180, cropW = 1072, cropH = 134;
+      const c = document.createElement("canvas");
+      c.width = cropW;
+      c.height = cropH;
+      const ctx = c.getContext("2d");
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, cropW, cropH);
+      ctx.drawImage(alignedCanvas, cropX, cropY, cropW, cropH, 0, 0, cropW, cropH);
+      return c.toDataURL("image/jpeg", 0.92);
+    }
+
+    // =========================================================================
+    // GEMINI VISION API HANDWRITING OCR (DIRECT BROWSER OR APPS SCRIPT PROXY)
+    // =========================================================================
+    async function callGeminiDirect(apiKey, headerDataUrl) {
+      const b64 = headerDataUrl.replace(/^data:image\/[a-zA-Z0-9+.-]+;base64,/, "");
+      const promptText =
+        "You are reading the handwritten Candidate Information box from a Pragathi P.U. College (Gurumatkal, Karnataka) PGTSE-2027 OMR answer sheet. " +
+        "The box has 4 fields: Student Name, Father's Name, Mobile No., and High School Name & Place. " +
+        "Handwriting may be in English, Kannada script, or mixed. " +
+        "Rules: " +
+        "1) Transliterate any Kannada words/names/school names clearly into English UPPERCASE (keep English spellings if already in English). " +
+        "2) For mobile, return only the 10-digit Indian phone number (digits only, empty string if illegible). " +
+        "3) Do not invent text that is not written; return empty string for blank fields. " +
+        "Return ONLY raw JSON with keys: studentName, fatherName, mobile, schoolName.";
+
+      const body = {
+        contents: [{
+          parts: [
+            { text: promptText },
+            { inline_data: { mime_type: "image/jpeg", data: b64 } }
+          ]
+        }],
+        generationConfig: {
+          temperature: 0.1,
+          responseMimeType: "application/json"
+        }
+      };
+
+      let lastErr = "Gemini API request failed.";
+      for (const model of GEMINI_MODELS) {
+        try {
+          const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`;
+          const resp = await fetch(url, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(body)
+          });
+          const data = await resp.json().catch(() => ({}));
+          if (!resp.ok) {
+            const msg = (data && data.error && data.error.message) || `HTTP ${resp.status}`;
+            lastErr = `${model}: ${msg}`;
+            if (resp.status === 400 || resp.status === 401 || resp.status === 403) break;
+            continue;
+          }
+          const parts = data?.candidates?.[0]?.content?.parts || [];
+          const rawText = parts.map(p => p.text || "").join("").trim();
+          const m = rawText.match(/\{[\s\S]*\}/);
+          if (!m) throw new Error("Non-JSON response from Gemini.");
+          const parsed = JSON.parse(m[0]);
+          let mob = String(parsed.mobile || "").replace(/\D+/g, "");
+          if (mob.length === 12 && mob.startsWith("91")) mob = mob.slice(2);
+          if (mob.length === 11 && mob.startsWith("0")) mob = mob.slice(1);
+          return {
+            ok: true,
+            model,
+            studentName: String(parsed.studentName || "").trim().toUpperCase(),
+            fatherName: String(parsed.fatherName || "").trim().toUpperCase(),
+            mobile: mob.slice(0, 10),
+            schoolName: String(parsed.schoolName || "").trim().toUpperCase()
+          };
+        } catch (err) {
+          lastErr = String(err.message || err);
+        }
+      }
+      return { ok: false, message: lastErr };
+    }
+
+    async function callGeminiViaAppsScript(headerDataUrl) {
+      try {
+        const resp = await fetch(RESULT_API, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            action: "ocrCandidateHeader",
+            imageBase64: headerDataUrl
+          })
+        });
+        const j = await resp.json();
+        if (j && j.status === "success") {
+          return {
+            ok: true,
+            model: j.model || "server",
+            studentName: String(j.studentName || "").trim().toUpperCase(),
+            fatherName: String(j.fatherName || "").trim().toUpperCase(),
+            mobile: String(j.mobile || "").trim(),
+            schoolName: String(j.schoolName || "").trim().toUpperCase()
+          };
+        }
+        return { ok: false, noKey: j && j.status === "no_key", message: (j && j.message) || "Server OCR unavailable." };
+      } catch (err) {
+        return { ok: false, message: String(err.message || err) };
+      }
+    }
+
+    async function runGeminiOcrForSheet(sheet) {
+      if (!sheet || !sheet.headerCropDataUrl) return;
+      sheet.ocrState = "RUNNING";
+      sheet.ocrMsg = "Reading handwriting…";
+      renderResultsTable();
+      if (activeInspectId === sheet.id) syncInspectOcrBadge(sheet);
+
+      const localKey = getSavedGeminiKey();
+      let res;
+      if (localKey) {
+        res = await callGeminiDirect(localKey, sheet.headerCropDataUrl);
+      } else {
+        res = await callGeminiViaAppsScript(sheet.headerCropDataUrl);
+      }
+
+      if (res && res.ok) {
+        if (res.studentName) sheet.studentName = res.studentName;
+        if (res.fatherName) sheet.fatherName = res.fatherName;
+        if (res.mobile) sheet.mobile = res.mobile;
+        if (res.schoolName) sheet.schoolName = res.schoolName;
+        sheet.ocrState = "DONE";
+        sheet.ocrMsg = `AI Read (${res.model})`;
+      } else {
+        sheet.ocrState = res && res.noKey ? "NO_KEY" : "ERROR";
+        sheet.ocrMsg = (res && res.message) || "Gemini OCR failed";
+      }
+
+      renderResultsTable();
+      notifyParentStatus();
+      if (activeInspectId === sheet.id) {
+        document.getElementById("inpStudentName").value = sheet.studentName || "";
+        document.getElementById("inpFatherName").value = sheet.fatherName || "";
+        document.getElementById("inpMobile").value = sheet.mobile || "";
+        document.getElementById("inpSchoolName").value = sheet.schoolName || "";
+        syncInspectOcrBadge(sheet);
+      }
+    }
+
+    // Sequential background queue for Gemini OCR so multi-page PDFs do not hit rate limits
+    let ocrQueue = [];
+    let ocrBusy = false;
+    function enqueueGeminiOcr(sheet) {
+      if (!sheet) return;
+      if (!ocrQueue.includes(sheet)) ocrQueue.push(sheet);
+      processOcrQueue();
+    }
+    async function processOcrQueue() {
+      if (ocrBusy) return;
+      ocrBusy = true;
+      while (ocrQueue.length) {
+        const sh = ocrQueue.shift();
+        if (!SHEETS.includes(sh)) continue;
+        await runGeminiOcrForSheet(sh);
+        await new Promise(r => setTimeout(r, 350));
+      }
+      ocrBusy = false;
+    }
+
     // =========================================================================
     // OMR SHEET RENDERER (DRAWS AT 1x PREVIEW OR 2x 300-DPI PRINT/PNG)
     // =========================================================================
@@ -459,7 +735,6 @@
       ctx.save();
       ctx.scale(scale, scale);
 
-      // White paper background
       ctx.fillStyle = "#ffffff";
       ctx.fillRect(0, 0, CW, CH);
 
@@ -470,7 +745,6 @@
         ctx.fillRect(pt.x - hs, pt.y - hs, FID.size, FID.size);
       });
 
-      // Outer crisp page border inside fiducials
       ctx.strokeStyle = "#111111";
       ctx.lineWidth = 2;
       ctx.strokeRect(86, 48, CW - 172, CH - 96);
@@ -490,7 +764,6 @@
       ctx.font = 'bold 15px "Times New Roman", serif';
       ctx.fillText("OMR ANSWER SHEET  |  60 QUESTIONS  |  60 MARKS  |  NO NEGATIVE MARKING", 652, 168);
 
-      // If pre-coded set selected, show crisp version box on top-right
       let presetVer = "", presetSet = "";
       if (opts.presetCode && /^V([1-5])-([A-D])$/.test(opts.presetCode)) {
         const m = opts.presetCode.match(/^V([1-5])-([A-D])$/);
@@ -503,7 +776,6 @@
         ctx.fillText(opts.presetCode, 1083, 89);
       }
 
-      // Header divider
       ctx.beginPath();
       ctx.moveTo(86, 182);
       ctx.lineTo(CW - 86, 182);
@@ -519,6 +791,13 @@
       ctx.fillText("Student Name (IN BLOCK LETTERS): ______________________________________________", 112, 224);
       ctx.fillText("Father's Name: _____________________________    Mobile No.: _______________________", 112, 256);
       ctx.fillText("High School Name & Place: _______________________________________________________", 112, 288);
+      if (opts.testCandidate) {
+        ctx.font = 'bold 17px "Times New Roman", serif';
+        ctx.fillText(opts.testCandidate.studentName || "", 405, 221);
+        ctx.fillText(opts.testCandidate.fatherName || "", 240, 253);
+        ctx.fillText(opts.testCandidate.mobile || "", 765, 253);
+        ctx.fillText(opts.testCandidate.schoolName || "", 345, 285);
+      }
 
       // 4. Left Identification Box: 9-DIGIT SATS NUMBER
       ctx.strokeStyle = "#111111";
@@ -533,7 +812,6 @@
       ctx.lineWidth = 1.2;
       ctx.stroke();
 
-      // Write-in digit boxes for SATS
       for (let col = 0; col < 9; col++) {
         const cx = GEOM.sats[col][0].x;
         ctx.strokeRect(cx - 18, 358, 36, 36);
@@ -542,7 +820,6 @@
           ctx.fillText(opts.testSats[col], cx, 383);
         }
       }
-      // SATS bubbles 0-9
       for (let col = 0; col < 9; col++) {
         for (let d = 0; d < 10; d++) {
           const b = GEOM.sats[col][d];
@@ -565,7 +842,6 @@
       ctx.lineWidth = 1.2;
       ctx.stroke();
 
-      // Write-in Version & Set boxes
       ctx.font = 'bold 15.5px "Times New Roman", serif';
       ctx.textAlign = "right";
       ctx.fillText("VERSION (1–5):", 825, 383);
@@ -583,7 +859,6 @@
         ctx.fillText(presetSet, 1026, 383);
       }
 
-      // Row 1: VERSION (1, 2, 3, 4, 5)
       ctx.font = 'bold 15.5px "Times New Roman", serif';
       ctx.fillText("SHADE PAPER VERSION (1 to 5)", 891, 434);
       GEOM.verBubbles.forEach(b => {
@@ -591,7 +866,6 @@
         drawBubble(ctx, b.x, b.y, b.r, b.label, shade);
       });
 
-      // Divider
       ctx.strokeStyle = "#94a3b8";
       ctx.beginPath();
       ctx.moveTo(660, 514);
@@ -599,7 +873,6 @@
       ctx.lineWidth = 1;
       ctx.stroke();
 
-      // Row 2: PAPER SET (A, B, C, D)
       ctx.fillStyle = "#000000";
       ctx.font = 'bold 15.5px "Times New Roman", serif';
       ctx.fillText("SHADE PAPER SET (A, B, C or D)", 891, 548);
@@ -608,7 +881,6 @@
         drawBubble(ctx, b.x, b.y, b.r, b.label, shade);
       });
 
-      // Helper instructions inside Version/Set box
       ctx.strokeStyle = "#94a3b8";
       ctx.beginPath();
       ctx.moveTo(660, 628);
@@ -618,7 +890,6 @@
       ctx.font = 'italic bold 14px "Times New Roman", serif';
       ctx.fillText("Example: For VERSION – 3C (V.3-C), shade BOTH 3 and C", 891, 654);
 
-      // Correct vs Wrong shading mini-guide
       ctx.font = 'bold 13.5px "Times New Roman", serif';
       ctx.textAlign = "left";
       ctx.fillText("Shading Method:", 664, 692);
@@ -631,7 +902,7 @@
       ctx.font = '13px "Times New Roman", serif';
       ctx.fillText("Do not fold, staple, or mark near the 4 corner black squares.", 891, 728);
 
-      // 6. Bottom 60-Question Answer Grid (3 Columns)
+      // 6. Bottom 60-Question Answer Grid (3 Equal Columns)
       const colBoxes = [
         { x: 98, w: 336, headers: [{ y: 786, txt: "SECTION A: PHYSICS (Q. 1 – 10)" }, { y: 1193, txt: "SECTION B: CHEMISTRY (Q. 11 – 20)" }] },
         { x: 452, w: 336, headers: [{ y: 786, txt: "SECTION C: MATHEMATICS (Q. 21 – 40)" }] },
@@ -655,7 +926,6 @@
         });
       });
 
-      // Draw all 60 questions and bubbles
       for (let q = 1; q <= 60; q++) {
         const bList = GEOM.qBubbles[q];
         const y = bList[0].y;
@@ -710,7 +980,7 @@
     }
 
     // =========================================================================
-    // PURE-JS PERSPECTIVE ALIGNMENT (HOMOGRAPHY) & OMR BUBBLE READER ENGINE
+    // PERSPECTIVE ALIGNMENT & OMR BUBBLE READER ENGINE
     // =========================================================================
     function findCornerFiducial(gray, w, h, x0Frac, x1Frac, y0Frac, y1Frac) {
       const x0 = Math.max(0, Math.floor(w * x0Frac));
@@ -718,7 +988,6 @@
       const y0 = Math.max(0, Math.floor(h * y0Frac));
       const y1 = Math.min(h - 1, Math.floor(h * y1Frac));
 
-      // Compute adaptive local threshold in corner zone
       let sum = 0, cnt = 0;
       for (let y = y0; y <= y1; y += 2) {
         const row = y * w;
@@ -730,7 +999,6 @@
       const mean = cnt ? sum / cnt : 180;
       const darkCut = Math.min(135, mean * 0.62);
 
-      // Sliding window matching expected fiducial square (~2.5% of width)
       const box = Math.max(8, Math.round(w * 0.025));
       const half = Math.floor(box / 2);
       const step = Math.max(2, Math.floor(box / 6));
@@ -749,7 +1017,6 @@
           const fillRatio = darkIn / totIn;
           if (fillRatio < 0.55) continue;
 
-          // Check bright border outside square (fiducial quiet zone)
           let lightRing = 0, totRing = 0;
           const ringR = half + Math.max(4, Math.round(box * 0.35));
           for (let k = -ringR; k <= ringR; k += 3) {
@@ -775,7 +1042,6 @@
 
       if (bestScore < 0.60) return null;
 
-      // Refine centroid of dark pixels around bestX, bestY
       const rad = Math.round(box * 0.72);
       let sx = 0, sy = 0, sc = 0;
       for (let y = Math.max(0, bestY - rad); y <= Math.min(h - 1, bestY + rad); y++) {
@@ -789,7 +1055,6 @@
       return sc > 20 ? { x: sx / sc, y: sy / sc } : { x: bestX, y: bestY };
     }
 
-    // Solve 8x8 linear system for projective homography (canonical -> source image)
     function computeHomography(srcPts, dstPts) {
       const A = [], B = [];
       for (let i = 0; i < 4; i++) {
@@ -872,7 +1137,6 @@
     }
 
     function measureBubbleFill(gray, cx, cy, r) {
-      // Measure average darkness inside inner 72% radius vs local paper background
       const innerR = Math.max(4, r * 0.72);
       const r2 = innerR * innerR;
       let darkSum = 0, darkCnt = 0;
@@ -881,7 +1145,6 @@
       const y0 = Math.max(0, Math.floor(cy - innerR));
       const y1 = Math.min(CH - 1, Math.ceil(cy + innerR));
 
-      // Estimate local white paper level from 4 sample points just outside the bubble ring
       const bgPts = [
         [cx - r - 5, cy - r - 5], [cx + r + 5, cy - r - 5],
         [cx - r - 5, cy + r + 5], [cx + r + 5, cy + r + 5]
@@ -934,7 +1197,6 @@
         gray[i] = (data[p] * 77 + data[p + 1] * 150 + data[p + 2] * 29) >> 8;
       }
 
-      // 1. Read 9-Digit SATS Number
       let satsDigits = "";
       let satsFlag = false;
       for (let col = 0; col < 9; col++) {
@@ -944,7 +1206,6 @@
         else { satsDigits += "?"; satsFlag = true; }
       }
 
-      // 2. Read Paper Version (1-5) and Set (A-D) -> V1-A .. V5-D
       const verScores = GEOM.verBubbles.map(b => measureBubbleFill(gray, b.x, b.y, b.r));
       const setScores = GEOM.setBubbles.map(b => measureBubbleFill(gray, b.x, b.y, b.r));
       const verPick = pickBestBubble(verScores, threshold);
@@ -957,7 +1218,6 @@
         verDetectedExact = true;
       }
 
-      // 3. Read all 60 questions
       const answers = [];
       let multiCount = 0;
       for (let q = 1; q <= 60; q++) {
@@ -1010,13 +1270,14 @@
     // =========================================================================
     // STATE & UI CONTROLLER
     // =========================================================================
-    let SHEETS = []; // { id, fileName, alignedDataUrl, alignedOk, satsNumber, rawSats, paperVersion, verDetectedExact, answers, scores, state: 'REVIEW'|'CONFIRMED'|'UPLOADING'|'UPLOADED'|'ERROR', errMsg, selected }
+    let SHEETS = [];
     let readingCount = 0;
     let activeInspectId = null;
 
     function notifyParentStatus() {
       const total = SHEETS.length;
       const readDone = SHEETS.length;
+      const ocrDone = SHEETS.filter(s => s.ocrState === "DONE" || s.studentName).length;
       const readyRev = SHEETS.filter(s => s.state === "REVIEW").length;
       const upDone = SHEETS.filter(s => s.state === "UPLOADED").length;
       const upQueued = SHEETS.filter(s => s.state === "UPLOADING").length;
@@ -1024,6 +1285,7 @@
 
       document.getElementById("kpiTotal").textContent = total + readingCount;
       document.getElementById("kpiRead").textContent = readDone;
+      document.getElementById("kpiOcr").textContent = ocrDone;
       document.getElementById("kpiReview").textContent = readyRev;
       document.getElementById("kpiUploaded").textContent = upDone;
       document.getElementById("kpiErrors").textContent = upErr;
@@ -1047,6 +1309,28 @@
       document.getElementById("keyInspectVer").innerHTML = `<option value="ALL">All 20 Sets (Consolidated Table)</option>` + opts;
       document.getElementById("tblVerFilter").innerHTML = `<option value="">All 20 Versions</option>` + opts;
     }
+
+    // Gemini Key UI Handlers
+    document.getElementById("geminiKeyInp").value = getSavedGeminiKey();
+    document.getElementById("btnToggleKey").addEventListener("click", () => {
+      const inp = document.getElementById("geminiKeyInp");
+      inp.type = inp.type === "password" ? "text" : "password";
+    });
+    document.getElementById("btnSaveGeminiKey").addEventListener("click", () => {
+      const val = document.getElementById("geminiKeyInp").value.trim();
+      saveGeminiKey(val);
+      document.getElementById("readStatus").textContent = val
+        ? "Gemini API Key saved in this browser. Click 'Run Gemini OCR on Missing' or upload sheets to auto-detect Student Name, Father's Name, Mobile & School."
+        : "Browser Gemini API Key cleared. Falling back to server-side Apps Script GEMINI_API_KEY (if configured).";
+    });
+    document.getElementById("btnRunOcrMissing").addEventListener("click", () => {
+      const targets = SHEETS.filter(s => !s.studentName || !s.schoolName || !s.mobile || s.ocrState === "ERROR" || s.ocrState === "NO_KEY");
+      if (!targets.length) {
+        alert("All loaded sheets already have Candidate Name, Mobile & School populated.");
+        return;
+      }
+      targets.forEach(enqueueGeminiOcr);
+    });
 
     // Tab Navigation
     document.getElementById("mainNav").addEventListener("click", e => {
@@ -1112,7 +1396,6 @@
       }, 250);
     });
 
-    // Self-test button: synthesizes a filled sheet for a chosen version & feeds it straight into the reader!
     document.getElementById("btnTestSelfRead").addEventListener("click", () => {
       const ver = document.getElementById("genMode").value === "PRESET"
         ? document.getElementById("genPresetVer").value
@@ -1123,7 +1406,13 @@
         scale: 1.5,
         presetCode: ver,
         preShade: true,
-        testSats: "123456789",
+        testSats: "973988344",
+        testCandidate: {
+          studentName: "LAKSHMAPPA DODLA",
+          fatherName: "RAMAPPA",
+          mobile: "9739883441",
+          schoolName: "GOVT HIGH SCHOOL GURUMATKAL"
+        },
         testAnswers: keyStr.split("")
       });
       processImageCanvas(testCanvas, `SELF_TEST_${ver}_60of60.png`);
@@ -1222,15 +1511,23 @@
       const { alignedCanvas, alignedOk } = warpToCanonical(srcCanvas);
       const read = readOmrFromAligned(alignedCanvas, thresh, fallbackVer);
       const scores = scoreRecord(read.paperVersion, read.answers);
+      const headerCropDataUrl = extractCandidateHeaderCrop(alignedCanvas);
       const needsReview = !alignedOk || read.satsFlag || !read.verDetectedExact || read.multiCount > 0 || read.satsNumber.length < 7;
 
-      SHEETS.unshift({
+      const sheet = {
         id: "sh_" + Date.now() + "_" + Math.floor(Math.random() * 100000),
         fileName,
         alignedDataUrl: alignedCanvas.toDataURL("image/jpeg", 0.86),
+        headerCropDataUrl,
         alignedOk,
         satsNumber: read.satsNumber,
         rawSats: read.rawSats,
+        studentName: "",
+        fatherName: "",
+        mobile: "",
+        schoolName: "",
+        ocrState: "IDLE",
+        ocrMsg: "",
         paperVersion: read.paperVersion,
         verDetectedExact: read.verDetectedExact,
         answers: read.answers,
@@ -1238,9 +1535,15 @@
         state: needsReview ? "REVIEW" : "CONFIRMED",
         errMsg: "",
         selected: false
-      });
+      };
+
+      SHEETS.unshift(sheet);
       renderResultsTable();
       notifyParentStatus();
+
+      if (document.getElementById("chkAutoGemini").checked) {
+        enqueueGeminiOcr(sheet);
+      }
     }
 
     function renderResultsTable() {
@@ -1248,13 +1551,13 @@
       const vf = document.getElementById("tblVerFilter").value;
       const filtered = SHEETS.filter(s => {
         if (vf && s.paperVersion !== vf) return false;
-        if (q && !`${s.fileName} ${s.satsNumber} ${s.paperVersion}`.toLowerCase().includes(q)) return false;
+        if (q && !`${s.fileName} ${s.satsNumber} ${s.studentName} ${s.fatherName} ${s.mobile} ${s.schoolName} ${s.paperVersion}`.toLowerCase().includes(q)) return false;
         return true;
       });
 
       const tb = document.getElementById("resTbody");
       if (!filtered.length) {
-        tb.innerHTML = `<tr><td colspan="14" class="c" style="padding:22px;color:#64748b;">${SHEETS.length ? "No sheets match current filter." : "Upload scanned OMR sheets above to begin automatic 20-set evaluation."}</td></tr>`;
+        tb.innerHTML = `<tr><td colspan="10" class="c" style="padding:22px;color:#64748b;">${SHEETS.length ? "No sheets match current filter." : "Upload scanned OMR sheets above to begin automatic 20-set evaluation + Gemini AI OCR."}</td></tr>`;
         return;
       }
 
@@ -1268,23 +1571,40 @@
               : s.state === "ERROR"
                 ? `<span class="badge b-err" title="${esc(s.errMsg)}">❌ Failed</span>`
                 : `<span class="badge b-rev">🟡 Review</span>`;
+
+        const ocrBadge = s.ocrState === "RUNNING"
+          ? `<span class="badge b-ai">⏳ Gemini OCR…</span>`
+          : s.ocrState === "DONE"
+            ? `<span class="badge b-ok" title="${esc(s.ocrMsg)}">🤖 AI Read</span>`
+            : s.ocrState === "NO_KEY"
+              ? `<span class="badge b-rev" title="${esc(s.ocrMsg)}">🔑 Need Key</span>`
+              : s.ocrState === "ERROR"
+                ? `<span class="badge b-err" title="${esc(s.ocrMsg)}">⚠️ OCR Err</span>`
+                : "";
+
         return `<tr>
           <td class="c"><input type="checkbox" data-sel="${s.id}" ${s.selected ? "checked" : ""} /></td>
           <td class="c">${idx + 1}</td>
-          <td style="font-size:13px;">${esc(s.fileName)}${!s.alignedOk ? ' <span style="color:#b91c1c;font-weight:bold;">(No Fiducials)</span>' : ""}</td>
-          <td><b>${esc(s.satsNumber || s.rawSats || "MISSING")}</b></td>
+          <td>
+            <div><b>${esc(s.satsNumber || s.rawSats || "MISSING")}</b></div>
+            <small style="color:#475569;">${esc(s.fileName)}${!s.alignedOk ? ' <span style="color:#b91c1c;font-weight:bold;">(No Fiducials)</span>' : ""}</small>
+          </td>
+          <td>
+            <div><b>${esc(s.studentName || "—")}</b> ${ocrBadge}</div>
+            <small style="color:#475569;">F: ${esc(s.fatherName || "—")}</small>
+          </td>
+          <td>
+            <div><b>${esc(s.mobile || "—")}</b></div>
+            <small style="color:#475569;">${esc(s.schoolName || "—")}</small>
+          </td>
           <td class="c"><span class="badge b-ver">${esc(s.paperVersion)}</span>${!s.verDetectedExact ? ' <span title="Version/Set bubble not clear; fallback used" style="color:#b45309;">⚠️</span>' : ""}</td>
-          <td class="c">${s.scores.physics}</td>
-          <td class="c">${s.scores.chemistry}</td>
-          <td class="c">${s.scores.mathematics}</td>
-          <td class="c">${s.scores.biology}</td>
-          <td class="c">${s.scores.mentalAbility}</td>
+          <td class="c" style="white-space:nowrap;">${s.scores.physics} / ${s.scores.chemistry} / ${s.scores.mathematics} / ${s.scores.biology} / ${s.scores.mentalAbility}</td>
           <td class="c" style="font-weight:bold;color:var(--maroon);font-size:15.5px;">${s.scores.totalMarks}</td>
-          <td class="c"><small><b style="color:var(--green)">${s.scores.correctCount}</b> / <span style="color:var(--red)">${s.scores.wrongCount}</span> / <span style="color:var(--amber)">${s.scores.unattemptedCount}</span></small></td>
           <td class="c">${badge}</td>
-          <td class="c">
+          <td class="c" style="white-space:nowrap;">
             <button class="btn btn-sm" data-inspect="${s.id}">🔍 Inspect</button>
-            <button class="btn btn-green btn-sm" data-up="${s.id}">☁️</button>
+            <button class="btn btn-blue btn-sm" data-ocr="${s.id}" title="Run Gemini AI OCR on header">🤖</button>
+            <button class="btn btn-green btn-sm" data-up="${s.id}" title="Upload to Cloud">☁️</button>
           </td>
         </tr>`;
       }).join("");
@@ -1307,6 +1627,12 @@
       }
       const insp = e.target.closest("button[data-inspect]");
       if (insp) { openInspect(insp.dataset.inspect); return; }
+      const ocrBtn = e.target.closest("button[data-ocr]");
+      if (ocrBtn) {
+        const sh = SHEETS.find(x => x.id === ocrBtn.dataset.ocr);
+        if (sh) runGeminiOcrForSheet(sh);
+        return;
+      }
       const up = e.target.closest("button[data-up]");
       if (up) { uploadSingleSheet(up.dataset.up); return; }
     });
@@ -1340,17 +1666,32 @@
     });
 
     // =========================================================================
-    // INSPECT & MANUAL CORRECTION MODAL
+    // INSPECT & MANUAL CORRECTION MODAL (WITH CANDIDATE HEADER CROP & GEMINI OCR)
     // =========================================================================
     let tempAnswers = [];
+    function syncInspectOcrBadge(sh) {
+      const b = document.getElementById("inpOcrBadge");
+      if (sh.ocrState === "RUNNING") { b.className = "badge b-ai"; b.textContent = "⏳ Reading…"; }
+      else if (sh.ocrState === "DONE") { b.className = "badge b-ok"; b.textContent = "✅ " + (sh.ocrMsg || "AI Read"); }
+      else if (sh.ocrState === "NO_KEY") { b.className = "badge b-rev"; b.textContent = "🔑 Set Gemini API Key"; }
+      else if (sh.ocrState === "ERROR") { b.className = "badge b-err"; b.textContent = "⚠️ " + (sh.ocrMsg || "OCR Error").slice(0, 40); }
+      else { b.className = "badge b-ai"; b.textContent = "Ready"; }
+    }
+
     function openInspect(id) {
       const sh = SHEETS.find(x => x.id === id);
       if (!sh) return;
       activeInspectId = id;
       tempAnswers = [...sh.answers];
       document.getElementById("inspectTitle").textContent = `Inspect & Correct — ${sh.fileName}`;
+      document.getElementById("inspectHeaderImg").src = sh.headerCropDataUrl || "";
+      document.getElementById("inpStudentName").value = sh.studentName || "";
+      document.getElementById("inpFatherName").value = sh.fatherName || "";
+      document.getElementById("inpMobile").value = sh.mobile || "";
+      document.getElementById("inpSchoolName").value = sh.schoolName || "";
       document.getElementById("inpSats").value = sh.satsNumber || "";
       document.getElementById("inpVer").value = MASTER_KEYS[sh.paperVersion] ? sh.paperVersion : "V1-A";
+      syncInspectOcrBadge(sh);
       document.getElementById("inspectModal").classList.add("open");
       renderInspectView(sh);
     }
@@ -1365,7 +1706,6 @@
       document.getElementById("inpBreakdown").innerHTML =
         `<b>Phy:</b> ${sc.physics}/10 &nbsp;|&nbsp; <b>Chem:</b> ${sc.chemistry}/10 &nbsp;|&nbsp; <b>Math:</b> ${sc.mathematics}/20 &nbsp;|&nbsp; <b>Bio:</b> ${sc.biology}/10 &nbsp;|&nbsp; <b>MA:</b> ${sc.mentalAbility}/10 &nbsp;|&nbsp; <b>C/W/U:</b> ${sc.correctCount}/${sc.wrongCount}/${sc.unattemptedCount}`;
 
-      // Render Q1-60 interactive grid
       const grid = document.getElementById("inspectQGrid");
       grid.innerHTML = Array.from({ length: 60 }, (_, i) => {
         const a = tempAnswers[i] || "-";
@@ -1384,13 +1724,11 @@
         </div>`;
       }).join("");
 
-      // Draw aligned image + live overlays on inspectCanvas
       const ic = document.getElementById("inspectCanvas");
       const ictx = ic.getContext("2d");
       const bg = new Image();
       bg.onload = () => {
         ictx.drawImage(bg, 0, 0, CW, CH);
-        // Highlight detected SATS
         for (let col = 0; col < 9; col++) {
           const d = parseInt(sats[col], 10);
           if (!isNaN(d) && d >= 0 && d <= 9) {
@@ -1398,7 +1736,6 @@
             strokeRing(ictx, b.x, b.y, b.r + 3, "#2563eb", 3.5);
           }
         }
-        // Highlight Version & Set
         const m = ver.match(/^V([1-5])-([A-D])$/);
         if (m) {
           const vb = GEOM.verBubbles[parseInt(m[1], 10) - 1];
@@ -1406,7 +1743,6 @@
           if (vb) strokeRing(ictx, vb.x, vb.y, vb.r + 4, "#2563eb", 4);
           if (sb) strokeRing(ictx, sb.x, sb.y, sb.r + 4, "#2563eb", 4);
         }
-        // Highlight Q1-60
         for (let q = 1; q <= 60; q++) {
           const a = tempAnswers[q - 1];
           const exp = key[q - 1];
@@ -1435,6 +1771,11 @@
       ctx.restore();
     }
 
+    document.getElementById("btnInspectGeminiOcr").addEventListener("click", () => {
+      const sh = SHEETS.find(x => x.id === activeInspectId);
+      if (sh) runGeminiOcrForSheet(sh);
+    });
+
     document.getElementById("inspectQGrid").addEventListener("change", e => {
       const sel = e.target.closest("select[data-qi]");
       if (!sel) return;
@@ -1454,6 +1795,10 @@
     function commitInspect(markConfirmed) {
       const sh = SHEETS.find(x => x.id === activeInspectId);
       if (!sh) return;
+      sh.studentName = document.getElementById("inpStudentName").value.trim().toUpperCase();
+      sh.fatherName = document.getElementById("inpFatherName").value.trim().toUpperCase();
+      sh.mobile = document.getElementById("inpMobile").value.replace(/\D+/g, "").slice(0, 10);
+      sh.schoolName = document.getElementById("inpSchoolName").value.trim().toUpperCase();
       sh.satsNumber = document.getElementById("inpSats").value.trim();
       sh.paperVersion = document.getElementById("inpVer").value;
       sh.verDetectedExact = true;
@@ -1472,7 +1817,7 @@
     });
 
     // =========================================================================
-    // CLOUD UPLOAD TO PGTSE RESULT_API & CSV EXPORT
+    // CLOUD UPLOAD TO PGTSE RESULT_API & CSV EXPORT (WITH CANDIDATE DETAILS)
     // =========================================================================
     async function uploadSingleSheet(id) {
       const sh = SHEETS.find(x => x.id === id);
@@ -1489,6 +1834,10 @@
         const payload = {
           action: "saveOmrResult",
           satsNumber: sh.satsNumber,
+          studentName: sh.studentName || "",
+          fatherName: sh.fatherName || "",
+          mobile: sh.mobile || "",
+          schoolName: sh.schoolName || "",
           paperVersion: sh.paperVersion,
           physics: sh.scores.physics,
           chemistry: sh.scores.chemistry,
@@ -1534,14 +1883,15 @@
     document.getElementById("btnExportCsv").addEventListener("click", () => {
       if (!SHEETS.length) { alert("No evaluated sheets to export."); return; }
       const hdr = [
-        "Sl No", "File Name", "SATS Number", "Paper Version/Set",
-        "Physics (10)", "Chemistry (10)", "Mathematics (20)", "Biology (10)", "Mental Ability (10)",
+        "Sl No", "File Name", "SATS Number", "Student Name", "Father Name", "Mobile Number", "High School Name",
+        "Paper Version/Set", "Physics (10)", "Chemistry (10)", "Mathematics (20)", "Biology (10)", "Mental Ability (10)",
         "Total Marks (60)", "Percentage (%)", "Correct", "Wrong", "Unattempted", "Status", "Answers60"
       ];
       const lines = [hdr.join(",")];
       SHEETS.forEach((s, i) => {
         const row = [
-          i + 1, s.fileName, `="${s.satsNumber}"`, s.paperVersion,
+          i + 1, s.fileName, `="${s.satsNumber}"`, s.studentName || "", s.fatherName || "",
+          s.mobile ? `="${s.mobile}"` : "", s.schoolName || "", s.paperVersion,
           s.scores.physics, s.scores.chemistry, s.scores.mathematics, s.scores.biology, s.scores.mentalAbility,
           s.scores.totalMarks, s.scores.percentage, s.scores.correctCount, s.scores.wrongCount, s.scores.unattemptedCount,
           s.state, s.answers.join("")
@@ -1633,6 +1983,8 @@
     populateVersionDropdowns();
     drawGeneratorPreview();
     renderKeysTable();
+    updateGeminiBadge();
+    checkServerGeminiStatus();
     notifyParentStatus();
   })();
   </script>
