@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AI Handwritten Answer Script Evaluator (Encrypted Apps Script + Red-Pen Marking) — Pragathi P.U. College</title>
+  <title>AI Handwritten Answer Script Evaluator — Pragathi P.U. College, Gurumatkal</title>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
@@ -21,45 +21,107 @@
       --bg: #f4f6fa;
     }
     * { box-sizing: border-box; font-family: "Times New Roman", Times, Georgia, serif; }
-    body { margin: 0; background: var(--bg); color: #111827; font-size: 15px; }
+    html, body {
+      margin: 0; padding: 0; height: 100%; overflow: hidden;
+      background: var(--bg); color: #111827; font-size: 15px;
+    }
+
+    /* Fixed App Shell: Header + Step Nav stay locked; ONLY active workspace content scrolls cleanly */
+    .app-shell {
+      display: flex; flex-direction: column; height: 100vh; width: 100vw; overflow: hidden;
+    }
 
     .hdr {
-      background: var(--navy); color: #fff; padding: 12px 20px;
+      flex-shrink: 0;
+      background: var(--navy); color: #fff; padding: 8px 18px;
       display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
       border-bottom: 3px solid var(--gold);
     }
-    .hdr-left { display: flex; align-items: center; gap: 12px; }
-    .hdr-left img { width: 50px; height: 50px; border-radius: 50%; background: #fff; padding: 2px; }
-    .hdr h1 { margin: 0; font-size: 19px; letter-spacing: 0.3px; }
-    .hdr small { color: #dbeafe; font-size: 12.5px; display: block; }
+    .hdr-left { display: flex; align-items: center; gap: 10px; }
+    .hdr-left img { width: 42px; height: 42px; border-radius: 50%; background: #fff; padding: 2px; }
+    .hdr h1 { margin: 0; font-size: 17.5px; letter-spacing: 0.3px; }
+    .hdr small { color: #dbeafe; font-size: 12px; display: block; }
 
-    .wrap { max-width: 1420px; margin: 0 auto; padding: 14px 18px 32px; }
+    /* Step Switcher Bar (Locked) */
+    .step-nav {
+      flex-shrink: 0;
+      background: #fff; border-bottom: 2px solid var(--navy);
+      padding: 6px 18px 0; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    }
+    .step-tabs { display: flex; gap: 6px; }
+    .step-tab {
+      border: 1.5px solid var(--line); border-bottom: none; background: #eef2f7; color: #334155;
+      padding: 7px 16px; font-size: 14.5px; font-weight: bold; cursor: pointer;
+      border-radius: 7px 7px 0 0; display: inline-flex; align-items: center; gap: 7px;
+    }
+    .step-tab.active {
+      background: var(--navy); color: #fff; border-color: var(--navy);
+    }
+    .step-tab .pill-cnt {
+      background: rgba(255,255,255,0.22); padding: 1px 7px; border-radius: 10px; font-size: 12px;
+    }
+    .step-tab:not(.active) .pill-cnt {
+      background: #cbd5e1; color: #0f172a;
+    }
+
+    /* VIEW 1: SETUP PAGE (scrolls cleanly if screen is small, separate from student evaluation) */
+    #view-setup {
+      flex: 1; min-height: 0; overflow-y: auto; padding: 12px 18px 20px;
+    }
+    .setup-inner { max-width: 1380px; margin: 0 auto; }
+
+    /* VIEW 2: EVALUATION WORKSPACE (ZERO OUTER SCROLL — SCROLL ONLY STUDENT LIST!) */
+    #view-eval {
+      display: none; flex: 1; min-height: 0; overflow: hidden;
+      padding: 10px 18px 12px; flex-direction: column; gap: 8px;
+    }
+    #view-eval.active { display: flex; }
+
+    .eval-top-fixed {
+      flex-shrink: 0; display: flex; flex-direction: column; gap: 8px;
+    }
+    .eval-summary-strip {
+      background: #eff6ff; border: 1.5px solid #93c5fd; border-radius: 7px;
+      padding: 7px 12px; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+      font-size: 13.5px;
+    }
+    .eval-controls-card {
+      background: #fff; border: 1px solid var(--line); border-radius: 7px;
+      padding: 9px 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    }
+    .eval-table-card {
+      flex: 1; min-height: 0; display: flex; flex-direction: column;
+      background: #fff; border: 1px solid var(--line); border-radius: 7px;
+      padding: 9px 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.04); overflow: hidden;
+    }
+    .eval-table-scroll {
+      flex: 1; min-height: 0; overflow: auto; border: 1px solid var(--line); border-radius: 6px;
+    }
+
     .card {
       background: #fff; border: 1px solid var(--line); border-radius: 8px;
-      padding: 14px 16px; margin-bottom: 14px; box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+      padding: 12px 15px; margin-bottom: 11px; box-shadow: 0 1px 4px rgba(0,0,0,0.04);
     }
-    .card h3 { margin: 0 0 10px 0; color: var(--navy); font-size: 17px; }
+    .card h3 { margin: 0 0 8px 0; color: var(--navy); font-size: 16.5px; }
     .ai-bar {
       background: #eff6ff; border: 1.5px solid #93c5fd; border-radius: 8px;
-      padding: 11px 14px; margin-bottom: 14px;
-      display: flex; flex-direction: column; gap: 9px;
+      padding: 9px 13px; margin-bottom: 11px; display: flex; flex-direction: column; gap: 7px;
     }
-    .row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
-    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
-    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 12px; }
-    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; }
+    .row { display: flex; gap: 9px; align-items: center; flex-wrap: wrap; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; }
 
     label.flbl { display: block; font-size: 12.5px; font-weight: bold; color: var(--navy); margin-bottom: 3px; }
     input[type="text"], input[type="password"], input[type="number"], input[type="search"], select, textarea {
-      width: 100%; padding: 7px 10px; border: 1.5px solid #94a3b8; border-radius: 5px;
+      width: 100%; padding: 6px 9px; border: 1.5px solid #94a3b8; border-radius: 5px;
       font-size: 14px; background: #fff; color: #111;
     }
-    textarea { resize: vertical; line-height: 1.4; }
+    textarea { resize: vertical; line-height: 1.38; }
 
     .btn {
       border: 1.5px solid var(--navy); background: #fff; color: var(--navy);
-      padding: 7px 14px; font-size: 14px; font-weight: bold; border-radius: 5px;
-      cursor: pointer; display: inline-flex; align-items: center; gap: 6px; text-decoration: none;
+      padding: 6px 13px; font-size: 13.5px; font-weight: bold; border-radius: 5px;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 5px; text-decoration: none;
     }
     .btn:hover { background: #eef2ff; }
     .btn-primary { background: var(--navy); color: #fff; }
@@ -73,37 +135,40 @@
     .btn-danger { border-color: var(--redpen); color: var(--redpen); background: #fff; }
     .btn-danger:hover { background: #fef2f2; }
     .btn-sm { padding: 4px 9px; font-size: 12.5px; }
+    .btn-lg { padding: 9px 22px; font-size: 15.5px; }
     .btn:disabled { opacity: 0.52; cursor: not-allowed; }
 
     .drop-box {
       border: 2px dashed var(--navy); background: #f8fbff; border-radius: 8px;
-      padding: 14px; text-align: center; cursor: pointer; transition: 0.15s;
-      display: flex; flex-direction: column; justify-content: center; min-height: 120px;
+      padding: 12px; text-align: center; cursor: pointer; transition: 0.15s;
+      display: flex; flex-direction: column; justify-content: center; min-height: 94px;
     }
     .drop-box:hover, .drop-box.drag { background: #e0edff; }
     .drop-box.loaded { border-style: solid; border-color: var(--green); background: #f0fdf4; }
-    .drop-box .dt { font-size: 15.5px; font-weight: bold; color: var(--navy); }
-    .drop-box .ds { font-size: 12.5px; color: #475569; margin-top: 4px; }
-    .drop-box .df { font-size: 12.5px; font-weight: bold; color: var(--green); margin-top: 6px; }
+    .drop-box .dt { font-size: 15px; font-weight: bold; color: var(--navy); }
+    .drop-box .ds { font-size: 12.5px; color: #475569; margin-top: 3px; }
+    .drop-box .df { font-size: 12.5px; font-weight: bold; color: var(--green); margin-top: 4px; }
 
-    .kpi-row {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-      gap: 10px; margin-bottom: 14px;
+    /* Compact Inline Drop Strip for Student Scripts in Step 2 */
+    .stu-drop-inline {
+      border: 2px dashed var(--maroon); background: #fff9fa; border-radius: 6px;
+      padding: 7px 14px; cursor: pointer; display: flex; align-items: center; gap: 10px;
+      transition: 0.15s;
     }
-    .kpi {
-      background: #fff; border: 1px solid var(--line); border-top: 4px solid var(--navy);
-      border-radius: 6px; padding: 10px 12px;
+    .stu-drop-inline:hover, .stu-drop-inline.drag { background: #ffe4e6; }
+    .stu-drop-inline.loaded { border-style: solid; border-color: var(--green); background: #f0fdf4; }
+
+    .kpi-inline {
+      display: flex; gap: 8px; flex-wrap: wrap; align-items: center;
     }
-    .kpi.green { border-top-color: var(--green); }
-    .kpi.maroon { border-top-color: var(--maroon); }
-    .kpi.blue { border-top-color: var(--blue); }
-    .kpi.amber { border-top-color: var(--amber); }
-    .kpi small { display: block; font-size: 11.5px; color: #475569; font-weight: bold; text-transform: uppercase; }
-    .kpi b { font-size: 22px; color: var(--navy); display: block; margin-top: 2px; }
-    .kpi.green b { color: var(--green); }
-    .kpi.maroon b { color: var(--maroon); }
-    .kpi.blue b { color: var(--blue); }
-    .kpi.amber b { color: var(--amber); }
+    .kpi-chip {
+      background: #f8fafc; border: 1px solid var(--line); border-left: 4px solid var(--navy);
+      border-radius: 5px; padding: 4px 10px; font-size: 12.5px; font-weight: bold;
+    }
+    .kpi-chip.green { border-left-color: var(--green); color: var(--green); }
+    .kpi-chip.maroon { border-left-color: var(--maroon); color: var(--maroon); }
+    .kpi-chip.blue { border-left-color: var(--blue); color: var(--blue); }
+    .kpi-chip.amber { border-left-color: var(--amber); color: var(--amber); }
 
     .badge {
       display: inline-block; padding: 2px 8px; border-radius: 12px;
@@ -116,15 +181,14 @@
     .b-err { background: #fee2e2; color: #991b1b; border-color: #fca5a5; }
     .b-extra { background: #f3e8ff; color: #6b21a8; border-color: #d8b4fe; }
 
-    .progress-bar { height: 10px; background: #e2e8f0; border-radius: 6px; overflow: hidden; margin-top: 8px; }
+    .progress-bar { height: 7px; background: #e2e8f0; border-radius: 6px; overflow: hidden; margin-top: 6px; }
     .progress-bar > div { height: 100%; background: var(--green); width: 0%; transition: width 0.25s; }
 
     table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
     th, td { border: 1px solid #94a3b8; padding: 6px 8px; text-align: left; vertical-align: middle; }
-    th { background: #e8eef7; color: var(--navy); font-weight: bold; position: sticky; top: 0; z-index: 2; }
+    th { background: #e8eef7; color: var(--navy); font-weight: bold; position: sticky; top: 0; z-index: 3; }
     td.c, th.c { text-align: center; }
     tr:nth-child(even) td { background: #f8fafc; }
-    .scroll { overflow: auto; max-height: 58vh; border: 1px solid var(--line); border-radius: 6px; }
 
     .modal-bg {
       position: fixed; inset: 0; background: rgba(15,23,42,0.75);
@@ -161,233 +225,268 @@
     .q-table-wrap input, .q-table-wrap select { padding: 3px 5px; font-size: 12.5px; }
 
     .sec-rule-row {
-      display: grid; grid-template-columns: 1.4fr 1fr 1fr auto; gap: 8px; align-items: center; margin-bottom: 6px;
+      display: grid; grid-template-columns: 1.45fr 1fr 1fr auto; gap: 8px; align-items: center; margin-bottom: 5px;
     }
   </style>
 </head>
 <body>
-  <div class="hdr">
-    <div class="hdr-left">
-      <img id="hdrLogo" alt="Pragathi P.U. College Crest" />
-      <div>
-        <h1>PRAGATHI P.U. COLLEGE, GURUMATKAL (KY0434)</h1>
-        <small>AI Handwritten Answer Script Evaluator · Authentic Teacher Red-Pen Marking &amp; Encrypted Apps Script API Vault</small>
-      </div>
-    </div>
-    <div class="row">
-      <span id="mdbBadge" class="badge b-wait">Master DB: Loading…</span>
-      <a class="btn btn-sm" style="background:rgba(255,255,255,0.14);color:#fff;border-color:rgba(255,255,255,0.35);" href="script-result.html" target="_blank" rel="noopener">📄 Student Script Portal</a>
-    </div>
-  </div>
-
-  <div class="wrap">
-    <!-- =================================================================
-         1. APPS SCRIPT BACKEND (DRIVE + RESULTS) & GEMINI API BAR
-         ================================================================= -->
-    <div class="ai-bar">
-      <div class="row" style="justify-content:space-between;">
-        <div class="row" style="gap:8px;">
-          <strong style="color:var(--navy);">🤖 Gemini API Mode:</strong>
-          <select id="apiModeSel" style="width:265px;font-weight:bold;">
-            <option value="APPS_SCRIPT">🔒 Apps Script Encrypted Vault (Recommended)</option>
-            <option value="DIRECT">🔑 Direct Browser API Key (Local)</option>
-          </select>
-          <select id="geminiModelSel" style="width:255px;font-weight:bold;">
-            <option value="gemini-3.8-flash">gemini-3.8-flash (Recommended · Free Tier)</option>
-            <option value="gemini-4-hydrogen">gemini-4-hydrogen (Latest Gemini 4 Fast)</option>
-            <option value="gemini-4-neon">gemini-4-neon (Gemini 4 Frontier Fast)</option>
-            <option value="gemini-4-carbon">gemini-4-carbon (Strongest Reasoning)</option>
-            <option value="gemini-3.6-flash">gemini-3.6-flash (Balanced Flash)</option>
-            <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite (Fastest Lite)</option>
-          </select>
-          <span id="apiBadge" class="badge b-rev">Checking…</span>
-        </div>
-        <div class="row" style="gap:10px;">
-          <label style="display:inline-flex;align-items:center;gap:4px;font-size:12.5px;font-weight:bold;cursor:pointer;color:var(--green);" title="Automatically generates and saves the red-pen evaluated PDF into Google Drive right after each script finishes grading">
-            <input type="checkbox" id="chkAutoSaveDrive" checked /> Auto-save PDF to Drive after evaluation
-          </label>
-          <label style="display:inline-flex;align-items:center;gap:4px;font-size:12.5px;font-weight:bold;cursor:pointer;" title="If unchecked, evaluated PDF has ONLY the student's red-pen marked pages (like sample)">
-            <input type="checkbox" id="chkAppendSummaryPage" /> Append summary page
-          </label>
-          <label style="display:inline-flex;align-items:center;gap:4px;font-size:12.5px;font-weight:bold;cursor:pointer;">
-            <input type="checkbox" id="chkShowMarksStudent" checked /> Show marks in Results
-          </label>
+  <div class="app-shell">
+    <!-- LOCKED HEADER -->
+    <div class="hdr">
+      <div class="hdr-left">
+        <img id="hdrLogo" alt="Pragathi P.U. College Crest" />
+        <div>
+          <h1>PRAGATHI P.U. COLLEGE, GURUMATKAL (KY0434)</h1>
+          <small>AI Handwritten Answer Script Evaluator · Authentic Teacher Red-Pen Marking &amp; Encrypted Apps Script Vault</small>
         </div>
       </div>
+      <div class="row">
+        <span id="apiBadge" class="badge b-rev">Checking…</span>
+        <span id="mdbBadge" class="badge b-wait">Master DB: Loading…</span>
+        <a class="btn btn-sm" style="background:rgba(255,255,255,0.14);color:#fff;border-color:rgba(255,255,255,0.35);" href="script-result.html" target="_blank" rel="noopener">📄 Student Script Portal</a>
+      </div>
+    </div>
 
-      <!-- Always-visible Connected Apps Script URL (Drive Storage + Live Results + Encrypted Vault) -->
-      <div class="row" style="gap:8px;padding-top:6px;border-top:1px dashed #93c5fd;">
-        <strong style="color:var(--navy);font-size:13px;">☁️ Apps Script URL:</strong>
-        <input type="text" id="cloudUrlInp" value="https://script.google.com/macros/s/AKfycbzN7g5-qOP-ElMsfdQixSuGja-ysx3GFZo32OBjEhA3sc478sGh4zttjlXbuZaalZzDGA/exec" placeholder="Deployed ScriptEvaluator Apps Script /exec URL" style="flex:1;min-width:260px;font-size:12.5px;" />
-        <div id="appsScriptBar" class="row" style="gap:6px;">
-          <input type="password" id="vaultPassInp" placeholder="Admin Vault Passphrase" style="width:175px;" />
-          <button type="button" class="btn btn-green btn-sm" id="btnUnlockVault">🔓 Unlock Vault</button>
-          <button type="button" class="btn btn-blue btn-sm" id="btnOpenVaultModal">🔐 Encrypt Key in Apps Script</button>
-        </div>
-        <div id="directKeyBar" class="row" style="display:none;gap:6px;">
-          <input type="password" id="geminiKeyInp" placeholder="Paste Google AI Studio Gemini API Key" style="width:260px;" />
-          <button type="button" class="btn btn-sm" id="btnEyeKey" title="Show/Hide Key">👁</button>
-          <button type="button" class="btn btn-blue btn-sm" id="btnSaveDirectKey">💾 Save Key</button>
-        </div>
+    <!-- LOCKED 2-STEP NAVIGATION BAR -->
+    <div class="step-nav">
+      <div class="step-tabs">
+        <button type="button" class="step-tab active" id="tabBtnSetup">⚙️ 1. Exam Details &amp; Reference Papers</button>
+        <button type="button" class="step-tab" id="tabBtnEval">✍️ 2. Student Script Evaluation <span class="pill-cnt" id="tabScriptCnt">0</span></button>
+      </div>
+      <div class="row" style="padding-bottom:5px;gap:10px;">
+        <label style="display:inline-flex;align-items:center;gap:4px;font-size:12.5px;font-weight:bold;cursor:pointer;color:var(--green);">
+          <input type="checkbox" id="chkAutoSaveDrive" checked /> Auto-save PDF to Drive
+        </label>
+        <label style="display:inline-flex;align-items:center;gap:4px;font-size:12.5px;font-weight:bold;cursor:pointer;">
+          <input type="checkbox" id="chkAppendSummaryPage" /> Append summary page
+        </label>
+        <label style="display:inline-flex;align-items:center;gap:4px;font-size:12.5px;font-weight:bold;cursor:pointer;">
+          <input type="checkbox" id="chkShowMarksStudent" checked /> Show marks in Results
+        </label>
       </div>
     </div>
 
     <!-- =================================================================
-         2. EXAM SETUP & MARKING BLUEPRINT
+         PAGE 1: EXAM DETAILS, BLUEPRINT (PART D SPLIT), QP & ANSWER KEY
          ================================================================= -->
-    <div class="card">
-      <div class="row" style="justify-content:space-between;margin-bottom:8px;">
-        <h3 style="margin:0;">1. Exam Setup &amp; Marking Blueprint</h3>
-        <div class="row">
-          <label style="font-size:13px;font-weight:bold;color:var(--navy);">Preset:</label>
-          <select id="presetSel" style="width:295px;font-weight:bold;">
-            <option value="PUC_BIO_70">Karnataka PUC Science / Biology (70 Marks · Best-of-N)</option>
-            <option value="PUC_MATH_80">Karnataka PUC Mathematics (80 Marks · Best-of-N)</option>
-            <option value="AUTO">Auto-Detect Sections &amp; Choice Rules from Question Paper</option>
-          </select>
-        </div>
-      </div>
-
-      <div class="grid-4" style="margin-bottom:10px;">
-        <div>
-          <label class="flbl">Exam Name</label>
-          <input type="text" id="examNameInp" value="II PUC MODEL TEST - 1" />
-        </div>
-        <div>
-          <label class="flbl">Subject</label>
-          <input type="text" id="subjectInp" value="BIOLOGY" />
-        </div>
-        <div>
-          <label class="flbl">Class</label>
-          <select id="classInp">
-            <option value="II PUC">II PUC</option>
-            <option value="I PUC">I PUC</option>
-          </select>
-        </div>
-        <div>
-          <label class="flbl">Maximum Marks</label>
-          <input type="number" id="maxMarksInp" value="70" min="10" max="200" />
-        </div>
-      </div>
-
-      <div class="grid-2">
-        <div>
-          <div class="row" style="justify-content:space-between;margin-bottom:4px;">
-            <label class="flbl" style="margin:0;">Section Best-of-N Counting Rules (Auto-Enforced)</label>
-            <button type="button" class="btn btn-sm" id="btnAddSecRule">➕ Add Section</button>
+    <div id="view-setup">
+      <div class="setup-inner">
+        <!-- API & Encrypted Vault Bar -->
+        <div class="ai-bar">
+          <div class="row" style="gap:8px;justify-content:space-between;">
+            <div class="row" style="gap:8px;">
+              <strong style="color:var(--navy);">🤖 Gemini API Mode:</strong>
+              <select id="apiModeSel" style="width:265px;font-weight:bold;">
+                <option value="APPS_SCRIPT">🔒 Apps Script Encrypted Vault (Recommended)</option>
+                <option value="DIRECT">🔑 Direct Browser API Key (Local)</option>
+              </select>
+              <select id="geminiModelSel" style="width:255px;font-weight:bold;">
+                <option value="gemini-3.8-flash">gemini-3.8-flash (Recommended · Free Tier)</option>
+                <option value="gemini-4-hydrogen">gemini-4-hydrogen (Latest Gemini 4 Fast)</option>
+                <option value="gemini-4-neon">gemini-4-neon (Gemini 4 Frontier Fast)</option>
+                <option value="gemini-4-carbon">gemini-4-carbon (Strongest Reasoning)</option>
+                <option value="gemini-3.6-flash">gemini-3.6-flash (Balanced Flash)</option>
+                <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite (Fastest Lite)</option>
+              </select>
+            </div>
+            <div class="row" style="gap:6px;">
+              <label style="font-size:12.5px;font-weight:bold;color:var(--navy);">Delay (sec):</label>
+              <input type="number" id="delaySecInp" value="2.5" step="0.5" min="0.5" max="15" style="width:64px;" />
+              <label style="font-size:12.5px;font-weight:bold;color:var(--navy);">Max Pages/PDF:</label>
+              <input type="number" id="maxPagesInp" value="16" min="1" max="32" style="width:62px;" />
+            </div>
           </div>
-          <div id="secRulesBox" style="background:#f8fafc;border:1px solid var(--line);border-radius:6px;padding:8px;"></div>
-          <small style="color:#475569;">Gemini grades ALL attempted questions; the software counts only the highest-scoring N answers per section and displays clean fractions (`1½`, `9½`, `66½/70`).</small>
+
+          <div class="row" style="gap:8px;padding-top:6px;border-top:1px dashed #93c5fd;">
+            <strong style="color:var(--navy);font-size:13px;">☁️ Apps Script URL:</strong>
+            <input type="text" id="cloudUrlInp" value="https://script.google.com/macros/s/AKfycbzN7g5-qOP-ElMsfdQixSuGja-ysx3GFZo32OBjEhA3sc478sGh4zttjlXbuZaalZzDGA/exec" placeholder="Deployed ScriptEvaluator Apps Script /exec URL" style="flex:1;min-width:250px;font-size:12.5px;" />
+            <div id="appsScriptBar" class="row" style="gap:6px;">
+              <input type="password" id="vaultPassInp" placeholder="Admin Vault Passphrase" style="width:170px;" />
+              <button type="button" class="btn btn-green btn-sm" id="btnUnlockVault">🔓 Unlock Vault</button>
+              <button type="button" class="btn btn-blue btn-sm" id="btnOpenVaultModal">🔐 Encrypt Key in Apps Script</button>
+            </div>
+            <div id="directKeyBar" class="row" style="display:none;gap:6px;">
+              <input type="password" id="geminiKeyInp" placeholder="Paste Google AI Studio Gemini API Key" style="width:260px;" />
+              <button type="button" class="btn btn-sm" id="btnEyeKey" title="Show/Hide Key">👁</button>
+              <button type="button" class="btn btn-blue btn-sm" id="btnSaveDirectKey">💾 Save Key</button>
+            </div>
+          </div>
         </div>
-        <div>
-          <label class="flbl">Strict Evaluation &amp; Diagram Instructions (Sent to Gemini)</label>
-          <textarea id="rubricInp" rows="5">1. Evaluate strictly against the uploaded Model Answer Key and NCERT wording.
-2. Grade ALL attempted questions in every section (including extra attempted questions); tag each question with its exact section name ("Part - A", "Part - B", "Part - C", "Part - D") and page number.
+
+        <!-- Exam Setup & Split Part-D Blueprint -->
+        <div class="card">
+          <div class="row" style="justify-content:space-between;margin-bottom:8px;">
+            <h3 style="margin:0;">1. Exam Metadata &amp; Marking Blueprint</h3>
+            <div class="row">
+              <label style="font-size:13px;font-weight:bold;color:var(--navy);">Preset:</label>
+              <select id="presetSel" style="width:320px;font-weight:bold;">
+                <option value="PUC_BIO_70">Karnataka PUC Science / Biology (70M · Part D-I &amp; D-II Split)</option>
+                <option value="PUC_MATH_80">Karnataka PUC Mathematics (80 Marks · Best-of-N)</option>
+                <option value="AUTO">Auto-Detect Sections &amp; Choice Rules from Question Paper</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid-4" style="margin-bottom:10px;">
+            <div>
+              <label class="flbl">Exam Name</label>
+              <input type="text" id="examNameInp" value="II PUC MODEL TEST - 1" />
+            </div>
+            <div>
+              <label class="flbl">Subject</label>
+              <input type="text" id="subjectInp" value="BIOLOGY" />
+            </div>
+            <div>
+              <label class="flbl">Class</label>
+              <select id="classInp">
+                <option value="II PUC">II PUC</option>
+                <option value="I PUC">I PUC</option>
+              </select>
+            </div>
+            <div>
+              <label class="flbl">Maximum Marks</label>
+              <input type="number" id="maxMarksInp" value="70" min="10" max="200" />
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div>
+              <div class="row" style="justify-content:space-between;margin-bottom:4px;">
+                <div class="row" style="gap:8px;">
+                  <label class="flbl" style="margin:0;">Section Best-of-N Counting Rules (Auto-Enforced)</label>
+                  <span id="bpTotalBadge" class="badge b-ok">Total: 70 / 70</span>
+                </div>
+                <button type="button" class="btn btn-sm" id="btnAddSecRule">➕ Add Section</button>
+              </div>
+              <div id="secRulesBox" style="background:#f8fafc;border:1px solid var(--line);border-radius:6px;padding:8px;"></div>
+              <small style="color:#475569;">Gemini grades ALL attempted questions; the software counts only the highest-scoring N answers per section and displays clean fractions (<b>1½</b>, <b>9½</b>, <b>66½/70</b>).</small>
+            </div>
+            <div>
+              <label class="flbl">Strict Evaluation &amp; Diagram Instructions (Sent to Gemini)</label>
+              <textarea id="rubricInp" rows="8">1. Evaluate strictly against the uploaded Model Answer Key and NCERT wording.
+2. Grade ALL attempted questions in every section (including extra attempted questions); tag each question with its exact section name ("Part - A", "Part - B", "Part - C", "Part - D - I", "Part - D - II") and page number.
 3. Award step marks / keyword marks (0.5 increments allowed) strictly per the Answer Key.
 4. For EVERY correct written point/line/answer/diagram label, output exact inline mark coordinates so red underlines and ✓ checkmarks (or ✕ crosses for wrong items) are drawn directly on the student's script just like a human board examiner.
 5. For DIAGRAMS: evaluate rigorously — award 0.5 marks per correct internal structure and accurate label; place ✓ on correct labels and ✕ on wrong labels.
 6. Extract Student Name, Father's Name, and 9-Digit SATS Number written on Page 1 (handle English or Kannada handwriting, transliterating to English UPPERCASE).</textarea>
+            </div>
+          </div>
+        </div>
+
+        <!-- Reference Paper Uploads (QP & Answer Key) -->
+        <div class="card" style="margin-bottom:0;">
+          <div class="row" style="justify-content:space-between;margin-bottom:8px;">
+            <h3 style="margin:0;">2. Attach Question Paper &amp; Model Answer Key</h3>
+            <span id="setupStatusMsg" style="font-size:13px;font-weight:bold;color:var(--navy);">Upload both reference PDFs, then proceed to Student Script Evaluation.</span>
+          </div>
+          <div class="grid-2">
+            <div class="drop-box" id="qpDrop">
+              <div class="dt">📄 Question Paper (PDF / Images)</div>
+              <div class="ds">Click or drag &amp; drop Question Paper PDF</div>
+              <div class="df" id="qpInfo">Not uploaded yet</div>
+              <input type="file" id="qpFile" accept="application/pdf,image/png,image/jpeg" multiple hidden />
+            </div>
+            <div class="drop-box" id="akDrop">
+              <div class="dt">🔑 Model Answer Key (PDF / Images)</div>
+              <div class="ds">Click or drag &amp; drop Model Answer Key PDF</div>
+              <div class="df" id="akInfo">Not uploaded yet</div>
+              <input type="file" id="akFile" accept="application/pdf,image/png,image/jpeg" multiple hidden />
+            </div>
+          </div>
+          <div class="row" style="justify-content:flex-end;margin-top:12px;">
+            <button type="button" class="btn btn-green btn-lg" id="btnProceedEval">Next: Proceed to Student Script Evaluation →</button>
+          </div>
         </div>
       </div>
     </div>
 
     <!-- =================================================================
-         3. UPLOAD QUESTION PAPER, MODEL ANSWER KEY & STUDENT SCRIPTS
+         PAGE 2: DEDICATED STUDENT SCRIPT EVALUATION (SCROLL ONLY STUDENTS!)
          ================================================================= -->
-    <div class="card">
-      <h3>2. Attach Question Paper, Model Answer Key &amp; Student Answer Script PDFs</h3>
-      <div class="grid-3">
-        <div class="drop-box" id="qpDrop">
-          <div class="dt">📄 Question Paper (PDF / Images)</div>
-          <div class="ds">Click or drag &amp; drop Question Paper PDF</div>
-          <div class="df" id="qpInfo">Not uploaded yet</div>
-          <input type="file" id="qpFile" accept="application/pdf,image/png,image/jpeg" multiple hidden />
+    <div id="view-eval">
+      <div class="eval-top-fixed">
+        <!-- Active Exam Context Strip -->
+        <div class="eval-summary-strip">
+          <div class="row" style="gap:10px;">
+            <strong id="evSummaryExam" style="color:var(--navy);font-size:15px;">II PUC MODEL TEST - 1 · BIOLOGY (70M)</strong>
+            <span id="evSummaryBp" style="color:#334155;font-size:12.5px;font-weight:bold;"></span>
+            <span id="evQpBadge" class="badge b-rev">QP: Missing</span>
+            <span id="evAkBadge" class="badge b-rev">Answer Key: Missing</span>
+          </div>
+          <button type="button" class="btn btn-sm" id="btnBackToSetup">← Edit Exam Details / Papers</button>
         </div>
 
-        <div class="drop-box" id="akDrop">
-          <div class="dt">🔑 Model Answer Key (PDF / Images)</div>
-          <div class="ds">Click or drag &amp; drop Model Answer Key PDF</div>
-          <div class="df" id="akInfo">Not uploaded yet</div>
-          <input type="file" id="akFile" accept="application/pdf,image/png,image/jpeg" multiple hidden />
-        </div>
+        <!-- Locked Upload + Evaluation Action Controls -->
+        <div class="eval-controls-card">
+          <div class="row" style="justify-content:space-between;gap:8px;">
+            <div class="row" style="gap:8px;">
+              <div class="stu-drop-inline" id="scriptsDrop">
+                <span style="font-size:15px;font-weight:bold;color:var(--maroon);">✍️ Add Student Script PDFs</span>
+                <span id="scriptsInfo" style="font-size:12.5px;font-weight:bold;color:#475569;">(1 PDF = 1 student · Click or drop)</span>
+                <input type="file" id="scriptsFiles" accept="application/pdf" multiple hidden />
+              </div>
+              <button type="button" class="btn btn-green" id="btnStartEval">🚀 Evaluate All Pending</button>
+              <button type="button" class="btn btn-danger btn-sm" id="btnStopEval" style="display:none;">⏹ Stop</button>
+            </div>
+            <div class="row" style="gap:6px;">
+              <button type="button" class="btn btn-maroon btn-sm" id="btnZipPdfs">📦 Download PDFs (ZIP)</button>
+              <button type="button" class="btn btn-primary btn-sm" id="btnPrintResult">🖨️ Print Topper Sheet</button>
+              <button type="button" class="btn btn-sm" id="btnExportXlsx">📊 Excel</button>
+              <button type="button" class="btn btn-blue btn-sm" id="btnPublishCloud">🚀 Publish Result Sheet &amp; View Buttons</button>
+            </div>
+          </div>
 
-        <div class="drop-box" id="scriptsDrop" style="border-color:var(--maroon);background:#fff9fa;">
-          <div class="dt" style="color:var(--maroon);">✍️ Student Answer Scripts (Bulk PDFs)</div>
-          <div class="ds">Select multiple PDFs (1 PDF = 1 student's complete script)</div>
-          <div class="df" id="scriptsInfo" style="color:var(--maroon);">0 student scripts queued</div>
-          <input type="file" id="scriptsFiles" accept="application/pdf" multiple hidden />
-        </div>
-      </div>
-
-      <div class="row" style="justify-content:space-between;margin-top:12px;">
-        <div class="row">
-          <button type="button" class="btn btn-green" id="btnStartEval">🚀 Evaluate All Pending Scripts with Gemini</button>
-          <button type="button" class="btn btn-danger btn-sm" id="btnStopEval" style="display:none;">⏹ Stop Batch</button>
-          <label style="font-size:13px;font-weight:bold;color:var(--navy);margin-left:6px;">Delay (sec):</label>
-          <input type="number" id="delaySecInp" value="2.5" step="0.5" min="0.5" max="15" style="width:68px;" />
-          <label style="font-size:13px;font-weight:bold;color:var(--navy);">Max Pages/PDF:</label>
-          <input type="number" id="maxPagesInp" value="16" min="1" max="32" style="width:64px;" />
-        </div>
-        <div class="row">
-          <button type="button" class="btn btn-maroon" id="btnZipPdfs">📦 Download Evaluated PDFs (ZIP)</button>
-          <button type="button" class="btn btn-primary" id="btnPrintResult">🖨️ Print Topper Result Sheet (A4)</button>
-          <button type="button" class="btn" id="btnExportXlsx">📊 Export Excel (.xlsx)</button>
-          <button type="button" class="btn btn-blue" id="btnPublishCloud">🚀 Publish Result Sheet &amp; View Buttons</button>
-        </div>
-      </div>
-
-      <div id="statusBar" style="margin-top:9px;font-weight:bold;font-size:13.5px;color:var(--navy);">
-        Configure your Encrypted Apps Script Vault (or Browser Key), then attach Question Paper, Answer Key, and Student PDFs.
-      </div>
-      <div class="progress-bar"><div id="progBar"></div></div>
-      <div id="publishBanner" style="display:none;margin-top:10px;padding:9px 12px;background:#dcfce7;border:1.5px solid #4ade80;border-radius:6px;color:#14532d;font-weight:bold;font-size:13.5px;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;"></div>
-    </div>
-
-    <!-- =================================================================
-         4. KPI SUMMARY & EVALUATED SCRIPTS TABLE
-         ================================================================= -->
-    <div class="kpi-row">
-      <div class="kpi"><small>Queued Scripts</small><b id="kpiTotal">0</b></div>
-      <div class="kpi green"><small>Evaluated</small><b id="kpiDone">0</b></div>
-      <div class="kpi maroon"><small>Highest Score</small><b id="kpiTop">--</b></div>
-      <div class="kpi blue"><small>Class Average</small><b id="kpiAvg">--</b></div>
-      <div class="kpi amber"><small>Pending / Errors</small><b id="kpiPending">0</b></div>
-    </div>
-
-    <div class="card">
-      <div class="row" style="justify-content:space-between;margin-bottom:8px;">
-        <input type="search" id="tblSearch" placeholder="🔍 Search SATS No., Student Name, Father's Name, Filename…" style="max-width:440px;" />
-        <div class="row">
-          <select id="tblSort" style="width:210px;font-weight:bold;">
-            <option value="marks_desc">Sort: Topper → Lowest</option>
-            <option value="marks_asc">Sort: Lowest → Highest</option>
-            <option value="name_asc">Sort: Student Name (A–Z)</option>
-            <option value="order">Sort: Upload Order</option>
-          </select>
-          <button type="button" class="btn btn-danger btn-sm" id="btnDelSelected">🗑️ Remove Selected</button>
+          <div class="row" style="justify-content:space-between;margin-top:6px;">
+            <div id="statusBar" style="font-weight:bold;font-size:13px;color:var(--navy);">Ready — upload student answer script PDFs above and click Evaluate All Pending.</div>
+            <div class="kpi-inline">
+              <span class="kpi-chip">Queued: <span id="kpiTotal">0</span></span>
+              <span class="kpi-chip green">Graded: <span id="kpiDone">0</span></span>
+              <span class="kpi-chip maroon">Top: <span id="kpiTop">--</span></span>
+              <span class="kpi-chip blue">Avg: <span id="kpiAvg">--</span></span>
+              <span class="kpi-chip amber">Pending: <span id="kpiPending">0</span></span>
+            </div>
+          </div>
+          <div class="progress-bar"><div id="progBar"></div></div>
+          <div id="publishBanner" style="display:none;margin-top:7px;padding:7px 10px;background:#dcfce7;border:1.5px solid #4ade80;border-radius:6px;color:#14532d;font-weight:bold;font-size:13px;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;"></div>
         </div>
       </div>
 
-      <div class="scroll">
-        <table>
-          <thead>
-            <tr>
-              <th class="c" style="width:32px;"><input type="checkbox" id="chkAll" /></th>
-              <th class="c" style="width:44px;">Rank</th>
-              <th style="width:120px;">SATS No.</th>
-              <th>Student &amp; Father Name</th>
-              <th>Script PDF (Pages)</th>
-              <th class="c">Section Breakdown</th>
-              <th class="c" style="width:94px;">Total</th>
-              <th class="c" style="width:74px;">%</th>
-              <th class="c" style="width:105px;">Status</th>
-              <th class="c" style="width:210px;">Actions</th>
-            </tr>
-          </thead>
-          <tbody id="resTbody">
-            <tr><td colspan="10" class="c" style="padding:24px;color:#64748b;">No student answer scripts uploaded yet.</td></tr>
-          </tbody>
-        </table>
+      <!-- SCROLL ONLY STUDENTS TABLE CARD -->
+      <div class="eval-table-card">
+        <div class="row" style="justify-content:space-between;margin-bottom:7px;flex-shrink:0;">
+          <input type="search" id="tblSearch" placeholder="🔍 Search SATS No., Student Name, Father's Name, Filename…" style="max-width:420px;padding:5px 10px;" />
+          <div class="row" style="gap:8px;">
+            <select id="tblSort" style="width:205px;font-weight:bold;padding:5px 8px;">
+              <option value="marks_desc">Sort: Topper → Lowest</option>
+              <option value="marks_asc">Sort: Lowest → Highest</option>
+              <option value="name_asc">Sort: Student Name (A–Z)</option>
+              <option value="order">Sort: Upload Order</option>
+            </select>
+            <button type="button" class="btn btn-danger btn-sm" id="btnDelSelected">🗑️ Remove Selected</button>
+          </div>
+        </div>
+
+        <div class="eval-table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th class="c" style="width:32px;"><input type="checkbox" id="chkAll" /></th>
+                <th class="c" style="width:44px;">Rank</th>
+                <th style="width:118px;">SATS No.</th>
+                <th>Student &amp; Father Name</th>
+                <th>Script PDF (Pages)</th>
+                <th class="c">Section Breakdown</th>
+                <th class="c" style="width:94px;">Total</th>
+                <th class="c" style="width:72px;">%</th>
+                <th class="c" style="width:104px;">Status</th>
+                <th class="c" style="width:230px;">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="resTbody">
+              <tr><td colspan="10" class="c" style="padding:32px;color:#64748b;">No student answer scripts uploaded yet. Click <b>✍️ Add Student Script PDFs</b> above to begin.</td></tr>
+            </tbody>
+          </table>
+        </div>
       </div>
     </div>
   </div>
@@ -403,7 +502,7 @@
       </div>
       <div style="padding:16px;display:flex;flex-direction:column;gap:10px;">
         <p style="margin:0;font-size:13.5px;color:#334155;line-height:1.45;">
-          Your Gemini API Key will be encrypted inside Google Apps Script using <b>PBKDF2-HMAC-SHA256 + CTR Stream Cipher + Integrity MAC</b> with a server-only random pepper. Only ciphertext (<code>ENC_V2:...</code>) is saved in Script Properties — plaintext is never stored and never sent back to the browser.
+          Your Gemini API Key is encrypted inside Google Apps Script using <b>PBKDF2-HMAC-SHA256 + CTR Stream Cipher + Integrity MAC</b> with a server-only random pepper. Only ciphertext (<code>ENC_V2:...</code>) is saved in Script Properties.
         </p>
         <div>
           <label class="flbl">Apps Script Web App (/exec) URL *</label>
@@ -477,22 +576,10 @@
 
         <div class="pane-right">
           <div class="grid-4" style="gap:6px;">
-            <div>
-              <label class="flbl">SATS Number</label>
-              <input type="text" id="insSats" />
-            </div>
-            <div>
-              <label class="flbl">Student Name</label>
-              <input type="text" id="insName" />
-            </div>
-            <div>
-              <label class="flbl">Father's Name</label>
-              <input type="text" id="insFather" />
-            </div>
-            <div>
-              <label class="flbl">Mobile No.</label>
-              <input type="text" id="insMobile" />
-            </div>
+            <div><label class="flbl">SATS Number</label><input type="text" id="insSats" /></div>
+            <div><label class="flbl">Student Name</label><input type="text" id="insName" /></div>
+            <div><label class="flbl">Father's Name</label><input type="text" id="insFather" /></div>
+            <div><label class="flbl">Mobile No.</label><input type="text" id="insMobile" /></div>
           </div>
 
           <div class="row" style="justify-content:space-between;background:#fef2f2;border:1.5px solid #fca5a5;border-radius:6px;padding:7px 10px;">
@@ -513,7 +600,7 @@
               <thead>
                 <tr>
                   <th style="width:48px;">Q.No</th>
-                  <th style="width:74px;">Section</th>
+                  <th style="width:86px;">Section</th>
                   <th class="c" style="width:42px;">Pg</th>
                   <th class="c" style="width:48px;">Y%</th>
                   <th class="c" style="width:48px;">Max</th>
@@ -572,13 +659,54 @@
     let cachedRefId = "";
     let cachedRefDirty = true;
 
-    // Format numbers with authentic Indian board examiner ½ fractions (e.g. 66.5 -> "66½", 0.5 -> "½")
     function fmtFrac(num) {
       const n = Math.round(Number(num || 0) * 2) / 2;
       if (Math.abs(n - Math.floor(n)) < 0.01) return String(Math.round(n));
       const whole = Math.floor(n);
       return whole === 0 ? "½" : (whole + "½");
     }
+
+    // =========================================================================
+    // 2-STEP PAGE SWITCHER (DETAILS ENTRY PAGE <-> LOCKED EVALUATION PAGE)
+    // =========================================================================
+    function syncEvalSummaryStrip() {
+      const ex = document.getElementById("examNameInp").value.trim() || "Model Test";
+      const sub = document.getElementById("subjectInp").value.trim() || "";
+      const cls = document.getElementById("classInp").value || "";
+      const maxM = document.getElementById("maxMarksInp").value || "70";
+      document.getElementById("evSummaryExam").textContent = `${ex} · ${cls} ${sub} (${maxM}M)`;
+      document.getElementById("evSummaryBp").textContent = SECTION_RULES.length
+        ? SECTION_RULES.map(r => `${r.name}: ${r.maxCount}×${r.marksPerQ}`).join(" | ")
+        : "Blueprint: Auto-Detect";
+
+      const qpB = document.getElementById("evQpBadge");
+      qpB.className = QP_PARTS.length ? "badge b-ok" : "badge b-rev";
+      qpB.textContent = QP_PARTS.length ? `QP: Ready (${QP_PARTS.length})` : "QP: Missing";
+
+      const akB = document.getElementById("evAkBadge");
+      akB.className = AK_PARTS.length ? "badge b-ok" : "badge b-rev";
+      akB.textContent = AK_PARTS.length ? `Answer Key: Ready (${AK_PARTS.length})` : "Answer Key: Missing";
+    }
+
+    function switchView(which) {
+      const isEval = which === "eval";
+      document.getElementById("view-setup").style.display = isEval ? "none" : "block";
+      document.getElementById("view-eval").classList.toggle("active", isEval);
+      document.getElementById("tabBtnSetup").classList.toggle("active", !isEval);
+      document.getElementById("tabBtnEval").classList.toggle("active", isEval);
+      if (isEval) syncEvalSummaryStrip();
+    }
+
+    document.getElementById("tabBtnSetup").onclick = () => switchView("setup");
+    document.getElementById("tabBtnEval").onclick = () => switchView("eval");
+    document.getElementById("btnBackToSetup").onclick = () => switchView("setup");
+    document.getElementById("btnProceedEval").onclick = () => {
+      if (!QP_PARTS.length || !AK_PARTS.length) {
+        const go = confirm("Question Paper or Model Answer Key is not uploaded yet. Proceed to the Evaluation page anyway?");
+        if (!go) return;
+      }
+      switchView("eval");
+    };
 
     // =========================================================================
     // API MODE & ENCRYPTED APPS SCRIPT VAULT CONTROLLER
@@ -609,10 +737,10 @@
           badge.textContent = `🔓 Vault Unlocked (${vaultKeyHint || "Encrypted"})`;
         } else if (vaultConfigured) {
           badge.className = "badge b-run";
-          badge.textContent = `🔒 Key Encrypted (${vaultKeyHint || "Locked"}) — Enter Passphrase`;
+          badge.textContent = `🔒 Key Encrypted (${vaultKeyHint || "Locked"})`;
         } else {
           badge.className = "badge b-rev";
-          badge.textContent = "🔐 Click 'Encrypt / Update Key in Apps Script'";
+          badge.textContent = "🔐 Encrypt Key in Apps Script";
         }
       } else {
         const k = document.getElementById("geminiKeyInp").value.trim();
@@ -642,7 +770,6 @@
       updateApiUi();
     }
 
-    // Restore saved settings
     try {
       const savedUrl = localStorage.getItem(CLOUD_URL_LS) || DEFAULT_SCRIPT_API;
       const savedMode = localStorage.getItem(API_MODE_LS) || (loadSavedBrowserKey() ? "DIRECT" : "APPS_SCRIPT");
@@ -670,13 +797,13 @@
         else localStorage.removeItem("pgtse_gemini_api_key");
       } catch (e) {}
       updateApiUi();
-      setStatus(k ? "Saved browser Gemini API Key." : "Cleared browser Gemini API Key.");
+      setSetupMsg(k ? "✅ Browser Gemini API Key saved." : "Browser key cleared.");
     };
 
     document.getElementById("btnUnlockVault").onclick = async () => {
       const url = document.getElementById("cloudUrlInp").value.trim();
       const pass = document.getElementById("vaultPassInp").value.trim();
-      if (!url) return alert("Paste your deployed ScriptEvaluator_AppsScript_v2.js /exec URL first.");
+      if (!url) return alert("Paste your deployed Apps Script /exec URL first.");
       if (!pass) return alert("Enter your Admin Vault Passphrase.");
       try { localStorage.setItem(CLOUD_URL_LS, url); } catch (e) {}
       const btn = document.getElementById("btnUnlockVault");
@@ -689,21 +816,18 @@
         });
         const j = await resp.json();
         if (!j || j.status !== "success") throw new Error((j && j.message) || "Invalid passphrase");
-        vaultConfigured = true;
-        vaultUnlocked = true;
-        vaultKeyHint = j.keyHint || "";
+        vaultConfigured = true; vaultUnlocked = true; vaultKeyHint = j.keyHint || "";
         try { sessionStorage.setItem("pragathi_vault_pass", pass); } catch (e) {}
-        setStatus(`🔓 Apps Script Encrypted Vault unlocked (${vaultKeyHint}). Ready to evaluate scripts securely!`);
+        setSetupMsg(`🔓 Vault unlocked (${vaultKeyHint}). Ready to evaluate scripts!`);
       } catch (err) {
         vaultUnlocked = false;
-        setStatus("❌ " + err.message, true);
+        setSetupMsg("❌ " + err.message, true);
       } finally {
         btn.disabled = false; btn.textContent = "🔓 Unlock Vault";
         updateApiUi();
       }
     };
 
-    // Vault Setup Modal
     document.getElementById("btnOpenVaultModal").onclick = () => {
       document.getElementById("vmUrl").value = document.getElementById("cloudUrlInp").value.trim();
       document.getElementById("vmApiKey").value = "";
@@ -714,9 +838,7 @@
       document.getElementById("vmStatus").textContent = "";
       document.getElementById("vaultModal").classList.add("open");
     };
-    document.getElementById("btnCloseVaultModal").onclick = () => {
-      document.getElementById("vaultModal").classList.remove("open");
-    };
+    document.getElementById("btnCloseVaultModal").onclick = () => document.getElementById("vaultModal").classList.remove("open");
 
     document.getElementById("btnSaveVaultKey").onclick = async () => {
       const url = document.getElementById("vmUrl").value.trim();
@@ -744,21 +866,18 @@
 
         document.getElementById("cloudUrlInp").value = url;
         document.getElementById("vaultPassInp").value = p1;
-        vaultConfigured = true;
-        vaultUnlocked = true;
-        vaultKeyHint = j.keyHint || "";
+        vaultConfigured = true; vaultUnlocked = true; vaultKeyHint = j.keyHint || "";
         try {
           localStorage.setItem(CLOUD_URL_LS, url);
           sessionStorage.setItem("pragathi_vault_pass", p1);
-          localStorage.removeItem("pgtse_gemini_api_key"); // Remove plaintext browser copy for security
+          localStorage.removeItem("pgtse_gemini_api_key");
         } catch (e) {}
         st.style.color = "#15803d";
-        st.textContent = `✅ Encrypted & saved in Apps Script (${vaultKeyHint})! Ciphertext only in ScriptProperties.`;
+        st.textContent = `✅ Encrypted & saved in Apps Script (${vaultKeyHint})!`;
         updateApiUi();
-        setTimeout(() => document.getElementById("vaultModal").classList.remove("open"), 1100);
+        setTimeout(() => document.getElementById("vaultModal").classList.remove("open"), 1000);
       } catch (err) {
-        st.style.color = "#c8102e";
-        st.textContent = "❌ " + err.message;
+        st.style.color = "#c8102e"; st.textContent = "❌ " + err.message;
       } finally {
         btn.disabled = false; btn.textContent = "🔒 Encrypt & Save to Apps Script";
       }
@@ -768,8 +887,7 @@
       const url = document.getElementById("vmUrl").value.trim();
       const curP = document.getElementById("vmCurPass").value.trim() || document.getElementById("vaultPassInp").value.trim();
       const st = document.getElementById("vmStatus");
-      if (!url) return;
-      if (!confirm("Delete the encrypted Gemini API key stored in Apps Script?")) return;
+      if (!url || !confirm("Delete the encrypted Gemini API key stored in Apps Script?")) return;
       try {
         const resp = await fetch(url, {
           method: "POST",
@@ -778,10 +896,8 @@
         });
         const j = await resp.json();
         if (!j || j.status !== "success") throw new Error((j && j.message) || "Clear failed");
-        vaultConfigured = false;
-        vaultUnlocked = false;
-        vaultKeyHint = "";
-        st.style.color = "#15803d"; st.textContent = "✅ Encrypted API key deleted from Apps Script.";
+        vaultConfigured = false; vaultUnlocked = false; vaultKeyHint = "";
+        st.style.color = "#15803d"; st.textContent = "✅ Encrypted API key deleted.";
         updateApiUi();
       } catch (err) {
         st.style.color = "#c8102e"; st.textContent = "❌ " + err.message;
@@ -807,10 +923,10 @@
       } catch (e) {}
       if (MASTER_DB.length) {
         badge.className = "badge b-ok";
-        badge.textContent = `Master DB: ${MASTER_DB.length} Students Linked`;
+        badge.textContent = `Master DB: ${MASTER_DB.length} Students`;
       } else {
         badge.className = "badge b-wait";
-        badge.textContent = "Master DB: Offline (Auto-Read from PDF)";
+        badge.textContent = "Master DB: Offline";
       }
     }
 
@@ -835,8 +951,21 @@
     }
 
     // =========================================================================
-    // SECTION BEST-OF-N BLUEPRINT PRESETS
+    // SECTION BEST-OF-N BLUEPRINT PRESETS (PART D SPLIT BY DEFAULT!)
     // =========================================================================
+    function updateBlueprintBadge() {
+      const sum = SECTION_RULES.reduce((acc, r) => acc + (Number(r.maxCount || 0) * Number(r.marksPerQ || 0)), 0);
+      const maxM = parseFloat(document.getElementById("maxMarksInp").value) || 70;
+      const b = document.getElementById("bpTotalBadge");
+      if (!SECTION_RULES.length) {
+        b.className = "badge b-run";
+        b.textContent = "Auto-Detect";
+        return;
+      }
+      b.className = Math.abs(sum - maxM) < 0.01 ? "badge b-ok" : "badge b-rev";
+      b.textContent = `Blueprint Sum: ${sum} / ${maxM}M`;
+    }
+
     function applyPreset(preset) {
       if (preset === "PUC_BIO_70") {
         document.getElementById("maxMarksInp").value = 70;
@@ -844,7 +973,8 @@
           { name: "Part - A", maxCount: 20, marksPerQ: 1 },
           { name: "Part - B", maxCount: 5, marksPerQ: 2 },
           { name: "Part - C", maxCount: 5, marksPerQ: 3 },
-          { name: "Part - D", maxCount: 5, marksPerQ: 5 }
+          { name: "Part - D - I", maxCount: 4, marksPerQ: 5 },
+          { name: "Part - D - II", maxCount: 1, marksPerQ: 5 }
         ];
       } else if (preset === "PUC_MATH_80") {
         document.getElementById("maxMarksInp").value = 80;
@@ -865,6 +995,7 @@
       const box = document.getElementById("secRulesBox");
       if (!SECTION_RULES.length) {
         box.innerHTML = `<div style="font-size:13px;color:#475569;padding:6px 4px;">Auto-Detect mode: Gemini reads section limits from the Question Paper. Click <b>➕ Add Section</b> to enforce manual Best-of-N caps.</div>`;
+        updateBlueprintBadge();
         return;
       }
       box.innerHTML =
@@ -879,11 +1010,13 @@
             <button type="button" class="btn btn-danger btn-sm" data-srdel="${i}">✕</button>
           </div>
         `).join("");
+      updateBlueprintBadge();
     }
 
     document.getElementById("presetSel").onchange = e => applyPreset(e.target.value);
+    document.getElementById("maxMarksInp").oninput = updateBlueprintBadge;
     document.getElementById("btnAddSecRule").onclick = () => {
-      SECTION_RULES.push({ name: `Part - ${String.fromCharCode(65 + SECTION_RULES.length)}`, maxCount: 5, marksPerQ: 2 });
+      SECTION_RULES.push({ name: `Part - ${String.fromCharCode(65 + SECTION_RULES.length)}`, maxCount: 1, marksPerQ: 5 });
       renderSectionRules();
     };
     document.getElementById("secRulesBox").addEventListener("input", e => {
@@ -892,6 +1025,7 @@
       const idx = +inp.closest("[data-sri]").dataset.sri;
       const f = inp.dataset.srf;
       SECTION_RULES[idx][f] = f === "name" ? inp.value : (parseFloat(inp.value) || 0);
+      updateBlueprintBadge();
     });
     document.getElementById("secRulesBox").addEventListener("click", e => {
       const btn = e.target.closest("button[data-srdel]");
@@ -958,6 +1092,10 @@
       }
       dropEl.classList.add("loaded");
       infoEl.textContent = `✅ Loaded ${files.map(f => f.name).join(", ")} (${totalSizeMB.toFixed(2)} MB · ${targetArr.length} part(s))`;
+      if (QP_PARTS.length && AK_PARTS.length) {
+        setSetupMsg("✅ Question Paper & Model Answer Key loaded — click 'Proceed to Student Script Evaluation →'.");
+      }
+      syncEvalSummaryStrip();
     }
 
     function wireDrop(boxId, inpId, handler) {
@@ -990,7 +1128,6 @@
           fatherName: mdb ? (mdb.fatherName || "") : "",
           mobile: mdb ? (mdb.mobileNo || "") : "",
           questions: [],
-          inlineMarks: [],
           sectionSummary: [],
           totalMarks: 0,
           maxMarks: parseFloat(document.getElementById("maxMarksInp").value) || 70,
@@ -1009,8 +1146,8 @@
         });
       }
       document.getElementById("scriptsDrop").classList.add("loaded");
-      document.getElementById("scriptsInfo").textContent = `✅ ${SCRIPTS.length} student answer script PDF(s) queued`;
-      setStatus(`Added ${files.length} student PDF(s). Click "Evaluate All Pending Scripts with Gemini" to start.`);
+      document.getElementById("scriptsInfo").textContent = `(${SCRIPTS.length} PDF(s) queued)`;
+      setStatus(`Added ${files.length} student PDF(s). Click "🚀 Evaluate All Pending" to start.`);
       renderTable();
     });
 
@@ -1029,6 +1166,12 @@
 
       const groups = {};
       const groupOrder = [];
+      // Preserve blueprint order first
+      SECTION_RULES.forEach(r => {
+        const k = normSec(r.name);
+        if (!groups[k]) { groups[k] = { displayName: r.name, indices: [] }; groupOrder.push(k); }
+      });
+
       sc.questions.forEach((q, idx) => {
         q.awardedMarks = Math.max(0, Math.min(Number(q.maxMarks || 0) || 100, Number(q.awardedMarks || 0)));
         const k = normSec(q.section || "General");
@@ -1044,6 +1187,7 @@
 
       groupOrder.forEach(k => {
         const g = groups[k];
+        if (!g.indices.length) return;
         const rule = rulesByNorm[k] || null;
         const limitN = rule && rule.maxCount > 0 ? rule.maxCount : g.indices.length;
 
@@ -1085,13 +1229,14 @@
     }
 
     // =========================================================================
-    // GEMINI EVALUATION (ENCRYPTED APPS SCRIPT PROXY OR DIRECT BROWSER KEY)
+    // GEMINI EVALUATION & AUTO-SAVE TO GOOGLE DRIVE
     // =========================================================================
     function buildSystemPrompt(sc) {
       const examName = document.getElementById("examNameInp").value.trim() || "Model Test";
       const subject = document.getElementById("subjectInp").value.trim() || "Science";
       const maxMarks = parseFloat(document.getElementById("maxMarksInp").value) || 70;
       const rubric = document.getElementById("rubricInp").value.trim();
+      const secNamesList = SECTION_RULES.map(r => `"${r.name}"`).join(", ");
       const rulesDesc = SECTION_RULES.length
         ? SECTION_RULES.map(r => `${r.name}: count best ${r.maxCount} question(s), ${r.marksPerQ} mark(s) each`).join("; ")
         : "Detect exact section names and marks per question from the Question Paper.";
@@ -1111,9 +1256,10 @@ INPUTS PROVIDED IN ORDER:
 INSTRUCTIONS:
 - Read Page 1 header to extract satsNumber (digits only), studentName (English UPPERCASE), and fatherName (English UPPERCASE). Leave empty string if not written.
 - Identify EVERY question attempted by the student across all pages. Grade EVERY attempted question strictly against the Model Answer Key (do NOT skip extra attempted questions).
+- Assign each question's "section" to the EXACT matching blueprint label (${secNamesList || '"Part - A", "Part - B", "Part - C", "Part - D - I", "Part - D - II"'}). Note: In Karnataka PUC Biology, Part D Section I (long descriptive/diagram questions) MUST be tagged "Part - D - I", and Part D Section II (HOTS/applied/pedigree/chart questions) MUST be tagged "Part - D - II".
 - For each question, record:
-  * qNo: string question number as written (e.g. "1", "21", "35")
-  * section: exact section name matching the Section Blueprint (e.g. "Part - A", "Part - B", "Part - C", "Part - D")
+  * qNo: string question number as written (e.g. "1", "21", "35", "42")
+  * section: exact section name matching the Section Blueprint
   * pageNumber: integer 1..${sc.pages.length} where the answer begins
   * yPercent: integer 8..92 estimating the vertical position where the student wrote the answer number (so the red-pen mark is written cleanly in the LEFT MARGIN beside that exact answer!)
   * maxMarks: number
@@ -1121,9 +1267,9 @@ INSTRUCTIONS:
   * diagramFeedback: short string if diagram question, else ""
   * remark: concise 4-12 word examiner remark
   * marks: array of inline red-pen markings on the student's written lines / diagram labels for this question:
-    - { "pageNumber": 1, "yPercent": 26, "xStartPercent": 12, "xEndPercent": 64, "type": "underline_tick" } for a correct written answer/key phrase (draws thin red underline + red ✓ at xEndPercent)
-    - { "pageNumber": 3, "yPercent": 32, "xStartPercent": 22, "xEndPercent": 28, "type": "tick" } for a correct diagram label/sub-point (draws crisp red ✓)
-    - { "pageNumber": 3, "yPercent": 43, "xStartPercent": 12, "xEndPercent": 28, "type": "cross" } for an incorrect answer/wrong diagram label (draws red ✕)
+    - { "pageNumber": 1, "yPercent": 26, "xStartPercent": 12, "xEndPercent": 64, "type": "underline_tick" } for a correct written answer/key phrase
+    - { "pageNumber": 3, "yPercent": 32, "xStartPercent": 22, "xEndPercent": 28, "type": "tick" } for a correct diagram label/sub-point
+    - { "pageNumber": 3, "yPercent": 43, "xStartPercent": 12, "xEndPercent": 28, "type": "cross" } for an incorrect answer/wrong diagram label
 - Provide an overallRemark (1-2 concise sentences).
 
 Return ONLY valid JSON:
@@ -1168,32 +1314,27 @@ Return ONLY valid JSON:
 
     async function evaluateSingleScript(sc) {
       const mode = document.getElementById("apiModeSel").value;
-      if (!QP_PARTS.length) throw new Error("Please upload the Question Paper PDF first.");
-      if (!AK_PARTS.length) throw new Error("Please upload the Model Answer Key PDF first.");
+      if (!QP_PARTS.length) throw new Error("Upload Question Paper on Step 1 first.");
+      if (!AK_PARTS.length) throw new Error("Upload Model Answer Key on Step 1 first.");
 
       if (!sc.pages.length) {
-        sc.status = "RENDERING";
-        sc.errMsg = "";
-        renderTable();
+        sc.status = "RENDERING"; sc.errMsg = ""; renderTable();
         const maxPg = parseInt(document.getElementById("maxPagesInp").value, 10) || 16;
         const { pages } = await renderPdfToJpegs(await sc.file.arrayBuffer(), maxPg, 1240, 0.78);
         sc.pages = pages;
       }
 
-      sc.status = "EVALUATING";
-      sc.errMsg = "";
-      renderTable();
+      sc.status = "EVALUATING"; sc.errMsg = ""; renderTable();
 
       const systemPrompt = buildSystemPrompt(sc);
       const primaryModel = document.getElementById("geminiModelSel").value || "gemini-3.8-flash";
-      let parsed = null;
-      let usedModel = "";
+      let parsed = null, usedModel = "";
 
       if (mode === "APPS_SCRIPT") {
         const cloudUrl = document.getElementById("cloudUrlInp").value.trim();
         const pass = document.getElementById("vaultPassInp").value.trim();
-        if (!cloudUrl) throw new Error("Paste your ScriptEvaluator_AppsScript_v2.js /exec URL in the top bar.");
-        if (!pass) throw new Error("Enter your Admin Vault Passphrase and click 🔓 Unlock Vault.");
+        if (!cloudUrl) throw new Error("Apps Script /exec URL missing on Step 1.");
+        if (!pass) throw new Error("Unlock your Admin Vault Passphrase on Step 1 first.");
 
         const refId = await ensureExamRefCachedOnServer(cloudUrl, pass);
         const resp = await fetch(cloudUrl, {
@@ -1201,10 +1342,7 @@ Return ONLY valid JSON:
           headers: { "Content-Type": "text/plain;charset=utf-8" },
           body: JSON.stringify({
             action: "evaluateScript",
-            passphrase: pass,
-            model: primaryModel,
-            refId,
-            systemPrompt,
+            passphrase: pass, model: primaryModel, refId, systemPrompt,
             fileName: sc.fileName,
             studentPages: sc.pages.map(p => ({ pageNum: p.pageNum, base64: p.base64 }))
           })
@@ -1213,13 +1351,11 @@ Return ONLY valid JSON:
         if (!j || j.status !== "success" || !j.evaluation) {
           throw new Error((j && j.message) || "Apps Script Gemini evaluation failed.");
         }
-        parsed = j.evaluation;
-        usedModel = j.model || primaryModel;
-        vaultUnlocked = true;
-        updateApiUi();
+        parsed = j.evaluation; usedModel = j.model || primaryModel;
+        vaultUnlocked = true; updateApiUi();
       } else {
         const apiKey = document.getElementById("geminiKeyInp").value.trim();
-        if (!apiKey) throw new Error("Paste your Browser Gemini API Key (or switch to Apps Script Encrypted Vault).");
+        if (!apiKey) throw new Error("Paste your Gemini API Key on Step 1 first.");
 
         const parts = [{ text: systemPrompt }];
         parts.push({ text: "=== REFERENCE 1: QUESTION PAPER ===" });
@@ -1233,20 +1369,13 @@ Return ONLY valid JSON:
         });
 
         const modelChain = [primaryModel, ...FALLBACK_MODELS.filter(m => m !== primaryModel)];
-        const payload = {
-          contents: [{ parts }],
-          generationConfig: { temperature: 0.1, responseMimeType: "application/json" }
-        };
+        const payload = { contents: [{ parts }], generationConfig: { temperature: 0.1, responseMimeType: "application/json" } };
 
         let lastErr = "Gemini evaluation failed.";
         for (const model of modelChain) {
           try {
             const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`;
-            const resp = await fetch(url, {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify(payload)
-            });
+            const resp = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
             const data = await resp.json().catch(() => ({}));
             if (!resp.ok) {
               const msg = (data && data.error && data.error.message) || `HTTP ${resp.status}`;
@@ -1258,17 +1387,12 @@ Return ONLY valid JSON:
             const rawText = outParts.map(x => x.text || "").join("").trim();
             const m = rawText.match(/\{[\s\S]*\}/);
             if (!m) throw new Error("Model returned non-JSON output.");
-            parsed = JSON.parse(m[0]);
-            usedModel = model;
-            break;
-          } catch (err) {
-            lastErr = String(err.message || err);
-          }
+            parsed = JSON.parse(m[0]); usedModel = model; break;
+          } catch (err) { lastErr = String(err.message || err); }
         }
         if (!parsed) throw new Error(lastErr);
       }
 
-      // Enrich student details from Permanent Master DB
       const aiSats = String(parsed.satsNumber || "").replace(/\D+/g, "");
       const aiName = String(parsed.studentName || "").trim().toUpperCase();
       const aiFather = String(parsed.fatherName || "").trim().toUpperCase();
@@ -1292,19 +1416,13 @@ Return ONLY valid JSON:
         diagramFeedback: String(q.diagramFeedback || "").trim(),
         remark: String(q.remark || "").trim(),
         marks: Array.isArray(q.marks) ? q.marks : [],
-        isCounted: true,
-        isExtra: false,
-        manualForceExtra: false
+        isCounted: true, isExtra: false, manualForceExtra: false
       }));
 
       recalculateScriptScores(sc);
-      sc.status = "DONE";
-      sc.errMsg = "";
-      sc.pdfDirty = true;
-      sc.published = false;
+      sc.status = "DONE"; sc.errMsg = ""; sc.pdfDirty = true; sc.published = false;
       renderTable();
 
-      // Auto-save evaluated red-pen PDF directly to Google Drive right after evaluation
       if (document.getElementById("chkAutoSaveDrive").checked) {
         const cloudUrl = (document.getElementById("cloudUrlInp").value || DEFAULT_SCRIPT_API).trim();
         if (cloudUrl) {
@@ -1343,20 +1461,11 @@ Return ONLY valid JSON:
       const payload = {
         action: "publishScript",
         examName, subject, className,
-        satsNumber: sc.satsNumber,
-        studentName: sc.studentName,
-        fatherName: sc.fatherName,
-        mobile: sc.mobile,
-        totalMarks: sc.totalMarks,
-        maxMarks: sc.maxMarks,
-        percentage: sc.percentage,
-        sectionSummary: sc.sectionSummary,
-        overallRemark: sc.overallRemark,
-        showMarksToStudent: showMarks,
-        pdfFileName: safePdfFileName(sc),
-        pdfFileId: sc.pdfFileId || "",
-        pdfViewUrl: sc.pdfViewUrl || "",
-        pdfDownloadUrl: sc.pdfDownloadUrl || ""
+        satsNumber: sc.satsNumber, studentName: sc.studentName, fatherName: sc.fatherName, mobile: sc.mobile,
+        totalMarks: sc.totalMarks, maxMarks: sc.maxMarks, percentage: sc.percentage,
+        sectionSummary: sc.sectionSummary, overallRemark: sc.overallRemark,
+        showMarksToStudent: showMarks, pdfFileName: safePdfFileName(sc),
+        pdfFileId: sc.pdfFileId || "", pdfViewUrl: sc.pdfViewUrl || "", pdfDownloadUrl: sc.pdfDownloadUrl || ""
       };
       if (pdfBase64) payload.pdfBase64 = pdfBase64;
 
@@ -1366,9 +1475,8 @@ Return ONLY valid JSON:
         body: JSON.stringify(payload)
       });
       const j = await resp.json();
-      if (!j || j.status !== "success") {
-        throw new Error((j && j.message) || "Failed to save to Drive / Result Sheet.");
-      }
+      if (!j || j.status !== "success") throw new Error((j && j.message) || "Failed to save to Drive / Result Sheet.");
+
       sc.pdfFileId = j.pdfFileId || sc.pdfFileId || "";
       sc.pdfViewUrl = j.pdfViewUrl || sc.pdfViewUrl || "";
       sc.pdfDownloadUrl = j.pdfDownloadUrl || sc.pdfDownloadUrl || "";
@@ -1379,14 +1487,12 @@ Return ONLY valid JSON:
       return j;
     }
 
-    // Batch runner
     document.getElementById("btnStartEval").onclick = async () => {
       if (batchRunning) return;
       const pending = SCRIPTS.filter(s => s.status === "PENDING" || s.status === "ERROR");
       if (!pending.length) return alert("No pending scripts to evaluate. Upload Student Script PDFs first.");
 
-      batchRunning = true;
-      stopRequested = false;
+      batchRunning = true; stopRequested = false;
       document.getElementById("btnStartEval").disabled = true;
       document.getElementById("btnStopEval").style.display = "inline-flex";
       const delayMs = Math.max(500, (parseFloat(document.getElementById("delaySecInp").value) || 2.5) * 1000);
@@ -1397,18 +1503,11 @@ Return ONLY valid JSON:
         if (stopRequested) break;
         setStatus(`Evaluating (${done + 1} / ${pending.length}): ${sc.fileName}…`);
         prog.style.width = `${Math.round((done / pending.length) * 100)}%`;
-        try {
-          await evaluateSingleScript(sc);
-        } catch (err) {
-          sc.status = "ERROR";
-          sc.errMsg = String(err.message || err);
-          renderTable();
-        }
+        try { await evaluateSingleScript(sc); }
+        catch (err) { sc.status = "ERROR"; sc.errMsg = String(err.message || err); renderTable(); }
         done++;
         prog.style.width = `${Math.round((done / pending.length) * 100)}%`;
-        if (!stopRequested && done < pending.length) {
-          await new Promise(r => setTimeout(r, delayMs));
-        }
+        if (!stopRequested && done < pending.length) await new Promise(r => setTimeout(r, delayMs));
       }
 
       batchRunning = false;
@@ -1419,74 +1518,41 @@ Return ONLY valid JSON:
         ? `Batch paused. ${okCnt} of ${SCRIPTS.length} script(s) evaluated.`
         : `Evaluation complete! ${okCnt} of ${SCRIPTS.length} student script(s) graded.`);
     };
-
-    document.getElementById("btnStopEval").onclick = () => {
-      stopRequested = true;
-      setStatus("Stopping after current script finishes…");
-    };
+    document.getElementById("btnStopEval").onclick = () => { stopRequested = true; setStatus("Stopping after current script finishes…"); };
 
     // =========================================================================
     // AUTHENTIC TEACHER RED-PEN CANVAS RENDERER (MATCHING ASHISH JEETRI SAMPLE)
     // =========================================================================
     function drawRedTick(ctx, x, y, s) {
-      ctx.save();
-      ctx.strokeStyle = "#d1001c";
-      ctx.lineWidth = Math.max(2, 2.8 * s);
-      ctx.lineCap = "round";
-      ctx.lineJoin = "round";
-      ctx.beginPath();
-      ctx.moveTo(x - 6 * s, y - 1 * s);
-      ctx.lineTo(x - 1 * s, y + 6 * s);
-      ctx.lineTo(x + 12 * s, y - 10 * s);
-      ctx.stroke();
-      ctx.restore();
+      ctx.save(); ctx.strokeStyle = "#d1001c"; ctx.lineWidth = Math.max(2, 2.8 * s);
+      ctx.lineCap = "round"; ctx.lineJoin = "round"; ctx.beginPath();
+      ctx.moveTo(x - 6 * s, y - 1 * s); ctx.lineTo(x - 1 * s, y + 6 * s); ctx.lineTo(x + 12 * s, y - 10 * s);
+      ctx.stroke(); ctx.restore();
     }
-
     function drawRedCross(ctx, x, y, s) {
-      ctx.save();
-      ctx.strokeStyle = "#d1001c";
-      ctx.lineWidth = Math.max(2, 2.8 * s);
-      ctx.lineCap = "round";
-      ctx.beginPath();
-      ctx.moveTo(x - 7 * s, y - 7 * s);
-      ctx.lineTo(x + 7 * s, y + 7 * s);
-      ctx.moveTo(x + 7 * s, y - 7 * s);
-      ctx.lineTo(x - 7 * s, y + 7 * s);
-      ctx.stroke();
-      ctx.restore();
+      ctx.save(); ctx.strokeStyle = "#d1001c"; ctx.lineWidth = Math.max(2, 2.8 * s);
+      ctx.lineCap = "round"; ctx.beginPath();
+      ctx.moveTo(x - 7 * s, y - 7 * s); ctx.lineTo(x + 7 * s, y + 7 * s);
+      ctx.moveTo(x + 7 * s, y - 7 * s); ctx.lineTo(x - 7 * s, y + 7 * s);
+      ctx.stroke(); ctx.restore();
     }
 
     function drawRedPenPageToCanvas(targetCanvas, sc, pageObj, showAnnotations) {
       return new Promise(resolve => {
         const img = new Image();
         img.onload = () => {
-          const w = img.naturalWidth;
-          const h = img.naturalHeight;
-          targetCanvas.width = w;
-          targetCanvas.height = h;
+          const w = img.naturalWidth, h = img.naturalHeight;
+          targetCanvas.width = w; targetCanvas.height = h;
           const ctx = targetCanvas.getContext("2d");
           ctx.drawImage(img, 0, 0, w, h);
+          if (!showAnnotations || sc.status !== "DONE") { resolve(); return; }
 
-          if (!showAnnotations || sc.status !== "DONE") {
-            resolve();
-            return;
-          }
+          const RED = "#d1001c", s = w / 1020;
 
-          const RED = "#d1001c";
-          const s = w / 1020; // Normalized directly to sample 1020px width
-
-          // 1. INLINE RED UNDERLINES, CHECKMARKS (✓) AND CROSSES (✕) ON STUDENT LINES & DIAGRAMS
           sc.questions.forEach(q => {
             const marks = Array.isArray(q.marks) && q.marks.length
               ? q.marks
-              : [{
-                  pageNumber: q.pageNumber,
-                  yPercent: q.yPercent,
-                  xStartPercent: 12,
-                  xEndPercent: 52,
-                  type: q.awardedMarks > 0 ? "underline_tick" : "cross"
-                }];
-
+              : [{ pageNumber: q.pageNumber, yPercent: q.yPercent, xStartPercent: 12, xEndPercent: 52, type: q.awardedMarks > 0 ? "underline_tick" : "cross" }];
             marks.forEach(mk => {
               if (Number(mk.pageNumber || q.pageNumber) !== pageObj.pageNum) return;
               const y = Math.round(((Number(mk.yPercent) || q.yPercent || 35) / 100) * h);
@@ -1495,15 +1561,11 @@ Return ONLY valid JSON:
               const mType = String(mk.type || "underline_tick").toLowerCase();
 
               if (mType === "underline_tick") {
-                ctx.save();
-                ctx.strokeStyle = RED;
-                ctx.lineWidth = Math.max(1.5, 2.2 * s);
-                ctx.lineCap = "round";
+                ctx.save(); ctx.strokeStyle = RED; ctx.lineWidth = Math.max(1.5, 2.2 * s); ctx.lineCap = "round";
                 ctx.beginPath();
                 ctx.moveTo(Math.max(Math.round(w * 0.095), x1), y + Math.round(7 * s));
                 ctx.lineTo(Math.min(Math.round(w * 0.94), Math.max(x1 + 30 * s, x2)), y + Math.round(7 * s));
-                ctx.stroke();
-                ctx.restore();
+                ctx.stroke(); ctx.restore();
                 drawRedTick(ctx, Math.min(Math.round(w * 0.95), Math.max(x1 + 34 * s, x2) + 8 * s), y, s);
               } else if (mType === "tick") {
                 drawRedTick(ctx, Math.min(Math.round(w * 0.95), x2), y, s);
@@ -1513,14 +1575,9 @@ Return ONLY valid JSON:
             });
           });
 
-          // 2. LEFT-MARGIN BOLD RED-PEN MARKS (EXACTLY LIKE ASHISH JEETRI SAMPLE: 1, 1½, 2, 2½, 3, 4½, 5)
-          const pageQs = sc.questions
-            .filter(q => Number(q.pageNumber) === pageObj.pageNum)
-            .sort((a, b) => (a.yPercent || 30) - (b.yPercent || 30));
-
+          const pageQs = sc.questions.filter(q => Number(q.pageNumber) === pageObj.pageNum).sort((a, b) => (a.yPercent || 30) - (b.yPercent || 30));
           let lastY = Math.round(h * 0.12);
-          const minGap = Math.round(30 * s);
-          const marginCenterX = Math.round(w * 0.036);
+          const minGap = Math.round(30 * s), marginCenterX = Math.round(w * 0.036);
 
           pageQs.forEach(q => {
             let y = Math.round(((q.yPercent || 30) / 100) * h);
@@ -1530,138 +1587,84 @@ Return ONLY valid JSON:
 
             ctx.save();
             ctx.fillStyle = q.isExtra ? "#6b21a8" : RED;
-            ctx.textAlign = "center";
-            ctx.textBaseline = "middle";
-            const label = fmtFrac(q.awardedMarks);
+            ctx.textAlign = "center"; ctx.textBaseline = "middle";
             ctx.font = `italic bold ${Math.round(26 * s)}px "Times New Roman", Georgia, serif`;
-            ctx.fillText(label, marginCenterX, y);
-
-            // If extra (not counted in Best-of-N), draw neat strikethrough + "Ex" below
+            ctx.fillText(fmtFrac(q.awardedMarks), marginCenterX, y);
             if (q.isExtra) {
-              ctx.strokeStyle = "#6b21a8";
-              ctx.lineWidth = Math.max(1.5, 2 * s);
-              ctx.beginPath();
-              ctx.moveTo(marginCenterX - 18 * s, y);
-              ctx.lineTo(marginCenterX + 18 * s, y);
-              ctx.stroke();
+              ctx.strokeStyle = "#6b21a8"; ctx.lineWidth = Math.max(1.5, 2 * s);
+              ctx.beginPath(); ctx.moveTo(marginCenterX - 18 * s, y); ctx.lineTo(marginCenterX + 18 * s, y); ctx.stroke();
               ctx.font = `bold ${Math.round(11 * s)}px "Times New Roman", serif`;
               ctx.fillText("EXTRA", marginCenterX, y + Math.round(17 * s));
             }
             ctx.restore();
           });
 
-          // 3. PAGE 1 CIRCLED STACKED FRACTION (66½ / 70) + RED PART-WISE SUMMARY BOX
           if (pageObj.pageNum === 1) {
             const pos = sc.stampPosition || "RIGHT_MID";
-            let boxX = Math.round(w * 0.585);
-            let circCY = Math.round(h * 0.525);
-            let boxY = Math.round(h * 0.585);
+            let boxX = Math.round(w * 0.565), circCY = Math.round(h * 0.52), boxY = Math.round(h * 0.58);
+            if (pos === "TOP_RIGHT") { boxX = Math.round(w * 0.59); circCY = Math.round(h * 0.255); boxY = Math.round(h * 0.315); }
+            else if (pos === "BOTTOM_RIGHT") { boxX = Math.round(w * 0.565); circCY = Math.round(h * 0.69); boxY = Math.round(h * 0.75); }
 
-            if (pos === "TOP_RIGHT") {
-              boxX = Math.round(w * 0.61);
-              circCY = Math.round(h * 0.255);
-              boxY = Math.round(h * 0.315);
-            } else if (pos === "BOTTOM_RIGHT") {
-              boxX = Math.round(w * 0.585);
-              circCY = Math.round(h * 0.72);
-              boxY = Math.round(h * 0.78);
-            }
-
-            const boxW = Math.round(w * 0.34);
+            const boxW = Math.round(w * 0.365);
             const circCX = boxX + Math.round(boxW * 0.48);
 
-            // 3a. Hand-drawn red oval around stacked fraction (e.g., 66½ over 70)
             ctx.save();
-            ctx.strokeStyle = RED;
-            ctx.fillStyle = "rgba(255,255,255,0.78)";
-            ctx.lineWidth = Math.max(2.2, 3.2 * s);
-            ctx.beginPath();
-            ctx.ellipse(circCX, circCY, Math.round(78 * s), Math.round(46 * s), -0.04, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.stroke();
+            ctx.strokeStyle = RED; ctx.fillStyle = "rgba(255,255,255,0.80)"; ctx.lineWidth = Math.max(2.2, 3.2 * s);
+            ctx.beginPath(); ctx.ellipse(circCX, circCY, Math.round(78 * s), Math.round(46 * s), -0.04, 0, Math.PI * 2);
+            ctx.fill(); ctx.stroke();
 
-            ctx.fillStyle = RED;
-            ctx.textAlign = "center";
-            ctx.textBaseline = "middle";
+            ctx.fillStyle = RED; ctx.textAlign = "center"; ctx.textBaseline = "middle";
             ctx.font = `bold ${Math.round(31 * s)}px "Times New Roman", Georgia, serif`;
             ctx.fillText(fmtFrac(sc.totalMarks), circCX, circCY - Math.round(16 * s));
 
-            // Horizontal fraction bar
             ctx.lineWidth = Math.max(2, 2.6 * s);
-            ctx.beginPath();
-            ctx.moveTo(circCX - Math.round(46 * s), circCY + Math.round(2 * s));
-            ctx.lineTo(circCX + Math.round(46 * s), circCY + Math.round(2 * s));
-            ctx.stroke();
+            ctx.beginPath(); ctx.moveTo(circCX - Math.round(46 * s), circCY + Math.round(2 * s));
+            ctx.lineTo(circCX + Math.round(46 * s), circCY + Math.round(2 * s)); ctx.stroke();
 
             ctx.font = `bold ${Math.round(27 * s)}px "Times New Roman", Georgia, serif`;
             ctx.fillText(String(sc.maxMarks), circCX, circCY + Math.round(22 * s));
             ctx.restore();
 
-            // 3b. Crisp red-bordered Part-wise Summary Box directly below the circle
-            const secs = sc.sectionSummary.length
-              ? sc.sectionSummary
-              : [{ name: "Part - A", obtained: sc.totalMarks }];
-            const rowH = Math.round(36 * s);
-            const padTop = Math.round(14 * s);
-            const boxH = padTop + (secs.length + 1) * rowH + Math.round(18 * s);
+            const secs = sc.sectionSummary.length ? sc.sectionSummary : [{ name: "Part - A", obtained: sc.totalMarks }];
+            const rowH = Math.round(34 * s), padTop = Math.round(12 * s);
+            const boxH = padTop + (secs.length + 1) * rowH + Math.round(16 * s);
 
             ctx.save();
-            ctx.fillStyle = "rgba(255,255,255,0.86)";
-            ctx.strokeStyle = RED;
-            ctx.lineWidth = Math.max(2, 2.8 * s);
-            ctx.fillRect(boxX, boxY, boxW, boxH);
-            ctx.strokeRect(boxX, boxY, boxW, boxH);
+            ctx.fillStyle = "rgba(255,255,255,0.86)"; ctx.strokeStyle = RED; ctx.lineWidth = Math.max(2, 2.8 * s);
+            ctx.fillRect(boxX, boxY, boxW, boxH); ctx.strokeRect(boxX, boxY, boxW, boxH);
 
-            ctx.fillStyle = RED;
-            ctx.font = `bold ${Math.round(23 * s)}px "Times New Roman", Georgia, serif`;
-            ctx.textBaseline = "middle";
-
+            ctx.fillStyle = RED; ctx.font = `bold ${Math.round(21.5 * s)}px "Times New Roman", Georgia, serif`; ctx.textBaseline = "middle";
             let ry = boxY + padTop + Math.round(rowH * 0.5);
             secs.forEach(sec => {
-              ctx.textAlign = "left";
-              ctx.fillText(sec.name, boxX + Math.round(16 * s), ry);
-              ctx.textAlign = "center";
-              ctx.fillText(":", boxX + Math.round(boxW * 0.54), ry);
-              ctx.textAlign = "left";
-              ctx.fillText(fmtFrac(sec.obtained), boxX + Math.round(boxW * 0.62), ry);
+              ctx.textAlign = "left"; ctx.fillText(sec.name, boxX + Math.round(14 * s), ry);
+              ctx.textAlign = "center"; ctx.fillText(":", boxX + Math.round(boxW * 0.58), ry);
+              ctx.textAlign = "left"; ctx.fillText(fmtFrac(sec.obtained), boxX + Math.round(boxW * 0.65), ry);
               ry += rowH;
             });
 
-            // Horizontal divider above Total
             const divY = ry - Math.round(rowH * 0.45);
             ctx.lineWidth = Math.max(1.8, 2.4 * s);
-            ctx.beginPath();
-            ctx.moveTo(boxX + Math.round(10 * s), divY);
-            ctx.lineTo(boxX + boxW - Math.round(10 * s), divY);
-            ctx.stroke();
+            ctx.beginPath(); ctx.moveTo(boxX + Math.round(10 * s), divY); ctx.lineTo(boxX + boxW - Math.round(10 * s), divY); ctx.stroke();
 
             ry += Math.round(6 * s);
-            ctx.font = `bold ${Math.round(24 * s)}px "Times New Roman", Georgia, serif`;
-            ctx.textAlign = "left";
-            ctx.fillText("Total", boxX + Math.round(16 * s), ry);
-            ctx.textAlign = "center";
-            ctx.fillText(":", boxX + Math.round(boxW * 0.54), ry);
-            ctx.textAlign = "left";
-            ctx.fillText(`${fmtFrac(sc.totalMarks)} / ${sc.maxMarks}`, boxX + Math.round(boxW * 0.60), ry);
+            ctx.font = `bold ${Math.round(23 * s)}px "Times New Roman", Georgia, serif`;
+            ctx.textAlign = "left"; ctx.fillText("Total", boxX + Math.round(14 * s), ry);
+            ctx.textAlign = "center"; ctx.fillText(":", boxX + Math.round(boxW * 0.58), ry);
+            ctx.textAlign = "left"; ctx.fillText(`${fmtFrac(sc.totalMarks)} / ${sc.maxMarks}`, boxX + Math.round(boxW * 0.63), ry);
             ctx.restore();
           }
-
           resolve();
         };
         img.src = pageObj.dataUrl;
       });
     }
 
-    // =========================================================================
-    // GENERATE EVALUATED RED-PEN PDF (MATCHES SAMPLE PAGE ASPECT & STYLE)
-    // =========================================================================
     async function buildEvaluatedPdfBlob(sc) {
       const { jsPDF } = window.jspdf;
       const firstPg = sc.pages[0] || { width: 1020, height: 1680 };
       const isLegalTall = (firstPg.height / firstPg.width) > 1.52;
-      const pageFormat = isLegalTall ? [215.9, 355.6] : "a4"; // Preserve Legal/Long Answer Sheet aspect like sample!
-      const pgW = isLegalTall ? 215.9 : 210;
-      const pgH = isLegalTall ? 355.6 : 297;
+      const pageFormat = isLegalTall ? [215.9, 355.6] : "a4";
+      const pgW = isLegalTall ? 215.9 : 210, pgH = isLegalTall ? 355.6 : 297;
 
       const doc = new jsPDF({ orientation: "portrait", unit: "mm", format: pageFormat, compress: true });
       const offCanvas = document.createElement("canvas");
@@ -1676,65 +1679,45 @@ Return ONLY valid JSON:
         doc.addImage(jpgUrl, "JPEG", (pgW - imgW) / 2, (pgH - imgH) / 2, imgW, imgH, undefined, "FAST");
       }
 
-      // Only append formal summary sheet if checkbox is enabled
       if (document.getElementById("chkAppendSummaryPage").checked) {
         doc.addPage("a4", "portrait");
         const examName = document.getElementById("examNameInp").value.trim() || "Model Test";
         const subject = document.getElementById("subjectInp").value.trim() || "";
         const clsName = document.getElementById("classInp").value || "";
-
-        doc.setFont("times", "bold");
-        doc.setTextColor(11, 42, 91);
-        doc.setFontSize(11);
+        doc.setFont("times", "bold"); doc.setTextColor(11, 42, 91); doc.setFontSize(11);
         doc.text("DECCAN EDUCATION SOCIETY (R.)", 105, 14, { align: "center" });
-        doc.setFontSize(15);
-        doc.text("PRAGATHI P.U. COLLEGE, GURUMATKAL (KY0434)", 105, 21, { align: "center" });
-        doc.setTextColor(200, 16, 46);
-        doc.setFontSize(12);
+        doc.setFontSize(15); doc.text("PRAGATHI P.U. COLLEGE, GURUMATKAL (KY0434)", 105, 21, { align: "center" });
+        doc.setTextColor(200, 16, 46); doc.setFontSize(12);
         doc.text(`${examName} — ${clsName} ${subject} | EVALUATION SUMMARY`, 105, 28, { align: "center" });
-        doc.setDrawColor(11, 42, 91);
-        doc.line(12, 31, 198, 31);
-
-        doc.setTextColor(17, 24, 39);
-        doc.setFontSize(10.5);
+        doc.setDrawColor(11, 42, 91); doc.line(12, 31, 198, 31);
+        doc.setTextColor(17, 24, 39); doc.setFontSize(10.5);
         doc.text(`SATS No.: ${sc.satsNumber || "—"}`, 14, 38);
         doc.text(`Student: ${sc.studentName || "—"}`, 74, 38);
         doc.text(`Father: ${sc.fatherName || "—"}`, 14, 44);
-        doc.setTextColor(200, 16, 46);
-        doc.setFontSize(12);
+        doc.setTextColor(200, 16, 46); doc.setFontSize(12);
         doc.text(`TOTAL: ${fmtFrac(sc.totalMarks)} / ${sc.maxMarks} (${sc.percentage}%)`, 196, 44, { align: "right" });
 
         let y = 55;
-        doc.setFillColor(232, 238, 247);
-        doc.rect(12, y - 4.5, 186, 6.5, "F");
-        doc.setTextColor(11, 42, 91);
-        doc.setFontSize(9.5);
-        doc.text("Q.No", 15, y); doc.text("Section", 30, y); doc.text("Pg", 52, y);
-        doc.text("Max", 62, y); doc.text("Marks", 74, y); doc.text("Status", 90, y); doc.text("Examiner Remarks", 112, y);
-        y += 6;
+        doc.setFillColor(232, 238, 247); doc.rect(12, y - 4.5, 186, 6.5, "F");
+        doc.setTextColor(11, 42, 91); doc.setFontSize(9.5);
+        doc.text("Q.No", 15, y); doc.text("Section", 28, y); doc.text("Pg", 54, y);
+        doc.text("Max", 63, y); doc.text("Marks", 74, y); doc.text("Status", 90, y); doc.text("Examiner Remarks", 112, y);
+        y += 6; doc.setFont("times", "normal"); doc.setFontSize(9);
 
-        doc.setFont("times", "normal"); doc.setFontSize(9);
         sc.questions.forEach(q => {
           const note = [q.remark, q.diagramFeedback ? `Diagram: ${q.diagramFeedback}` : ""].filter(Boolean).join(" | ");
           const wrapped = doc.splitTextToSize(note || "—", 84);
           const rowH = Math.max(5.5, wrapped.length * 4.2 + 1.5);
           if (y + rowH > 276) { doc.addPage("a4", "portrait"); y = 18; }
           doc.setTextColor(17, 24, 39);
-          doc.text(String(q.qNo), 15, y);
-          doc.text(String(q.section), 30, y);
-          doc.text(String(q.pageNumber), 52, y);
-          doc.text(String(q.maxMarks), 63, y);
-          doc.setFont("times", "bold");
-          doc.setTextColor(q.isExtra ? 107 : 200, q.isExtra ? 33 : 16, q.isExtra ? 168 : 46);
+          doc.text(String(q.qNo), 15, y); doc.text(String(q.section), 28, y); doc.text(String(q.pageNumber), 54, y); doc.text(String(q.maxMarks), 64, y);
+          doc.setFont("times", "bold"); doc.setTextColor(q.isExtra ? 107 : 200, q.isExtra ? 33 : 16, q.isExtra ? 168 : 46);
           doc.text(fmtFrac(q.awardedMarks), 76, y);
-          doc.setFont("times", "normal");
-          doc.text(q.isExtra ? "EXTRA" : "Counted", 90, y);
-          doc.setTextColor(30, 41, 59);
-          doc.text(wrapped, 112, y);
+          doc.setFont("times", "normal"); doc.text(q.isExtra ? "EXTRA" : "Counted", 90, y);
+          doc.setTextColor(30, 41, 59); doc.text(wrapped, 112, y);
           y += rowH;
         });
       }
-
       return doc.output("blob");
     }
 
@@ -1769,14 +1752,15 @@ Return ONLY valid JSON:
 
     function renderTable() {
       const doneList = SCRIPTS.filter(s => s.status === "DONE");
+      document.getElementById("tabScriptCnt").textContent = SCRIPTS.length;
       document.getElementById("kpiTotal").textContent = SCRIPTS.length;
       document.getElementById("kpiDone").textContent = doneList.length;
       document.getElementById("kpiPending").textContent = SCRIPTS.length - doneList.length;
       if (doneList.length) {
         const top = Math.max(...doneList.map(s => s.totalMarks));
         const avg = (doneList.reduce((sum, s) => sum + s.totalMarks, 0) / doneList.length).toFixed(1);
-        document.getElementById("kpiTop").textContent = `${fmtFrac(top)} / ${doneList[0].maxMarks}`;
-        document.getElementById("kpiAvg").textContent = `${avg} / ${doneList[0].maxMarks}`;
+        document.getElementById("kpiTop").textContent = `${fmtFrac(top)}/${doneList[0].maxMarks}`;
+        document.getElementById("kpiAvg").textContent = `${avg}/${doneList[0].maxMarks}`;
       } else {
         document.getElementById("kpiTop").textContent = "--";
         document.getElementById("kpiAvg").textContent = "--";
@@ -1785,7 +1769,7 @@ Return ONLY valid JSON:
       const list = getSortedFilteredScripts();
       const tb = document.getElementById("resTbody");
       if (!list.length) {
-        tb.innerHTML = `<tr><td colspan="10" class="c" style="padding:24px;color:#64748b;">${SCRIPTS.length ? "No matching student scripts." : "No student answer scripts uploaded yet."}</td></tr>`;
+        tb.innerHTML = `<tr><td colspan="10" class="c" style="padding:32px;color:#64748b;">${SCRIPTS.length ? "No matching student scripts." : "No student answer scripts uploaded yet. Click <b>✍️ Add Student Script PDFs</b> above to begin."}</td></tr>`;
         return;
       }
 
@@ -1793,16 +1777,11 @@ Return ONLY valid JSON:
         const badge = s.status === "DONE"
           ? (s.pdfDirty
               ? `<span class="badge b-rev" title="Edited — click Publish to update Drive PDF & Result Sheet">✏️ Re-Publish</span>`
-              : (s.driveSaved
-                  ? `<span class="badge b-ok" title="Saved to Google Drive & Live Result Sheet">☁️ Live</span>`
-                  : `<span class="badge b-ok">✅ Graded</span>`))
-          : s.status === "EVALUATING"
-            ? `<span class="badge b-run">🤖 Grading…</span>`
-            : s.status === "RENDERING"
-              ? `<span class="badge b-run">📄 Reading PDF…</span>`
-              : s.status === "ERROR"
-                ? `<span class="badge b-err" title="${esc(s.errMsg)}">❌ Error</span>`
-                : `<span class="badge b-wait">⏳ Pending</span>`;
+              : (s.driveSaved ? `<span class="badge b-ok" title="Saved to Google Drive & Live Result Sheet">☁️ Live</span>` : `<span class="badge b-ok">✅ Graded</span>`))
+          : s.status === "EVALUATING" ? `<span class="badge b-run">🤖 Grading…</span>`
+          : s.status === "RENDERING" ? `<span class="badge b-run">📄 Reading PDF…</span>`
+          : s.status === "ERROR" ? `<span class="badge b-err" title="${esc(s.errMsg)}">❌ Error</span>`
+          : `<span class="badge b-wait">⏳ Pending</span>`;
 
         const secTxt = s.sectionSummary.length
           ? s.sectionSummary.map(x => `<b>${esc(x.name)}:</b> ${fmtFrac(x.obtained)}`).join(" · ")
@@ -1843,7 +1822,7 @@ Return ONLY valid JSON:
       if (!confirm(`Remove ${cnt} selected script(s)?`)) return;
       SCRIPTS = SCRIPTS.filter(s => !s.selected);
       document.getElementById("chkAll").checked = false;
-      document.getElementById("scriptsInfo").textContent = `${SCRIPTS.length} student answer script PDF(s) queued`;
+      document.getElementById("scriptsInfo").textContent = `(${SCRIPTS.length} PDF(s) queued)`;
       renderTable();
     };
 
@@ -1879,8 +1858,7 @@ Return ONLY valid JSON:
     function openInspect(id) {
       const sc = SCRIPTS.find(x => x.id === id);
       if (!sc) return;
-      activeInspectId = id;
-      activePageIdx = 0;
+      activeInspectId = id; activePageIdx = 0;
       document.getElementById("insTitle").textContent = `Inspect & Override — ${sc.studentName || sc.fileName}`;
       document.getElementById("insSats").value = sc.satsNumber || "";
       document.getElementById("insName").value = sc.studentName || "";
@@ -1924,127 +1902,75 @@ Return ONLY valid JSON:
       activePageIdx = Math.max(0, Math.min(sc.pages.length - 1, activePageIdx));
       document.getElementById("pageLabel").textContent = `Page ${activePageIdx + 1} / ${sc.pages.length}`;
       await drawRedPenPageToCanvas(
-        document.getElementById("annotatedCanvas"),
-        sc,
-        sc.pages[activePageIdx],
+        document.getElementById("annotatedCanvas"), sc, sc.pages[activePageIdx],
         document.getElementById("chkShowAnnotations").checked
       );
     }
 
-    document.getElementById("btnPrevPage").onclick = () => {
-      const sc = SCRIPTS.find(x => x.id === activeInspectId);
-      if (sc && activePageIdx > 0) { activePageIdx--; renderInspectPageCanvas(sc); }
-    };
-    document.getElementById("btnNextPage").onclick = () => {
-      const sc = SCRIPTS.find(x => x.id === activeInspectId);
-      if (sc && activePageIdx < sc.pages.length - 1) { activePageIdx++; renderInspectPageCanvas(sc); }
-    };
-    document.getElementById("chkShowAnnotations").onchange = () => {
-      const sc = SCRIPTS.find(x => x.id === activeInspectId);
-      if (sc) renderInspectPageCanvas(sc);
-    };
-    document.getElementById("stampPosSel").onchange = e => {
-      const sc = SCRIPTS.find(x => x.id === activeInspectId);
-      if (sc) { sc.stampPosition = e.target.value; renderInspectPageCanvas(sc); }
-    };
+    document.getElementById("btnPrevPage").onclick = () => { const sc = SCRIPTS.find(x => x.id === activeInspectId); if (sc && activePageIdx > 0) { activePageIdx--; renderInspectPageCanvas(sc); } };
+    document.getElementById("btnNextPage").onclick = () => { const sc = SCRIPTS.find(x => x.id === activeInspectId); if (sc && activePageIdx < sc.pages.length - 1) { activePageIdx++; renderInspectPageCanvas(sc); } };
+    document.getElementById("chkShowAnnotations").onchange = () => { const sc = SCRIPTS.find(x => x.id === activeInspectId); if (sc) renderInspectPageCanvas(sc); };
+    document.getElementById("stampPosSel").onchange = e => { const sc = SCRIPTS.find(x => x.id === activeInspectId); if (sc) { sc.stampPosition = e.target.value; renderInspectPageCanvas(sc); } };
 
     document.getElementById("insQTbody").addEventListener("input", e => {
-      const inp = e.target.closest("input[data-qf]");
-      if (!inp) return;
-      const sc = SCRIPTS.find(x => x.id === activeInspectId);
-      if (!sc) return;
-      const qi = +inp.closest("tr[data-qi]").dataset.qi;
-      const f = inp.dataset.qf;
+      const inp = e.target.closest("input[data-qf]"); if (!inp) return;
+      const sc = SCRIPTS.find(x => x.id === activeInspectId); if (!sc) return;
+      const qi = +inp.closest("tr[data-qi]").dataset.qi, f = inp.dataset.qf;
       if (f === "maxMarks" || f === "awardedMarks") sc.questions[qi][f] = parseFloat(inp.value) || 0;
       else if (f === "pageNumber" || f === "yPercent") sc.questions[qi][f] = parseInt(inp.value, 10) || 1;
       else sc.questions[qi][f] = inp.value;
-
       recalculateScriptScores(sc);
       document.getElementById("insScoreHeadline").textContent = `${fmtFrac(sc.totalMarks)} / ${sc.maxMarks} (${sc.percentage}%)`;
-      document.getElementById("insSecBreakdown").innerHTML = sc.sectionSummary
-        .map(x => `<b>${esc(x.name)}:</b> ${fmtFrac(x.obtained)}/${x.maxMarks} (${x.counted} counted${x.extras ? `, ${x.extras} extra` : ""})`)
-        .join(" &nbsp;|&nbsp; ");
+      document.getElementById("insSecBreakdown").innerHTML = sc.sectionSummary.map(x => `<b>${esc(x.name)}:</b> ${fmtFrac(x.obtained)}/${x.maxMarks} (${x.counted} counted${x.extras ? `, ${x.extras} extra` : ""})`).join(" &nbsp;|&nbsp; ");
       renderInspectPageCanvas(sc);
     });
-
     document.getElementById("insQTbody").addEventListener("click", e => {
-      const del = e.target.closest("button[data-qdel]");
-      if (!del) return;
-      const sc = SCRIPTS.find(x => x.id === activeInspectId);
-      if (!sc) return;
-      sc.questions.splice(+del.dataset.qdel, 1);
-      renderInspectModal(sc);
+      const del = e.target.closest("button[data-qdel]"); if (!del) return;
+      const sc = SCRIPTS.find(x => x.id === activeInspectId); if (!sc) return;
+      sc.questions.splice(+del.dataset.qdel, 1); renderInspectModal(sc);
     });
-
     document.getElementById("btnAddQRow").onclick = () => {
-      const sc = SCRIPTS.find(x => x.id === activeInspectId);
-      if (!sc) return;
-      sc.questions.push({
-        qNo: String(sc.questions.length + 1),
-        section: SECTION_RULES[0] ? SECTION_RULES[0].name : "Part - A",
-        pageNumber: activePageIdx + 1,
-        yPercent: 50,
-        maxMarks: 2,
-        awardedMarks: 0,
-        diagramFeedback: "",
-        remark: "Manual entry",
-        marks: [],
-        isCounted: true,
-        isExtra: false
-      });
+      const sc = SCRIPTS.find(x => x.id === activeInspectId); if (!sc) return;
+      sc.questions.push({ qNo: String(sc.questions.length + 1), section: SECTION_RULES[0] ? SECTION_RULES[0].name : "Part - A", pageNumber: activePageIdx + 1, yPercent: 50, maxMarks: 2, awardedMarks: 0, diagramFeedback: "", remark: "Manual entry", marks: [], isCounted: true, isExtra: false });
       renderInspectModal(sc);
     };
 
     function saveInspectEdits() {
-      const sc = SCRIPTS.find(x => x.id === activeInspectId);
-      if (!sc) return;
+      const sc = SCRIPTS.find(x => x.id === activeInspectId); if (!sc) return;
       sc.satsNumber = document.getElementById("insSats").value.trim();
       sc.studentName = document.getElementById("insName").value.trim().toUpperCase();
       sc.fatherName = document.getElementById("insFather").value.trim().toUpperCase();
       sc.mobile = document.getElementById("insMobile").value.trim();
       sc.overallRemark = document.getElementById("insOverallRemark").value.trim();
       recalculateScriptScores(sc);
-      sc.pdfDirty = true;
-      sc.published = false;
+      sc.pdfDirty = true; sc.published = false;
       renderTable();
     }
 
     document.getElementById("btnInsSave").onclick = () => { saveInspectEdits(); document.getElementById("inspectModal").classList.remove("open"); };
-    document.getElementById("btnInsClose").onclick = () => { document.getElementById("inspectModal").classList.remove("open"); };
-    document.getElementById("btnInsDownloadPdf").onclick = async () => {
-      saveInspectEdits();
-      const sc = SCRIPTS.find(x => x.id === activeInspectId);
-      if (sc) downloadBlob(await buildEvaluatedPdfBlob(sc), safePdfFileName(sc));
-    };
+    document.getElementById("btnInsClose").onclick = () => document.getElementById("inspectModal").classList.remove("open");
+    document.getElementById("btnInsDownloadPdf").onclick = async () => { saveInspectEdits(); const sc = SCRIPTS.find(x => x.id === activeInspectId); if (sc) downloadBlob(await buildEvaluatedPdfBlob(sc), safePdfFileName(sc)); };
     document.getElementById("btnInsReEval").onclick = async () => {
-      const sc = SCRIPTS.find(x => x.id === activeInspectId);
-      if (!sc) return;
+      const sc = SCRIPTS.find(x => x.id === activeInspectId); if (!sc) return;
       document.getElementById("insTitle").textContent = "⏳ Re-Evaluating with Gemini API…";
-      try { await evaluateSingleScript(sc); openInspect(sc.id); }
-      catch (err) { alert("Re-evaluation failed: " + err.message); }
+      try { await evaluateSingleScript(sc); openInspect(sc.id); } catch (err) { alert("Re-evaluation failed: " + err.message); }
     };
 
     // =========================================================================
     // EXPORTS & CLOUD DRIVE PUBLISH
     // =========================================================================
     function downloadBlob(blob, filename) {
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
-      a.download = filename;
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
+      const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = filename;
+      document.body.appendChild(a); a.click(); a.remove();
     }
 
     document.getElementById("btnZipPdfs").onclick = async () => {
       const doneList = SCRIPTS.filter(s => s.status === "DONE");
       if (!doneList.length) return alert("Evaluate at least one student script first.");
-      const btn = document.getElementById("btnZipPdfs");
-      btn.disabled = true;
+      const btn = document.getElementById("btnZipPdfs"); btn.disabled = true;
       const zip = new window.JSZip();
       const examSlug = (document.getElementById("examNameInp").value.trim() || "Evaluated_Scripts").replace(/[^A-Za-z0-9]+/g, "_");
       const prog = document.getElementById("progBar");
-
       for (let i = 0; i < doneList.length; i++) {
         const sc = doneList[i];
         setStatus(`Building Red-Pen Evaluated PDF (${i + 1}/${doneList.length}): ${safePdfFileName(sc)}…`);
@@ -2057,8 +1983,7 @@ Return ONLY valid JSON:
     };
 
     document.getElementById("btnPrintResult").onclick = () => {
-      const doneList = SCRIPTS.filter(s => s.status === "DONE")
-        .sort((a, b) => b.totalMarks - a.totalMarks || (a.studentName || "").localeCompare(b.studentName || ""));
+      const doneList = SCRIPTS.filter(s => s.status === "DONE").sort((a, b) => b.totalMarks - a.totalMarks || (a.studentName || "").localeCompare(b.studentName || ""));
       if (!doneList.length) return alert("Evaluate at least one student script first.");
       const examName = document.getElementById("examNameInp").value.trim() || "MODEL TEST";
       const subject = document.getElementById("subjectInp").value.trim() || "";
@@ -2084,46 +2009,17 @@ Return ONLY valid JSON:
         td.c, th.c { text-align: center; }
         .sig { display: flex; justify-content: space-between; margin-top: 32px; font-weight: bold; }
       </style></head><body>
-      <div class="hdr">
-        <img src="${LOGO_DATA_URI}" />
-        <div class="hdr-t">
-          <div>DECCAN EDUCATION SOCIETY (R.)</div>
-          <h2>PRAGATHI P.U. COLLEGE, GURUMATKAL (KY0434)</h2>
-          <div class="sub">${esc(examName)} — ${esc(clsName)} ${esc(subject)} · RESULT SHEET (TOPPER TO LOWEST)</div>
-        </div>
-      </div>
-      <div style="display:flex;justify-content:space-between;font-weight:bold;margin-bottom:6px;">
-        <span>Total Students Evaluated: ${doneList.length}</span>
-        <span>Max Marks: ${maxMarks}</span>
-        <span>Date: ${new Date().toLocaleDateString("en-IN")}</span>
-      </div>
-      <table>
-        <thead>
-          <tr>
-            <th class="c">Sl.</th><th class="c">Rank</th><th>SATS Number</th><th>Student Name</th><th>Father's Name</th>
-            ${secCols.map(c => `<th class="c">${esc(c)}</th>`).join("")}
-            <th class="c">Total<br>(${maxMarks})</th><th class="c">%</th>
-          </tr>
-        </thead>
-        <tbody>
-          ${doneList.map((s, i) => `<tr>
-            <td class="c">${i + 1}</td><td class="c"><b>${s.rank}</b></td>
-            <td><b>${esc(s.satsNumber || "—")}</b></td><td><b>${esc(s.studentName || "—")}</b></td><td>${esc(s.fatherName || "—")}</td>
-            ${secCols.map(c => { const f = s.sectionSummary.find(x => x.name === c); return `<td class="c">${f ? fmtFrac(f.obtained) : "—"}</td>`; }).join("")}
-            <td class="c" style="font-weight:bold;color:#c8102e;">${fmtFrac(s.totalMarks)}</td>
-            <td class="c"><b>${s.percentage}%</b></td>
-          </tr>`).join("")}
-        </tbody>
-      </table>
+      <div class="hdr"><img src="${LOGO_DATA_URI}" /><div class="hdr-t"><div>DECCAN EDUCATION SOCIETY (R.)</div><h2>PRAGATHI P.U. COLLEGE, GURUMATKAL (KY0434)</h2><div class="sub">${esc(examName)} — ${esc(clsName)} ${esc(subject)} · RESULT SHEET (TOPPER TO LOWEST)</div></div></div>
+      <div style="display:flex;justify-content:space-between;font-weight:bold;margin-bottom:6px;"><span>Total Students Evaluated: ${doneList.length}</span><span>Max Marks: ${maxMarks}</span><span>Date: ${new Date().toLocaleDateString("en-IN")}</span></div>
+      <table><thead><tr><th class="c">Sl.</th><th class="c">Rank</th><th>SATS Number</th><th>Student Name</th><th>Father's Name</th>${secCols.map(c => `<th class="c">${esc(c)}</th>`).join("")}<th class="c">Total<br>(${maxMarks})</th><th class="c">%</th></tr></thead>
+      <tbody>${doneList.map((s, i) => `<tr><td class="c">${i + 1}</td><td class="c"><b>${s.rank}</b></td><td><b>${esc(s.satsNumber || "—")}</b></td><td><b>${esc(s.studentName || "—")}</b></td><td>${esc(s.fatherName || "—")}</td>${secCols.map(c => { const f = s.sectionSummary.find(x => x.name === c); return `<td class="c">${f ? fmtFrac(f.obtained) : "—"}</td>`; }).join("")}<td class="c" style="font-weight:bold;color:#c8102e;">${fmtFrac(s.totalMarks)}</td><td class="c"><b>${s.percentage}%</b></td></tr>`).join("")}</tbody></table>
       <div class="sig"><span>Subject Lecturer</span><span>Exam Coordinator</span><span>Principal, Pragathi P.U. College</span></div>
-      <script>window.onload=function(){setTimeout(function(){window.print();},250);};<\/script>
-      </body></html>`);
+      <script>window.onload=function(){setTimeout(function(){window.print();},250);};<\/script></body></html>`);
       w.document.close();
     };
 
     document.getElementById("btnExportXlsx").onclick = () => {
-      const doneList = SCRIPTS.filter(s => s.status === "DONE")
-        .sort((a, b) => b.totalMarks - a.totalMarks || (a.studentName || "").localeCompare(b.studentName || ""));
+      const doneList = SCRIPTS.filter(s => s.status === "DONE").sort((a, b) => b.totalMarks - a.totalMarks || (a.studentName || "").localeCompare(b.studentName || ""));
       if (!doneList.length) return alert("Evaluate at least one student script first.");
       const secCols = [...new Set(doneList.flatMap(s => s.sectionSummary.map(x => x.name)))];
       const summaryRows = doneList.map((s, i) => {
@@ -2151,24 +2047,18 @@ Return ONLY valid JSON:
       const doneList = SCRIPTS.filter(s => s.status === "DONE");
       if (!doneList.length) return alert("Evaluate at least one student script before publishing.");
 
-      const btn = document.getElementById("btnPublishCloud");
-      btn.disabled = true;
+      const btn = document.getElementById("btnPublishCloud"); btn.disabled = true;
       const prog = document.getElementById("progBar");
       const examName = document.getElementById("examNameInp").value.trim() || "Model Test";
-
       let ok = 0, fail = 0;
+
       for (let i = 0; i < doneList.length; i++) {
         const sc = doneList[i];
         const verb = (!sc.pdfFileId || sc.pdfDirty) ? "Uploading updated PDF & Result" : "Updating Result Sheet & View Link";
         setStatus(`${verb} (${i + 1}/${doneList.length}): ${sc.studentName || safePdfFileName(sc)}…`);
         prog.style.width = `${Math.round(((i + 1) / doneList.length) * 100)}%`;
-        try {
-          await saveOrPublishOneScript(sc, false);
-          ok++;
-        } catch (err) {
-          sc.errMsg = err.message;
-          fail++;
-        }
+        try { await saveOrPublishOneScript(sc, false); ok++; }
+        catch (err) { sc.errMsg = err.message; fail++; }
         renderTable();
       }
 
@@ -2176,18 +2066,20 @@ Return ONLY valid JSON:
       if (ok > 0) {
         const banner = document.getElementById("publishBanner");
         banner.style.display = "flex";
-        banner.innerHTML = `<span>✅ Published <b>${ok}</b> student result(s) &amp; evaluated PDFs for <b>${esc(examName)}</b>! Parents &amp; students can now see the Result Sheet and click View Script.</span>
+        banner.innerHTML = `<span>✅ Published <b>${ok}</b> student result(s) &amp; evaluated PDFs for <b>${esc(examName)}</b>!</span>
           <a class="btn btn-green btn-sm" href="script-result.html?exam=${encodeURIComponent(examName)}" target="_blank" rel="noopener">📄 Open Live Results Portal ↗</a>`;
       }
       btn.disabled = false;
     };
 
+    function setSetupMsg(msg, isErr) {
+      const el = document.getElementById("setupStatusMsg");
+      el.textContent = msg; el.style.color = isErr ? "#c8102e" : "#15803d";
+    }
     function setStatus(msg, isErr) {
       const el = document.getElementById("statusBar");
-      el.textContent = msg;
-      el.style.color = isErr ? "#c8102e" : "#0b2a5b";
+      el.textContent = msg; el.style.color = isErr ? "#c8102e" : "#0b2a5b";
     }
-
     function esc(s) {
       return String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
     }
@@ -2197,6 +2089,7 @@ Return ONLY valid JSON:
     loadMasterDb();
     updateApiUi();
     checkVaultStatus();
+    syncEvalSummaryStrip();
   })();
   </script>
 </body>
