@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Evaluated Exam Results &amp; Answer Scripts — Pragathi P.U. College, Gurumatkal</title>
+  <title>Student Result &amp; Evaluated Answer Script — Pragathi P.U. College, Gurumatkal</title>
   <style>
     :root {
       --navy: #0b2a5b;
@@ -39,96 +39,111 @@
       display: inline-flex; align-items: center; gap: 6px;
     }
     .home-btn:hover { background: rgba(255,255,255,0.24); }
-
-    .wrap { max-width: 1180px; width: 100%; margin: 20px auto; padding: 0 16px; flex: 1; }
-    .card {
-      background: #fff; border: 1px solid var(--line); border-radius: 10px;
-      padding: 18px 20px; box-shadow: 0 2px 12px rgba(15,23,42,0.06); margin-bottom: 16px;
+    .pill {
+      background: #fff; color: var(--maroon); padding: 3px 12px; border-radius: 14px;
+      font-size: 12.5px; font-weight: bold;
     }
 
-    .controls-row {
-      display: flex; gap: 10px; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    .wrap { max-width: 980px; width: 100%; margin: 24px auto; padding: 0 16px; flex: 1; }
+    .search-card {
+      background: #fff; border: 1px solid var(--line); border-top: 4px solid var(--navy);
+      border-radius: 12px; padding: 26px 22px; text-align: center;
+      box-shadow: 0 3px 14px rgba(15,23,42,0.06); margin-bottom: 20px;
     }
-    .controls-row select, .controls-row input {
-      padding: 9px 13px; font-size: 15px; font-weight: bold;
-      border: 1.5px solid #94a3b8; border-radius: 7px; background: #fff; color: #0f172a;
+    .search-card h2 { margin: 0 0 6px; color: var(--navy); font-size: 23px; }
+    .search-card p { margin: 0 0 16px; color: #475569; font-size: 15px; }
+    .search-row {
+      display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; align-items: center;
+    }
+    .search-row select, .search-row input {
+      padding: 11px 14px; font-size: 16px; font-weight: bold;
+      border: 1.5px solid #94a3b8; border-radius: 8px; background: #fff; color: #0f172a;
+    }
+    .search-row select { min-width: 250px; max-width: 360px; }
+    .search-row input { width: 255px; max-width: 100%; text-align: center; letter-spacing: 1px; }
+    .hint-txt {
+      margin-top: 10px; font-size: 13px; color: #64748b;
     }
     .btn {
-      background: var(--navy); color: #fff; border: none; padding: 9px 16px;
-      font-size: 14.5px; font-weight: bold; border-radius: 7px; cursor: pointer;
+      background: var(--navy); color: #fff; border: none; padding: 11px 22px;
+      font-size: 15px; font-weight: bold; border-radius: 8px; cursor: pointer;
       text-decoration: none; display: inline-flex; align-items: center; gap: 6px;
     }
     .btn:hover { background: #081e42; }
-    .btn-green { background: var(--green); }
-    .btn-green:hover { background: #166534; }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
     .btn-maroon { background: var(--maroon); }
     .btn-maroon:hover { background: #5a0d1a; }
+    .btn-green { background: var(--green); }
+    .btn-green:hover { background: #166534; }
     .btn-blue { background: var(--blue); }
     .btn-blue:hover { background: #1e40af; }
-    .btn-outline { background: #fff; color: var(--navy); border: 1.5px solid var(--navy); }
-    .btn-sm { padding: 5px 11px; font-size: 13.5px; }
-
-    .kpi-grid {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
-      gap: 10px; margin-bottom: 16px;
-    }
-    .kpi {
-      background: #fff; border: 1px solid var(--line); border-top: 4px solid var(--navy);
-      border-radius: 8px; padding: 11px 14px;
-    }
-    .kpi.maroon { border-top-color: var(--maroon); }
-    .kpi.green { border-top-color: var(--green); }
-    .kpi.gold { border-top-color: var(--gold); }
-    .kpi small { display: block; font-size: 11.5px; color: #475569; text-transform: uppercase; font-weight: bold; }
-    .kpi b { display: block; font-size: 22px; color: var(--navy); margin-top: 3px; }
-    .kpi.maroon b { color: var(--maroon); }
-    .kpi.green b { color: var(--green); }
-
-    .scroll { overflow-x: auto; border: 1px solid var(--line); border-radius: 7px; }
-    table { width: 100%; border-collapse: collapse; font-size: 14.5px; }
-    th, td { border: 1px solid #cbd5e1; padding: 8px 10px; text-align: left; vertical-align: middle; }
-    th { background: #e8eef7; color: var(--navy); font-weight: bold; white-space: nowrap; }
-    td.c, th.c { text-align: center; }
-    tr:nth-child(even) td { background: #f8fafc; }
-    tr:hover td { background: #eff6ff; }
-
-    .rank-pill {
-      display: inline-block; min-width: 30px; padding: 2px 7px; border-radius: 12px;
-      font-weight: bold; font-size: 13px; text-align: center;
-      background: #e2e8f0; color: #0f172a;
-    }
-    .rank-1 { background: #fef08a; color: #854d0e; border: 1px solid #eab308; }
-    .rank-2 { background: #e2e8f0; color: #334155; border: 1px solid #94a3b8; }
-    .rank-3 { background: #fed7aa; color: #9a3412; border: 1px solid #f97316; }
+    .btn-outline { background: #fff; color: var(--navy); border: 1.5px solid var(--navy); padding: 8px 14px; font-size: 14px; }
 
     .alert {
-      margin-top: 12px; padding: 11px 14px; border-radius: 8px;
+      margin-top: 16px; padding: 12px 16px; border-radius: 8px;
       background: #fee2e2; border: 1px solid #fca5a5; color: #991b1b;
-      font-weight: bold; display: none; text-align: center;
+      font-weight: bold; font-size: 14.5px; display: none;
     }
 
-    /* Full-Screen Evaluated Answer Script Viewer Modal */
-    .modal-bg {
-      position: fixed; inset: 0; background: rgba(15,23,42,0.78);
-      display: none; align-items: center; justify-content: center; z-index: 9999; padding: 10px;
+    .result-card {
+      background: #fff; border: 2px solid var(--navy); border-radius: 10px;
+      padding: 20px 24px; display: none; box-shadow: 0 3px 16px rgba(15,23,42,0.07);
     }
-    .modal-bg.open { display: flex; }
-    .modal {
-      background: #fff; width: min(1140px, 98vw); height: 95vh;
-      border-radius: 10px; display: flex; flex-direction: column; overflow: hidden;
-      box-shadow: 0 12px 42px rgba(0,0,0,0.45);
+    .rc-hdr {
+      display: flex; align-items: center; gap: 14px; border-bottom: 2px solid var(--navy);
+      padding-bottom: 10px; margin-bottom: 14px; flex-wrap: wrap;
     }
-    .modal-hdr {
-      background: var(--navy); color: #fff; padding: 11px 16px;
-      display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
+    .rc-hdr img { width: 62px; height: 62px; }
+    .rc-hdr-txt { flex: 1; text-align: center; min-width: 240px; }
+    .rc-hdr-txt h2 { margin: 2px 0; color: var(--navy); font-size: 21px; }
+    .rc-hdr-txt .t2 { font-size: 15px; font-weight: bold; color: var(--maroon); }
+
+    .exam-switch-bar {
+      display: none; align-items: center; gap: 8px; flex-wrap: wrap;
+      background: #eff6ff; border: 1px solid #93c5fd; border-radius: 6px;
+      padding: 8px 12px; margin-bottom: 14px; font-size: 13.5px;
     }
-    .modal-info {
-      background: #f8fafc; border-bottom: 1px solid var(--line); padding: 10px 16px;
-      display: flex; flex-wrap: wrap; gap: 12px 22px; align-items: center; font-size: 14.5px;
+    .exam-switch-bar button {
+      background: #fff; color: var(--navy); border: 1px solid var(--navy);
+      padding: 4px 11px; border-radius: 14px; font-weight: bold; cursor: pointer; font-size: 13px;
     }
-    .modal-info small { display: block; font-size: 11px; color: #475569; text-transform: uppercase; font-weight: bold; }
-    .modal-body { flex: 1; display: flex; flex-direction: column; overflow: hidden; background: #e2e8f0; }
-    .pdf-frame { width: 100%; height: 100%; border: none; flex: 1; background: #e2e8f0; }
+    .exam-switch-bar button.active { background: var(--navy); color: #fff; }
+
+    .info-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 8px 16px; background: #f8fafc; border: 1px solid var(--line);
+      padding: 12px 14px; border-radius: 6px; margin-bottom: 14px; font-size: 15px;
+    }
+    .info-grid small { display: block; font-size: 11.5px; color: #475569; text-transform: uppercase; font-weight: bold; }
+    .info-grid b { color: #0f172a; font-size: 16px; }
+
+    table { width: 100%; border-collapse: collapse; margin-bottom: 14px; font-size: 15px; }
+    th, td { border: 1px solid #64748b; padding: 8px 10px; text-align: left; }
+    th { background: #e8eef7; color: var(--navy); font-weight: bold; }
+    td.c, th.c { text-align: center; }
+    .tot-row td { background: #eef2ff; font-weight: bold; font-size: 16.5px; color: var(--redpen); }
+
+    .remark-box {
+      background: #fff9fa; border: 1px solid #fca5a5; border-left: 4px solid var(--redpen);
+      padding: 10px 13px; border-radius: 6px; margin-bottom: 16px; font-size: 14.5px; display: none;
+    }
+
+    .action-bar {
+      display: flex; gap: 10px; flex-wrap: wrap; align-items: center;
+      padding: 12px 14px; background: #f8fafc; border: 1.5px solid var(--line);
+      border-radius: 8px; margin-bottom: 14px;
+    }
+
+    .pdf-box {
+      display: none; border: 2px solid var(--navy); border-radius: 8px;
+      overflow: hidden; background: #e2e8f0; margin-top: 10px;
+    }
+    .pdf-box-hdr {
+      background: var(--navy); color: #fff; padding: 8px 14px;
+      display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
+      font-size: 14px; font-weight: bold;
+    }
+    iframe.pdf-frame { width: 100%; height: 78vh; min-height: 540px; border: none; display: block; background: #e2e8f0; }
 
     footer { background: var(--navy); color: #dbeafe; text-align: center; padding: 12px; font-size: 13px; margin-top: 24px; }
     @media print {
@@ -136,7 +151,7 @@
       .no-print { display: none !important; }
       body { background: #fff; }
       .wrap { max-width: 100%; margin: 0; padding: 0; }
-      .card { box-shadow: none; border: none; padding: 0; }
+      .result-card { border: 1.5px solid #000; box-shadow: none; padding: 14px; }
     }
   </style>
 </head>
@@ -152,81 +167,80 @@
     </div>
     <div style="display:flex;gap:8px;flex-wrap:wrap;">
       <a class="home-btn" href="index.html">🏠 College Home</a>
-      <a class="home-btn" href="weekly-test-result.html">📊 Weekly OMR Results</a>
+      <a class="home-btn" href="results.html">📋 All Results</a>
     </div>
   </div>
   <div class="sub-bar no-print">
-    <span>EVALUATED EXAMINATION RESULTS &amp; ANSWER SCRIPT PORTAL</span>
-    <span>Parents &amp; Students: View Result Sheet &amp; Evaluated Red-Pen Answer Script</span>
+    <span>EVALUATED EXAMINATION RESULT &amp; ANSWER SCRIPT PORTAL</span>
+    <span class="pill">Private SATS Number Lookup</span>
   </div>
 
   <div class="wrap">
-    <!-- Filter & Search Bar -->
-    <div class="card no-print">
-      <div class="controls-row">
-        <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;flex:1;">
-          <select id="examSel" style="min-width:250px;flex:1;max-width:390px;">
-            <option value="">⏳ Loading published exams…</option>
-          </select>
-          <input type="search" id="searchInp" placeholder="🔍 Enter 9-Digit SATS No. or Student Name…" style="min-width:240px;flex:1;max-width:340px;" />
-          <button type="button" class="btn" id="btnFindStudent">🔍 Search / Open</button>
-        </div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;">
-          <button type="button" class="btn btn-outline btn-sm" id="btnRefresh">🔄 Refresh</button>
-          <button type="button" class="btn btn-maroon btn-sm" onclick="window.print()">🖨️ Print Sheet</button>
-        </div>
+    <!-- PRIVATE SATS LOOKUP CARD (NO STUDENT PAPERS SHOWN BEFORE ENTERING SATS NUMBER) -->
+    <div class="search-card no-print">
+      <h2>Check Your Exam Result &amp; Evaluated Answer Script</h2>
+      <p>Select your Examination and enter your <b>9-Digit SATS Number</b> (including leading <b>0</b>) to view your marks and red-pen evaluated answer script.</p>
+      <div class="search-row">
+        <select id="examSel" aria-label="Select Examination">
+          <option value="">Latest Published Exam</option>
+        </select>
+        <input type="text" id="satsInp" inputmode="numeric" maxlength="12" placeholder="Enter 9-Digit SATS No." />
+        <button type="button" class="btn" id="btnLookup">🔍 Get Result</button>
       </div>
+      <div class="hint-txt">Example: <b>017671186</b> · Only your individual result and evaluated answer paper will be displayed.</div>
       <div class="alert" id="alertBox"></div>
     </div>
 
-    <!-- KPI Strip -->
-    <div class="kpi-grid" id="kpiGrid" style="display:none;">
-      <div class="kpi"><small>Exam &amp; Subject</small><b id="kpiExam" style="font-size:16px;">—</b></div>
-      <div class="kpi green"><small>Students Evaluated</small><b id="kpiCount">0</b></div>
-      <div class="kpi maroon" id="kpiTopBox"><small>Highest Score</small><b id="kpiTop">—</b></div>
-      <div class="kpi gold" id="kpiAvgBox"><small>Class Average</small><b id="kpiAvg">—</b></div>
-    </div>
-
-    <!-- Live Published Result Sheet Table -->
-    <div class="card">
-      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
-        <div>
-          <h2 id="sheetTitle" style="margin:0;color:var(--navy);font-size:20px;">Published Examination Result Sheet</h2>
-          <small id="sheetSub" style="color:#475569;font-size:13.5px;">Click the <b>👁️ View Script</b> button beside any student's name to view or download their evaluated answer paper.</small>
+    <!-- INDIVIDUAL STUDENT RESULT CARD (HIDDEN UNTIL VALID SATS ENTERED) -->
+    <div class="result-card" id="resultCard">
+      <div class="rc-hdr">
+        <img id="rcLogo" alt="Pragathi P.U. College Crest" />
+        <div class="rc-hdr-txt">
+          <div style="font-size:13px;font-weight:bold;color:#334155;">DECCAN EDUCATION SOCIETY (R.)</div>
+          <h2>PRAGATHI P.U. COLLEGE, GURUMATKAL (KY0434)</h2>
+          <div class="t2" id="rcExamTitle">OFFICIAL EXAMINATION RESULT &amp; EVALUATED ANSWER SCRIPT</div>
         </div>
-        <span id="countBadge" style="font-weight:bold;color:var(--maroon);font-size:14px;"></span>
+        <button type="button" class="btn btn-outline no-print" onclick="window.print()">🖨️ Print Result</button>
       </div>
 
-      <div class="scroll">
-        <table id="resultTable">
-          <thead id="resThead">
-            <tr><th>Loading…</th></tr>
+      <!-- Shown only if this student has multiple published exams -->
+      <div class="exam-switch-bar no-print" id="studentExamBar"></div>
+
+      <div class="info-grid" id="candInfo"></div>
+
+      <div id="marksSection" style="display:none;">
+        <table>
+          <thead>
+            <tr>
+              <th>Part / Section</th>
+              <th class="c" style="width:130px;">Max Marks</th>
+              <th class="c" style="width:150px;">Marks Obtained</th>
+            </tr>
           </thead>
-          <tbody id="resTbody">
-            <tr><td class="c" style="padding:26px;color:#475569;">⏳ Loading published results and evaluated answer scripts…</td></tr>
-          </tbody>
+          <tbody id="marksTbody"></tbody>
         </table>
+        <div class="remark-box" id="remarkBox"></div>
       </div>
-    </div>
-  </div>
 
-  <!-- Evaluated Answer Script PDF Modal -->
-  <div class="modal-bg no-print" id="viewModal">
-    <div class="modal">
-      <div class="modal-hdr">
-        <div>
-          <strong id="vmTitle" style="font-size:17px;">Evaluated Answer Script</strong>
-          <div id="vmSub" style="font-size:12.5px;color:#dbeafe;"></div>
-        </div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;">
-          <a id="vmOpenNew" class="btn btn-blue btn-sm" href="#" target="_blank" rel="noopener">↗ Open Full Screen</a>
-          <a id="vmDownload" class="btn btn-green btn-sm" href="#" target="_blank" rel="noopener">📥 Download PDF</a>
-          <button type="button" class="btn btn-sm" style="background:#fff;color:var(--navy);" id="vmClose">✕ Close</button>
-        </div>
+      <!-- VIEW / DOWNLOAD EVALUATED ANSWER SCRIPT BUTTONS -->
+      <div class="action-bar no-print" id="scriptActionBar" style="display:none;">
+        <button type="button" class="btn btn-maroon" id="btnTogglePdf">👁️ View Evaluated Answer Script</button>
+        <a class="btn btn-blue" id="btnOpenFull" href="#" target="_blank" rel="noopener">↗ Open Full Screen</a>
+        <a class="btn btn-green" id="btnDownloadPdf" href="#" target="_blank" rel="noopener">📥 Download Evaluated PDF</a>
       </div>
-      <div class="modal-info" id="vmInfoBar"></div>
-      <div class="modal-body">
-        <iframe id="vmPdfFrame" class="pdf-frame" title="Evaluated Answer Script PDF"></iframe>
+
+      <!-- EMBEDDED GOOGLE DRIVE EVALUATED PDF VIEWER (OPENS WHEN VIEW BUTTON CLICKED) -->
+      <div class="pdf-box no-print" id="pdfBox">
+        <div class="pdf-box-hdr">
+          <span id="pdfBoxTitle">Evaluated Answer Script (Red-Pen Marked PDF)</span>
+          <button type="button" class="btn btn-outline" style="padding:3px 10px;font-size:12.5px;" id="btnHidePdf">✕ Hide Preview</button>
+        </div>
+        <iframe id="pdfFrame" class="pdf-frame" title="Evaluated Answer Script PDF"></iframe>
+      </div>
+
+      <div style="display:flex;justify-content:space-between;margin-top:22px;font-size:13.5px;color:#334155;flex-wrap:wrap;gap:8px;">
+        <span id="evalDateTxt">Evaluated On: --</span>
+        <span style="font-weight:bold;color:var(--navy);">Principal / Exam Coordinator, Pragathi P.U. College</span>
       </div>
     </div>
   </div>
@@ -246,12 +260,21 @@
     })();
 
     document.getElementById("topLogo").src = LOGO;
+    document.getElementById("rcLogo").src = LOGO;
 
-    let EXAMS = [];
-    let CURRENT_ROWS = [];
+    let ACTIVE_RECORD = null;
+    let STUDENT_ALL_EXAMS = [];
 
     function esc(s) {
       return String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+    }
+
+    // Preserve 9-digit SATS leading zero everywhere (e.g. 17671186 -> 017671186)
+    function formatSats9(raw) {
+      const digits = String(raw ?? "").replace(/\D+/g, "");
+      if (!digits) return String(raw ?? "").trim();
+      if (digits.length >= 6 && digits.length < 9) return digits.padStart(9, "0");
+      return digits;
     }
 
     function fmtFrac(num) {
@@ -289,217 +312,194 @@
       if (!msg) { box.style.display = "none"; return; }
       box.textContent = msg;
       box.style.display = "block";
+      document.getElementById("resultCard").style.display = "none";
     }
 
-    async function loadExamListAndInitialResults() {
-      showAlert("");
+    // Load ONLY exam titles for the dropdown (never loads any student names or papers!)
+    async function loadExamDropdown() {
+      if (!API_URL) return;
       const sel = document.getElementById("examSel");
-      sel.innerHTML = `<option value="">⏳ Loading exams…</option>`;
       try {
         const d = await apiGet("action=getExamList");
-        EXAMS = (d && d.status === "success" && Array.isArray(d.exams)) ? d.exams : [];
-        if (!EXAMS.length) {
-          sel.innerHTML = `<option value="">No published exams yet</option>`;
-          document.getElementById("resThead").innerHTML = `<tr><th>Status</th></tr>`;
-          document.getElementById("resTbody").innerHTML = `<tr><td class="c" style="padding:28px;color:#475569;">No evaluated exam results have been published yet. Please check back soon.</td></tr>`;
-          document.getElementById("kpiGrid").style.display = "none";
-          return;
+        const exams = (d && d.status === "success" && Array.isArray(d.exams)) ? [...d.exams].reverse() : [];
+        sel.innerHTML = `<option value="">Latest Published Exam</option>` +
+          exams.map(x => `<option value="${esc(x.examName)}">${esc(x.examName)}${x.className || x.subject ? ` — ${esc([x.className, x.subject].filter(Boolean).join(" "))}` : ""}</option>`).join("");
+
+        const urlExam = new URLSearchParams(location.search).get("exam");
+        if (urlExam) {
+          const hit = exams.find(x => x.examName.toLowerCase() === urlExam.toLowerCase());
+          if (hit) sel.value = hit.examName;
         }
-
-        // Newest exam first
-        const ordered = [...EXAMS].reverse();
-        sel.innerHTML = ordered.map(x =>
-          `<option value="${esc(x.examName)}">${esc(x.examName)}${x.className || x.subject ? ` — ${esc((x.className || "") + " " + (x.subject || ""))}` : ""} (${x.count})</option>`
-        ).join("");
-
-        const urlParams = new URLSearchParams(location.search);
-        const urlExam = urlParams.get("exam");
-        const urlSats = urlParams.get("sats");
-        if (urlExam && ordered.some(x => x.examName.toLowerCase() === urlExam.toLowerCase())) {
-          const exact = ordered.find(x => x.examName.toLowerCase() === urlExam.toLowerCase());
-          sel.value = exact.examName;
-        }
-        if (urlSats) document.getElementById("searchInp").value = urlSats;
-
-        await loadExamResults(sel.value, urlSats);
-      } catch (err) {
-        showAlert("Could not connect to the Results server right now. Please refresh and try again.");
-      }
+      } catch (e) {}
     }
 
-    async function loadExamResults(examName, autoOpenSats) {
-      showAlert("");
-      document.getElementById("resTbody").innerHTML = `<tr><td colspan="9" class="c" style="padding:26px;color:#475569;">⏳ Loading result sheet for ${esc(examName)}…</td></tr>`;
-      try {
-        const d = await apiGet("action=getAllScriptResults&exam=" + encodeURIComponent(examName || ""));
-        const rows = (d && d.status === "success" && Array.isArray(d.results)) ? d.results : [];
-
-        // Sort Topper -> Lowest and compute Rank
-        rows.sort((a, b) => Number(b.totalMarks || 0) - Number(a.totalMarks || 0) || String(a.studentName || "").localeCompare(String(b.studentName || "")));
-        const scores = rows.map(r => Number(r.totalMarks || 0));
-        rows.forEach(r => { r.rank = scores.indexOf(Number(r.totalMarks || 0)) + 1; });
-        CURRENT_ROWS = rows;
-
-        renderSheet(examName);
-
-        // If opened via direct link ?sats=..., auto-open that student's Evaluated Answer Script modal!
-        if (autoOpenSats) {
-          const clean = String(autoOpenSats).trim().replace(/^0+/, "");
-          const hit = CURRENT_ROWS.find(r => String(r.satsNumber || "").trim().replace(/^0+/, "") === clean);
-          if (hit) openScriptModal(hit);
-        }
-      } catch (err) {
-        showAlert("Failed to load results for " + examName + ". Please try again.");
-      }
-    }
-
-    function renderSheet(examName) {
-      const q = (document.getElementById("searchInp").value || "").trim().toLowerCase();
-      const filtered = CURRENT_ROWS.filter(r => {
-        if (!q) return true;
-        return `${r.satsNumber || ""} ${r.studentName || ""} ${r.fatherName || ""}`.toLowerCase().includes(q);
-      });
-
-      const first = CURRENT_ROWS[0] || {};
-      const showMarks = CURRENT_ROWS.some(r => r.showMarksToStudent !== false);
-      const maxMarks = first.maxMarks || 70;
-
-      document.getElementById("sheetTitle").textContent =
-        `${examName || first.examName || "Examination"} — ${[first.className, first.subject].filter(Boolean).join(" ")} Result Sheet`;
-      document.getElementById("countBadge").textContent = `Showing ${filtered.length} of ${CURRENT_ROWS.length} student(s)`;
-
-      // KPIs
-      if (CURRENT_ROWS.length) {
-        document.getElementById("kpiGrid").style.display = "grid";
-        document.getElementById("kpiExam").textContent = `${examName || first.examName} (${first.subject || first.className || ""})`;
-        document.getElementById("kpiCount").textContent = CURRENT_ROWS.length;
-        document.getElementById("kpiTopBox").style.display = showMarks ? "block" : "none";
-        document.getElementById("kpiAvgBox").style.display = showMarks ? "block" : "none";
-        if (showMarks) {
-          const top = Math.max(...CURRENT_ROWS.map(r => Number(r.totalMarks || 0)));
-          const avg = (CURRENT_ROWS.reduce((s, r) => s + Number(r.totalMarks || 0), 0) / CURRENT_ROWS.length).toFixed(1);
-          document.getElementById("kpiTop").textContent = `${fmtFrac(top)} / ${maxMarks}`;
-          document.getElementById("kpiAvg").textContent = `${avg} / ${maxMarks}`;
-        }
-      } else {
-        document.getElementById("kpiGrid").style.display = "none";
-      }
-
-      // Dynamic section columns (Part - A, Part - B, Part - C, Part - D...)
-      const secCols = showMarks
-        ? [...new Set(CURRENT_ROWS.flatMap(r => Array.isArray(r.sectionSummary) ? r.sectionSummary.map(s => s.name) : []))]
-        : [];
-
-      document.getElementById("resThead").innerHTML = `<tr>
-        ${showMarks ? `<th class="c" style="width:58px;">Rank</th>` : `<th class="c" style="width:46px;">#</th>`}
-        <th style="width:125px;">SATS Number</th>
-        <th>Student Name</th>
-        <th>Father's Name</th>
-        ${secCols.map(c => `<th class="c">${esc(c)}</th>`).join("")}
-        ${showMarks ? `<th class="c">Total<br><small>(${maxMarks})</small></th><th class="c">%</th>` : ""}
-        <th class="c no-print" style="width:150px;">Answer Script</th>
-      </tr>`;
-
-      const tb = document.getElementById("resTbody");
-      if (!filtered.length) {
-        const cols = 5 + secCols.length + (showMarks ? 2 : 0);
-        tb.innerHTML = `<tr><td colspan="${cols}" class="c" style="padding:24px;color:#64748b;">No matching student found. Check the SATS Number or Student Name and try again.</td></tr>`;
+    // Fetch ONLY the single student matching the entered SATS number
+    async function lookupBySats(rawInput) {
+      const raw = String(rawInput || "").trim();
+      const digits = raw.replace(/\D+/g, "");
+      if (!digits || digits.length < 6) {
+        showAlert("Please enter your valid 9-Digit SATS Number (including leading 0, e.g. 017671186).");
         return;
       }
 
-      tb.innerHTML = filtered.map((r, idx) => {
-        const rCls = r.rank === 1 ? "rank-1" : r.rank === 2 ? "rank-2" : r.rank === 3 ? "rank-3" : "";
-        const hasPdf = Boolean(r.pdfFileId || r.pdfViewUrl);
-        return `<tr>
-          <td class="c">${showMarks ? `<span class="rank-pill ${rCls}">#${r.rank}</span>` : (idx + 1)}</td>
-          <td><b>${esc(r.satsNumber || "—")}</b></td>
-          <td><b>${esc(r.studentName || "—")}</b></td>
-          <td>${esc(r.fatherName || "—")}</td>
-          ${secCols.map(c => {
-            const f = (r.sectionSummary || []).find(x => x.name === c);
-            return `<td class="c">${f ? fmtFrac(f.obtained) : "—"}</td>`;
-          }).join("")}
-          ${showMarks ? `<td class="c" style="font-weight:bold;color:var(--redpen);font-size:16px;">${fmtFrac(r.totalMarks)}</td><td class="c"><b>${Number(r.percentage || 0).toFixed(2)}%</b></td>` : ""}
-          <td class="c no-print">
-            ${hasPdf
-              ? `<button type="button" class="btn btn-maroon btn-sm" data-view-idx="${CURRENT_ROWS.indexOf(r)}">👁️ View Script</button>`
-              : `<span style="color:#64748b;font-size:12.5px;">Not uploaded</span>`}
-          </td>
-        </tr>`;
-      }).join("");
+      const paddedSats = formatSats9(digits);
+      document.getElementById("satsInp").value = paddedSats;
+      showAlert("");
+
+      const btn = document.getElementById("btnLookup");
+      btn.disabled = true;
+      btn.textContent = "⏳ Searching…";
+
+      try {
+        const exam = document.getElementById("examSel").value || "";
+        const qs = `action=getScriptResult&sats=${encodeURIComponent(paddedSats)}${exam ? "&exam=" + encodeURIComponent(exam) : ""}`;
+        const d = await apiGet(qs);
+
+        if (!d || d.status !== "success" || !d.result) {
+          showAlert(`No evaluated result found for SATS Number '${paddedSats}'${exam ? ` in ${exam}` : ""}. Please check your 9-Digit SATS Number and try again.`);
+          return;
+        }
+
+        STUDENT_ALL_EXAMS = Array.isArray(d.allExams) && d.allExams.length ? d.allExams : [d.result];
+        renderStudentResult(d.result);
+      } catch (err) {
+        showAlert("Could not reach the result server right now. Please try again in a moment.");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "🔍 Get Result";
+      }
     }
 
-    function openScriptModal(r) {
-      document.getElementById("vmTitle").textContent = `${r.studentName || "Student"} — Evaluated Answer Script`;
-      document.getElementById("vmSub").textContent = `${r.examName || ""} · ${[r.className, r.subject].filter(Boolean).join(" ")} · SATS: ${r.satsNumber || "—"}`;
+    function renderStudentResult(r) {
+      ACTIVE_RECORD = r;
+      const satsDisplay = formatSats9(r.satsNumber);
+      const examTitle = [r.examName, r.className, r.subject].filter(Boolean).join(" · ");
 
-      const showM = r.showMarksToStudent !== false;
-      const secHtml = (showM && Array.isArray(r.sectionSummary) && r.sectionSummary.length)
-        ? r.sectionSummary.map(s => `<div><small>${esc(s.name)}</small><b>${fmtFrac(s.obtained)} / ${s.maxMarks}</b></div>`).join("")
-        : "";
+      document.getElementById("rcExamTitle").textContent = (examTitle || "EXAMINATION RESULT") + " — OFFICIAL RESULT CARD";
 
-      document.getElementById("vmInfoBar").innerHTML = `
-        <div><small>SATS No.</small><b>${esc(r.satsNumber || "—")}</b></div>
+      // If student has multiple exams in allExams, show switcher tabs for only their own exams
+      const bar = document.getElementById("studentExamBar");
+      if (STUDENT_ALL_EXAMS.length > 1) {
+        bar.style.display = "flex";
+        bar.innerHTML = `<strong style="color:var(--navy);">Your Published Exams:</strong>` +
+          STUDENT_ALL_EXAMS.map((ex, idx) =>
+            `<button type="button" class="${ex === r ? "active" : ""}" data-exi="${idx}">${esc(ex.examName)}${ex.subject ? " (" + esc(ex.subject) + ")" : ""}</button>`
+          ).join("");
+      } else {
+        bar.style.display = "none";
+      }
+
+      document.getElementById("candInfo").innerHTML = `
+        <div><small>SATS Number (9 Digits)</small><b style="color:var(--maroon);letter-spacing:0.6px;">${esc(satsDisplay)}</b></div>
         <div><small>Student Name</small><b>${esc(r.studentName || "—")}</b></div>
-        ${r.fatherName ? `<div><small>Father's Name</small><b>${esc(r.fatherName)}</b></div>` : ""}
-        ${showM ? `<div><small>Total Score</small><b style="color:var(--redpen);font-size:17px;">${fmtFrac(r.totalMarks)} / ${r.maxMarks} (${Number(r.percentage || 0).toFixed(2)}%)</b></div>` : ""}
-        ${secHtml}
-        ${showM && r.overallRemark ? `<div style="flex-basis:100%;font-size:13.5px;color:#334155;"><b style="color:var(--redpen);">Examiner Remark:</b> ${esc(r.overallRemark)}</div>` : ""}
+        <div><small>Father's Name</small><b>${esc(r.fatherName || "—")}</b></div>
+        <div><small>Examination</small><b>${esc(r.examName || "—")}</b></div>
+        <div><small>Class &amp; Subject</small><b>${esc([r.className, r.subject].filter(Boolean).join(" · ") || "—")}</b></div>
       `;
 
-      const fid = r.pdfFileId || "";
-      const previewUrl = fid
-        ? `https://drive.google.com/file/d/${encodeURIComponent(fid)}/preview`
-        : (r.pdfViewUrl || "");
-      const viewUrl = r.pdfViewUrl || (fid ? `https://drive.google.com/file/d/${encodeURIComponent(fid)}/view` : "#");
-      const dlUrl = r.pdfDownloadUrl || (fid ? `https://drive.google.com/uc?export=download&id=${encodeURIComponent(fid)}` : "#");
+      const marksSec = document.getElementById("marksSection");
+      if (r.showMarksToStudent !== false && r.totalMarks != null) {
+        marksSec.style.display = "block";
+        const secs = Array.isArray(r.sectionSummary) ? r.sectionSummary : [];
+        const maxM = Number(r.maxMarks || 70);
+        const pct = Number(r.percentage != null ? r.percentage : (maxM ? (Number(r.totalMarks) / maxM) * 100 : 0)).toFixed(2);
 
-      document.getElementById("vmOpenNew").href = viewUrl;
-      document.getElementById("vmDownload").href = dlUrl;
-      document.getElementById("vmPdfFrame").src = previewUrl;
-      document.getElementById("viewModal").classList.add("open");
+        document.getElementById("marksTbody").innerHTML =
+          secs.map(s => `<tr>
+            <td><b>${esc(s.name)}</b></td>
+            <td class="c">${s.maxMarks != null ? s.maxMarks : "—"}</td>
+            <td class="c"><b>${fmtFrac(s.obtained)}</b></td>
+          </tr>`).join("") +
+          `<tr class="tot-row">
+            <td>TOTAL SCORE</td>
+            <td class="c">${maxM}</td>
+            <td class="c">${fmtFrac(r.totalMarks)} / ${maxM} (${pct}%)</td>
+          </tr>`;
+
+        const remBox = document.getElementById("remarkBox");
+        if (r.overallRemark) {
+          remBox.innerHTML = `<strong style="color:var(--redpen);">Examiner Remark:</strong> ${esc(r.overallRemark)}`;
+          remBox.style.display = "block";
+        } else {
+          remBox.style.display = "none";
+        }
+      } else {
+        marksSec.style.display = "none";
+      }
+
+      document.getElementById("evalDateTxt").textContent = "Evaluated On: " + (r.evaluatedAt || "—");
+
+      // Wire View / Open / Download buttons for Evaluated Answer Script PDF
+      const fid = r.pdfFileId || "";
+      const hasPdf = Boolean(fid || r.pdfViewUrl);
+      const actBar = document.getElementById("scriptActionBar");
+      const pdfBox = document.getElementById("pdfBox");
+      const pdfFrame = document.getElementById("pdfFrame");
+      pdfBox.style.display = "none";
+      pdfFrame.src = "about:blank";
+
+      if (hasPdf) {
+        actBar.style.display = "flex";
+        const viewUrl = r.pdfViewUrl || `https://drive.google.com/file/d/${encodeURIComponent(fid)}/view`;
+        const dlUrl = r.pdfDownloadUrl || `https://drive.google.com/uc?export=download&id=${encodeURIComponent(fid)}`;
+        document.getElementById("btnOpenFull").href = viewUrl;
+        document.getElementById("btnDownloadPdf").href = dlUrl;
+        document.getElementById("btnTogglePdf").textContent = "👁️ View Evaluated Answer Script";
+        document.getElementById("pdfBoxTitle").textContent = `${satsDisplay} — ${r.studentName || "Student"} · Evaluated Answer Script PDF`;
+      } else {
+        actBar.style.display = "none";
+      }
+
+      document.getElementById("resultCard").style.display = "block";
     }
 
-    document.getElementById("resTbody").onclick = e => {
-      const btn = e.target.closest("button[data-view-idx]");
-      if (!btn) return;
-      const rec = CURRENT_ROWS[parseInt(btn.dataset.viewIdx, 10)];
-      if (rec) openScriptModal(rec);
-    };
-
-    document.getElementById("vmClose").onclick = () => {
-      document.getElementById("viewModal").classList.remove("open");
-      document.getElementById("vmPdfFrame").src = "about:blank";
-    };
-    document.getElementById("viewModal").onclick = e => {
-      if (e.target.id === "viewModal") {
-        document.getElementById("viewModal").classList.remove("open");
-        document.getElementById("vmPdfFrame").src = "about:blank";
+    document.getElementById("btnTogglePdf").onclick = () => {
+      if (!ACTIVE_RECORD) return;
+      const pdfBox = document.getElementById("pdfBox");
+      const pdfFrame = document.getElementById("pdfFrame");
+      const btn = document.getElementById("btnTogglePdf");
+      if (pdfBox.style.display === "block") {
+        pdfBox.style.display = "none";
+        pdfFrame.src = "about:blank";
+        btn.textContent = "👁️ View Evaluated Answer Script";
+      } else {
+        const fid = ACTIVE_RECORD.pdfFileId || "";
+        const previewUrl = fid
+          ? `https://drive.google.com/file/d/${encodeURIComponent(fid)}/preview`
+          : (ACTIVE_RECORD.pdfViewUrl || "");
+        pdfFrame.src = previewUrl;
+        pdfBox.style.display = "block";
+        btn.textContent = "🙈 Hide Answer Script Preview";
+        pdfBox.scrollIntoView({ behavior: "smooth", block: "start" });
       }
     };
 
-    document.getElementById("examSel").onchange = e => loadExamResults(e.target.value, "");
-    document.getElementById("searchInp").oninput = () => renderSheet(document.getElementById("examSel").value);
-    document.getElementById("btnRefresh").onclick = loadExamListAndInitialResults;
+    document.getElementById("btnHidePdf").onclick = () => {
+      document.getElementById("pdfBox").style.display = "none";
+      document.getElementById("pdfFrame").src = "about:blank";
+      document.getElementById("btnTogglePdf").textContent = "👁️ View Evaluated Answer Script";
+    };
 
-    document.getElementById("btnFindStudent").onclick = () => {
-      const q = (document.getElementById("searchInp").value || "").trim().toLowerCase();
-      renderSheet(document.getElementById("examSel").value);
-      if (!q) return;
-      const cleanSats = q.replace(/^0+/, "");
-      const exact = CURRENT_ROWS.find(r =>
-        String(r.satsNumber || "").trim().toLowerCase().replace(/^0+/, "") === cleanSats ||
-        String(r.studentName || "").trim().toLowerCase() === q
-      );
-      if (exact && (exact.pdfFileId || exact.pdfViewUrl)) {
-        openScriptModal(exact);
+    document.getElementById("studentExamBar").onclick = e => {
+      const b = e.target.closest("button[data-exi]");
+      if (!b) return;
+      const rec = STUDENT_ALL_EXAMS[parseInt(b.dataset.exi, 10)];
+      if (rec) renderStudentResult(rec);
+    };
+
+    document.getElementById("btnLookup").onclick = () => lookupBySats(document.getElementById("satsInp").value);
+    document.getElementById("satsInp").onkeydown = e => {
+      if (e.key === "Enter") lookupBySats(e.target.value);
+    };
+
+    // Boot: load exam dropdown only (never display any students automatically unless ?sats= is passed!)
+    loadExamDropdown().then(() => {
+      const urlSats = new URLSearchParams(location.search).get("sats");
+      if (urlSats) {
+        document.getElementById("satsInp").value = formatSats9(urlSats);
+        lookupBySats(urlSats);
       }
-    };
-    document.getElementById("searchInp").onkeydown = e => {
-      if (e.key === "Enter") document.getElementById("btnFindStudent").click();
-    };
-
-    loadExamListAndInitialResults();
+    });
   })();
   </script>
 </body>

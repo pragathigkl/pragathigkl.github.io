@@ -659,6 +659,13 @@
     let cachedRefId = "";
     let cachedRefDirty = true;
 
+    function formatSats9(raw) {
+      const digits = String(raw ?? "").replace(/\D+/g, "");
+      if (!digits) return String(raw ?? "").trim();
+      if (digits.length >= 6 && digits.length < 9) return digits.padStart(9, "0");
+      return digits;
+    }
+
     function fmtFrac(num) {
       const n = Math.round(Number(num || 0) * 2) / 2;
       if (Math.abs(n - Math.floor(n)) < 0.01) return String(Math.round(n));
@@ -1123,7 +1130,7 @@
           file: f,
           fileName: f.name,
           pages: [],
-          satsNumber: mdb ? (mdb.satsNo || fnSats) : fnSats,
+          satsNumber: formatSats9(mdb ? (mdb.satsNo || fnSats) : fnSats),
           studentName: mdb ? (mdb.studentName || "") : "",
           fatherName: mdb ? (mdb.fatherName || "") : "",
           mobile: mdb ? (mdb.mobileNo || "") : "",
@@ -1254,7 +1261,7 @@ INPUTS PROVIDED IN ORDER:
 3. STUDENT'S HANDWRITTEN ANSWER SCRIPT PAGES (numbered Page 1 to Page ${sc.pages.length})
 
 INSTRUCTIONS:
-- Read Page 1 header to extract satsNumber (digits only), studentName (English UPPERCASE), and fatherName (English UPPERCASE). Leave empty string if not written.
+- Read Page 1 header to extract the exact 9-digit satsNumber (digits only — CRITICAL: KEEP ALL LEADING ZEROS such as "017671186", NEVER omit leading 0), studentName (English UPPERCASE), and fatherName (English UPPERCASE). Leave empty string if not written.
 - Identify EVERY question attempted by the student across all pages. Grade EVERY attempted question strictly against the Model Answer Key (do NOT skip extra attempted questions).
 - Assign each question's "section" to the EXACT matching blueprint label (${secNamesList || '"Part - A", "Part - B", "Part - C", "Part - D - I", "Part - D - II"'}). Note: In Karnataka PUC Biology, Part D Section I (long descriptive/diagram questions) MUST be tagged "Part - D - I", and Part D Section II (HOTS/applied/pedigree/chart questions) MUST be tagged "Part - D - II".
 - For each question, record:
@@ -1398,7 +1405,7 @@ Return ONLY valid JSON:
       const aiFather = String(parsed.fatherName || "").trim().toUpperCase();
       const mdb = matchStudentInMasterDb(aiSats || sc.satsNumber, aiName || sc.studentName, sc.fileName);
 
-      sc.satsNumber = (mdb && mdb.satsNo) || aiSats || sc.satsNumber || "";
+      sc.satsNumber = formatSats9((mdb && mdb.satsNo) || aiSats || sc.satsNumber || "");
       sc.studentName = (mdb && mdb.studentName) || aiName || sc.studentName || sc.fileName.replace(/\.pdf$/i, "");
       sc.fatherName = (mdb && mdb.fatherName) || aiFather || sc.fatherName || "";
       sc.mobile = (mdb && mdb.mobileNo) || sc.mobile || "";
@@ -1461,7 +1468,7 @@ Return ONLY valid JSON:
       const payload = {
         action: "publishScript",
         examName, subject, className,
-        satsNumber: sc.satsNumber, studentName: sc.studentName, fatherName: sc.fatherName, mobile: sc.mobile,
+        satsNumber: formatSats9(sc.satsNumber), studentName: sc.studentName, fatherName: sc.fatherName, mobile: sc.mobile,
         totalMarks: sc.totalMarks, maxMarks: sc.maxMarks, percentage: sc.percentage,
         sectionSummary: sc.sectionSummary, overallRemark: sc.overallRemark,
         showMarksToStudent: showMarks, pdfFileName: safePdfFileName(sc),
@@ -1722,7 +1729,7 @@ Return ONLY valid JSON:
     }
 
     function safePdfFileName(sc) {
-      const sats = (sc.satsNumber || "").replace(/[^0-9A-Za-z]/g, "");
+      const sats = formatSats9(sc.satsNumber || "").replace(/[^0-9A-Za-z]/g, "");
       const name = (sc.studentName || sc.fileName.replace(/\.pdf$/i, "")).trim().replace(/[^A-Za-z0-9]+/g, "_").replace(/^_|_$/g, "");
       return `${sats ? sats + "_" : ""}${name || "Student"}.pdf`;
     }
@@ -1937,7 +1944,7 @@ Return ONLY valid JSON:
 
     function saveInspectEdits() {
       const sc = SCRIPTS.find(x => x.id === activeInspectId); if (!sc) return;
-      sc.satsNumber = document.getElementById("insSats").value.trim();
+      sc.satsNumber = formatSats9(document.getElementById("insSats").value.trim());
       sc.studentName = document.getElementById("insName").value.trim().toUpperCase();
       sc.fatherName = document.getElementById("insFather").value.trim().toUpperCase();
       sc.mobile = document.getElementById("insMobile").value.trim();
@@ -2034,9 +2041,14 @@ Return ONLY valid JSON:
         "Page": q.pageNumber, "Max Marks": q.maxMarks, "Awarded Marks": q.awardedMarks, "Status": q.isExtra ? "EXTRA" : "Counted",
         "Diagram Feedback": q.diagramFeedback || "", "Remark": q.remark || ""
       })));
+      const ws1 = window.XLSX.utils.json_to_sheet(summaryRows);
+      const ws2 = window.XLSX.utils.json_to_sheet(qRows);
+      // Force SATS Number cells to Text so Excel NEVER strips leading zeros
+      summaryRows.forEach((r, idx) => { const c = ws1["C" + (idx + 2)]; if (c) { c.t = "s"; c.z = "@"; c.v = formatSats9(r["SATS Number"]); } });
+      qRows.forEach((r, idx) => { const c = ws2["A" + (idx + 2)]; if (c) { c.t = "s"; c.z = "@"; c.v = formatSats9(r["SATS Number"]); } });
       const wb = window.XLSX.utils.book_new();
-      window.XLSX.utils.book_append_sheet(wb, window.XLSX.utils.json_to_sheet(summaryRows), "Result Summary");
-      window.XLSX.utils.book_append_sheet(wb, window.XLSX.utils.json_to_sheet(qRows), "Question Breakdown");
+      window.XLSX.utils.book_append_sheet(wb, ws1, "Result Summary");
+      window.XLSX.utils.book_append_sheet(wb, ws2, "Question Breakdown");
       const slug = (document.getElementById("examNameInp").value.trim() || "Evaluated_Results").replace(/[^A-Za-z0-9]+/g, "_");
       window.XLSX.writeFile(wb, `${slug}_Result_Sheet.xlsx`);
     };
@@ -2066,7 +2078,7 @@ Return ONLY valid JSON:
       if (ok > 0) {
         const banner = document.getElementById("publishBanner");
         banner.style.display = "flex";
-        banner.innerHTML = `<span>✅ Published <b>${ok}</b> student result(s) &amp; evaluated PDFs for <b>${esc(examName)}</b>!</span>
+        banner.innerHTML = `<span>✅ Published <b>${ok}</b> student result(s) &amp; evaluated PDFs for <b>${esc(examName)}</b>! Students can enter their 9-Digit SATS No. to view their own result &amp; paper.</span>
           <a class="btn btn-green btn-sm" href="script-result.html?exam=${encodeURIComponent(examName)}" target="_blank" rel="noopener">📄 Open Live Results Portal ↗</a>`;
       }
       btn.disabled = false;
