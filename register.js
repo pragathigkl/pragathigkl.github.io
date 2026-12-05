@@ -475,7 +475,7 @@ function homeDash(){
   `<td class="c" style="background:var(--gold);color:#000"><b><a href="#" class="cell" style="color:#000" data-y="" data-c="" data-cat="">${ALL.length}</a></b></td></tr>`;
 
  const dashQuickBtns=[
-  canTab("exam")?`<button class="btn b3 sm" style="background:#0e9f48" id="goOnlineExam">🖥️ Online Exam</button> <button class="btn b3 sm" style="background:var(--maroon)" id="goOfflineExam">📄 Offline Exam (OMR)</button>`:"",
+  canTab("exam")?`<button class="btn b3 sm" style="background:#0e9f48" id="goOnlineExam">🖥️ Online Exam</button> <button class="btn b3 sm" style="background:var(--maroon)" id="goOfflineExam">📄 Offline Exam (OMR)</button> <button class="btn b3 sm" style="background:#c00000" id="goScriptEval">✍️ AI Script Evaluator</button>`:"",
   canTab("pgtse")?`<button class="btn b3 sm" id="goPgtseOmr">📷 Read OMR</button> <button class="btn b3 sm" id="goPgtseRes">🏆 PGTSE-2027 Results</button>`:"",
   canTab("att")?`<button class="btn b4 sm" id="goStaffAtt">🕒 Attendance</button>`:"",
   canTab("reg")?`<button class="btn b4 sm" id="goReg">📚 Admission Register</button>`:""
@@ -521,6 +521,7 @@ function homeDash(){
  if($("#goReg"))$("#goReg").onclick=regDash;
  if($("#goOnlineExam"))$("#goOnlineExam").onclick=()=>window.open("online-exam-admin.html","_blank","noopener");
  if($("#goOfflineExam"))$("#goOfflineExam").onclick=()=>window.open("offline-omr-exam.html","_blank","noopener");
+ if($("#goScriptEval"))$("#goScriptEval").onclick=()=>window.open("script-evaluator.html","_blank","noopener");
  app.querySelectorAll("a.cell").forEach(a=>{
   a.onclick=e=>{
    e.preventDefault();
@@ -1324,6 +1325,17 @@ function examHubView(launchNote=""){
    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">
     <a class="btn b3" style="background:#2563eb;margin:0" href="question-selector.html" target="_blank" rel="noopener">↗ Question Paper Selector</a>
     <button type="button" class="btn b1 sm" style="margin:0" id="btnOpenNotifyFromExam">🔔 Notify Lecturers</button>
+   </div>
+  </div>
+
+  <div class="card" style="background:#fff;border-top:4px solid #c00000;display:flex;flex-direction:column;justify-content:space-between;">
+   <div>
+    <h3 style="margin-top:0;color:var(--navy);">✍️ AI Answer Script Evaluator (Gemini API)</h3>
+    <p style="color:var(--mut);font-size:13.5px;line-height:1.5;">Upload <b>Question Paper + Model Answer Key + Student PDFs</b> to evaluate handwritten scripts strictly with Best-of-N rules, diagram marking, Red-Pen Annotated PDFs (ZIP), Topper A4 Result Sheet &amp; Excel.</p>
+   </div>
+   <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">
+    <a class="btn b3" style="background:#c00000;margin:0" href="script-evaluator.html" target="_blank" rel="noopener">↗ Open Script Evaluator (Full Screen)</a>
+    <a class="btn b4 sm" style="margin:0" href="script-result.html" target="_blank" rel="noopener">📄 Student Script Portal</a>
    </div>
   </div>
  </div>
