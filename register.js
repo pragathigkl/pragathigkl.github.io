@@ -8,6 +8,10 @@
   button, input, select, textarea, table, thead, tbody, tr, th, td, caption, small, strong, b {
    font-family: "Times New Roman", Times, Georgia, "Noto Sans Kannada", serif !important;
   }
+  .brand .kn {
+   font-family: "Nudi27e", "Noto Sans Kannada", sans-serif !important;
+   font-weight: 400 !important;
+  }
   code, pre, #authJsonPreview {
    font-family: Consolas, "Courier New", monospace !important;
   }

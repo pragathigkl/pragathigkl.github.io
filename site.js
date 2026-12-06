@@ -1,9 +1,9 @@
-const C={name:"Pragathi P.U. College",kn:"ಪ್ರಗತಿ ಪದವಿ ಪೂರ್ವ ಕಾಲೇಜು",soc:"Deccan Education Society (R.)",socKn:"ಡೆಕ್ಕನ್ ಶಿಕ್ಷಣ ಸಂಸ್ಥೆ (ರಿ.)",
+const C={name:"Pragathi P.U. College",kn:"ಪ್ರಗತಿ ಪದವಿ ಪೂರ್ವ ಕಾಲೇಜು",knNudi:"¥ÀæUÀw ¥ÀzÀ« ¥ÀÆªÀð PÁ¯ÉÃdÄ",soc:"Deccan Education Society (R.)",socKn:"ಡೆಕ್ಕನ್ ಶಿಕ್ಷಣ ಸಂಸ್ಥೆ (ರಿ.)",
 repo:"pragathigkl/pragathigkl.github.io",
 phones:[["+91 98864 35014","919886435014"],["+91 98458 33574","919845833574"],["+91 99024 32498","919902432498"],["+91 90360 88843","919036088843"]],
 email:"pragathipugkl434@gmail.com",pgtse:"https://script.google.com/macros/s/AKfycbzblNXU5L-h3tojP7Wb8rxMUnI0BCKq23XCBcVAgjZl0MtZpFoQmzUDhfmsegY0F9jTzw/exec",pgtseResult:"https://script.google.com/macros/s/AKfycbzXedUOZjoAt0qqRR9mrdUSU65NAUY9ajzsE2ZVfAT9VUsJLgP5On3nSWZBjuevxd0E/exec",onlineExam:"https://script.google.com/macros/s/AKfycbxpc6cTq78vPJ37zL05SMysrn4B6bnAPzxfOoz6iOTYV9muJWmZOqTd1qCUTEnaWAO0/exec",weeklyResult:"https://script.google.com/macros/s/AKfycbwKcUZlSB6Dry2twvmPiT2gXS7dOcd0J3AoqNxU3arFuYECnQEdHj_OMyDQE5ZXXLscYw/exec",scriptResult:"https://script.google.com/macros/s/AKfycbzN7g5-qOP-ElMsfdQixSuGja-ysx3GFZo32OBjEhA3sc478sGh4zttjlXbuZaalZzDGA/exec",ig:"https://www.instagram.com/pragathi_pu_college_gkl/",fb:"https://www.facebook.com/PragathiPUCollegeGurumatkal",
 maps:"https://www.google.com/maps/search/?api=1&query=Near+Yashodha+Petroleums+Hyderabad+Road+Gurumatkal+585214",
-map:"https://www.openstreetmap.org/export/embed.html?bbox=77.355%2C16.845%2C77.425%2C16.895&layer=mapnik&marker=16.8678%2C77.3909"};
+map:"https://maps.google.com/maps?q=16.8678,77.3909+(Pragathi+P.U.+College,+Gurumatkal)&hl=en&z=15&output=embed"};
 
 const FAC=[
 ["Chemistry",[["Mr. R. Shivkumar Reddy","Principal · Lecturer in Chemistry","M.Sc, B.Ed","media/shivkumar-reddy.jpg"],["Miss Ambika Arsid","Lecturer in Chemistry","M.Sc, B.Ed","media/ambika-arsid.jpg"]]],
@@ -46,7 +46,7 @@ const escHtml=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">"
 const cleanFileLabel=name=>String(name||"").replace(/\.(pdf|html?|jpe?g|png|webp|gif)$/i,"").replace(/^\d+[\s._-]+/,"").replace(/[_-]+/g," ").replace(/\s+/g," ").trim();
 
 $("#hdr").innerHTML=`<div class="top"><div class="wrap"><span>📞 ${C.phones.map(p=>`<a href="tel:+${p[1]}">${p[0]}</a>`).join(" &nbsp;|&nbsp; ")}</span><span>✉ <a href="mailto:${C.email}">${C.email}</a> &nbsp; <a href="${C.fb}">Facebook</a> &nbsp; <a href="${C.ig}">Instagram</a></span></div></div>
-<div class="brand"><div class="wrap"><img src="media/logo-deccan.png" alt="Deccan Education Society logo"><div class="t"><p class="soc">${C.socKn} · ${C.soc}</p><h1>PRAGATHI P.U. COLLEGE</h1><div class="kn">${C.kn}</div><div class="sub">Gurumatkal, Dist. Yadgir, Karnataka · College Code KY0434</div></div><img src="media/logo-pragathi.png" alt="Pragathi P.U. College logo"></div></div>
+<div class="brand"><div class="wrap"><img src="media/logo-deccan.png" alt="Deccan Education Society logo"><div class="t"><p class="soc">${C.socKn} · ${C.soc}</p><h1>PRAGATHI P.U. COLLEGE</h1><div class="kn" aria-label="${C.kn}" title="${C.kn}">${C.knNudi}</div><div class="sub">Gurumatkal, Dist. Yadgir, Karnataka · College Code KY0434</div></div><img src="media/logo-pragathi.png" alt="Pragathi P.U. College logo"></div></div>
 <style>@media(min-width:980px){nav #menu{flex-wrap:nowrap!important;justify-content:center;gap:2px}nav #menu>li>a{padding:9px 8px!important;font-size:12.5px!important;white-space:nowrap}}</style><nav><div class="wrap"><button id="burger" aria-label="Menu" aria-expanded="false">☰</button><ul id="menu">
 <li><a href="${H||"index.html"}#top" class="${pg==="home"?"on":""}">Home</a></li>
 <li><a href="${H}#information">Information</a></li>
@@ -73,45 +73,84 @@ $("#menu").onclick=e=>{if(e.target.tagName==="A")$("#menu").classList.remove("op
    AUTO-DISCOVER UPLOADED FILES IN notifications/ (*.pdf) & results/ (*.html)
    ========================================================================= */
 async function fetchRepoFolderFiles(folder, extRegex, forceRefresh=false){
- const cacheKey=`pragathi_dir_${folder}_v2`;
- if(!forceRefresh){
+ const cacheKey=`pragathi_dir_${folder}_v3`;
+ if(forceRefresh){
+  try{sessionStorage.removeItem(cacheKey);sessionStorage.removeItem(`pragathi_dir_${folder}_v2`);}catch{}
+ }else{
   try{
    const raw=sessionStorage.getItem(cacheKey);
    if(raw){
     const parsed=JSON.parse(raw);
-    if(parsed&&Date.now()-parsed.ts<180000&&Array.isArray(parsed.items))return parsed.items;
+    if(parsed&&Date.now()-parsed.ts<120000&&Array.isArray(parsed.items)&&parsed.items.length>0)return parsed.items;
    }
   }catch{}
  }
- let items=[];
+ const byName=new Map();
+ const addItem=(fname,size=0,customTitle="",dlUrl="")=>{
+  if(!fname||!extRegex.test(fname))return;
+  const key=fname.toLowerCase();
+  const relUrl=`${folder}/${encodeURIComponent(fname)}`;
+  const rawUrl=dlUrl||`https://raw.githubusercontent.com/${C.repo}/main/${folder}/${encodeURIComponent(fname)}`;
+  if(!byName.has(key)){
+   byName.set(key,{name:fname,title:customTitle||cleanFileLabel(fname),url:relUrl,rawUrl,size:size||0});
+  }else if(size&&!byName.get(key).size){
+   byName.get(key).size=size;
+  }
+ };
+
+ // 1. GitHub Contents API (live folder listing)
  try{
-  const r=await fetch(`https://api.github.com/repos/${C.repo}/contents/${folder}?_t=${Date.now()}`,{headers:{Accept:"application/vnd.github+json"}});
+  const r=await fetch(`https://api.github.com/repos/${C.repo}/contents/${folder}?ref=main`,{cache:"no-store"});
   if(r.ok){
    const arr=await r.json();
    if(Array.isArray(arr)){
-    items=arr
-     .filter(f=>f.type==="file"&&extRegex.test(f.name))
-     .map(f=>({name:f.name,title:cleanFileLabel(f.name),url:`${folder}/${encodeURIComponent(f.name)}`,size:f.size||0}));
-   }
-  }
- }catch{}
- try{
-  const r2=await fetch(`${folder}/list.json?_t=${Date.now()}`);
-  if(r2.ok){
-   const list=await r2.json();
-   if(Array.isArray(list)){
-    const seen=new Set(items.map(i=>i.name.toLowerCase()));
-    for(const entry of list){
-     const fname=typeof entry==="string"?entry:(entry.file||entry.name||"");
-     if(!fname||!extRegex.test(fname)||seen.has(fname.toLowerCase()))continue;
-     seen.add(fname.toLowerCase());
-     items.push({name:fname,title:(typeof entry==="object"&&entry.title)?entry.title:cleanFileLabel(fname),url:`${folder}/${encodeURIComponent(fname)}`,size:entry.size||0});
+    for(const f of arr){
+     if(f&&f.type==="file")addItem(f.name,f.size||0,"",f.download_url||"");
     }
    }
   }
  }catch{}
+
+ // 2. jsDelivr Global CDN Tree API fallback (NO GitHub 60/hr IP rate limit!)
+ if(byName.size===0){
+  try{
+   const rj=await fetch(`https://data.jsdelivr.com/v1/packages/gh/${C.repo}@main/flat`,{cache:"no-store"});
+   if(rj.ok){
+    const dj=await rj.json();
+    const prefix=`/${folder}/`;
+    if(dj&&Array.isArray(dj.files)){
+     for(const f of dj.files){
+      const p=String(f.name||"");
+      if(p.startsWith(prefix)){
+       const fname=p.slice(prefix.length);
+       if(fname&&!fname.includes("/"))addItem(fname,f.size||0);
+      }
+     }
+    }
+   }
+  }catch{}
+ }
+
+ // 3. Local folder/list.json fallback (always merged, works even offline/rate-limited)
+ try{
+  const r2=await fetch(`${folder}/list.json?_t=${Date.now()}`,{cache:"no-store"});
+  if(r2.ok){
+   const list=await r2.json();
+   if(Array.isArray(list)){
+    for(const entry of list){
+     const fname=typeof entry==="string"?entry:(entry.file||entry.name||"");
+     const ttl=(typeof entry==="object"&&entry.title)?entry.title:"";
+     addItem(fname,(typeof entry==="object"&&entry.size)||0,ttl);
+    }
+   }
+  }
+ }catch{}
+
+ const items=[...byName.values()];
  items.sort((a,b)=>b.name.localeCompare(a.name,undefined,{numeric:true,sensitivity:"base"}));
- try{sessionStorage.setItem(cacheKey,JSON.stringify({ts:Date.now(),items}))}catch{}
+ if(items.length>0){
+  try{sessionStorage.setItem(cacheKey,JSON.stringify({ts:Date.now(),items}))}catch{}
+ }
  return items;
 }
 
@@ -268,9 +307,11 @@ if(pg==="notifications"){
   imgModal.querySelector("#notifImgClose").onclick=()=>imgModal.classList.remove("open");
   imgModal.onclick=e=>{if(e.target===imgModal)imgModal.classList.remove("open")};
  }
- const openNotifImg=(url,title)=>{
+ const openNotifImg=(url,title,rawUrl)=>{
   $("#notifImgTitle").textContent=title;
-  $("#notifImgEl").src=url;
+  const imgEl=$("#notifImgEl");
+  imgEl.onerror=()=>{if(rawUrl&&imgEl.src!==rawUrl){imgEl.onerror=null;imgEl.src=rawUrl;$("#notifImgOpenRaw").href=rawUrl;$("#notifImgDl").href=rawUrl;}};
+  imgEl.src=url;
   $("#notifImgOpenRaw").href=url;
   $("#notifImgDl").href=url;
   imgModal.classList.add("open");
@@ -292,10 +333,10 @@ if(pg==="notifications"){
    const img=isImgFile(it.name);
    const ext=(it.name.split(".").pop()||"").toUpperCase();
    const badge=img?`<span class="notif-type-badge png">${escHtml(ext)} · Original HD</span>`:`<span class="notif-type-badge pdf">PDF</span>`;
-   return `<tr><td class="c">${i+1}</td><td><a class="notif-link" href="${it.url}" target="_blank" rel="noopener" ${img?`data-img-url="${escHtml(it.url)}" data-img-title="${escHtml(it.title)}"`:""}>${img?"🖼️":"📄"} <b>${escHtml(it.title)}</b></a>${badge}<br><small style="color:var(--mut)">${escHtml(it.name)}</small></td><td class="c">${fmtSize(it.size,it.name)}</td><td class="c">${img?`<button type="button" class="btn b3 sm" data-img-url="${escHtml(it.url)}" data-img-title="${escHtml(it.title)}">View HD</button> <a class="btn b4 sm" href="${it.url}" target="_blank" rel="noopener">Raw</a>`:`<a class="btn b3 sm" href="${it.url}" target="_blank" rel="noopener">Open PDF</a>`} <a class="btn b4 sm" href="${it.url}" download>Download</a></td></tr>`;
+   return `<tr><td class="c">${i+1}</td><td><a class="notif-link" href="${it.url}" target="_blank" rel="noopener" ${img?`data-img-url="${escHtml(it.url)}" data-img-raw="${escHtml(it.rawUrl||it.url)}" data-img-title="${escHtml(it.title)}"`:""}>${img?"🖼️":"📄"} <b>${escHtml(it.title)}</b></a>${badge}<br><small style="color:var(--mut)">${escHtml(it.name)}</small></td><td class="c">${fmtSize(it.size,it.name)}</td><td class="c">${img?`<button type="button" class="btn b3 sm" data-img-url="${escHtml(it.url)}" data-img-raw="${escHtml(it.rawUrl||it.url)}" data-img-title="${escHtml(it.title)}">View HD</button> <a class="btn b4 sm" href="${it.url}" target="_blank" rel="noopener">Raw</a>`:`<a class="btn b3 sm" href="${it.url}" target="_blank" rel="noopener">Open PDF</a>`} <a class="btn b4 sm" href="${it.url}" download>Download</a></td></tr>`;
   }).join("")}</table></div>`;
   box.querySelectorAll("[data-img-url]").forEach(el=>{
-   el.onclick=e=>{e.preventDefault();openNotifImg(el.dataset.imgUrl,el.dataset.imgTitle);};
+   el.onclick=e=>{e.preventDefault();openNotifImg(el.dataset.imgUrl,el.dataset.imgTitle,el.dataset.imgRaw);};
   });
  };
  const loadNotifs=async(force=false)=>{
