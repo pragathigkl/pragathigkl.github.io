@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex" />
+  <title>WEEKLY TEST APP — Admin Control Panel | Shloka NEET | KCET Academy</title>
+  <link rel="icon" type="image/png" href="media/shloka-logo.png" />
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+  <style>
+    :root {
+      --navy: #071D52; --navy2: #13337D; --gold: #FFC700; --gold-soft: #FFF8DB;
+      --green: #16A34A; --green-soft: #DCFCE7; --red: #DC2626; --red-soft: #FEE2E2;
+      --bg: #F3F6FB; --ink: #111827; --muted: #4B5563; --line: #D5DCE8;
+    }
+    * { box-sizing: border-box; font-family: "Times New Roman", Times, Georgia, serif; }
+    body { margin: 0; background: var(--bg); color: var(--ink); }
+    header {
+      background: linear-gradient(135deg, var(--navy) 0%, var(--navy2) 100%);
+      color: #fff; padding: 12px 20px; border-bottom: 4px solid var(--gold);
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;
+      position: sticky; top: 0; z-index: 40;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand img { width: 48px; height: 48px; border-radius: 50%; background: #fff; padding: 2px; object-fit: contain; }
+    .brand h1 { margin: 0; font-size: 20px; color: #fff; }
+    .brand small { color: var(--gold); font-weight: 700; font-size: 12.5px; letter-spacing: 0.8px; }
+    .hdr-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .wrap { max-width: 1180px; margin: 18px auto 40px; padding: 0 16px; }
+    .card { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 18px; margin-bottom: 16px; box-shadow: 0 2px 8px rgba(7,29,82,0.05); }
+    .card h2, .card h3 { margin: 0 0 10px; color: var(--navy); }
+    .tabs { display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; }
+    .tab-btn { padding: 10px 18px; border-radius: 8px; border: 1.5px solid var(--navy); background: #fff; color: var(--navy); font-weight: 700; font-size: 15px; cursor: pointer; }
+    .tab-btn.active { background: var(--navy); color: var(--gold); }
+    .grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; }
+    @media (max-width: 820px) { .grid3 { grid-template-columns: 1fr; } }
+    label { display: block; font-weight: 700; font-size: 14px; color: var(--navy); margin-bottom: 5px; }
+    input[type="text"], input[type="password"], input[type="number"], input[type="datetime-local"], select, textarea {
+      width: 100%; padding: 9px 12px; border: 1.5px solid var(--line); border-radius: 8px; font-size: 15px; background: #fff; color: var(--ink);
+    }
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 9px 16px; border-radius: 8px; border: none; font-weight: 700; font-size: 14.5px; cursor: pointer; text-decoration: none; }
+    .btn-navy { background: var(--navy); color: var(--gold); }
+    .btn-gold { background: var(--gold); color: var(--navy); }
+    .btn-green { background: var(--green); color: #fff; }
+    .btn-red { background: var(--red); color: #fff; }
+    .btn-outline { background: #fff; color: var(--navy); border: 1.5px solid var(--navy); }
+    .btn-sm { padding: 6px 11px; font-size: 13px; }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .pill { display: inline-block; padding: 3px 9px; border-radius: 20px; font-size: 12px; font-weight: 700; }
+    .pill-green { background: var(--green-soft); color: #166534; }
+    .pill-gold { background: var(--gold-soft); color: var(--navy); }
+    .pill-red { background: var(--red-soft); color: var(--red); }
+    table { width: 100%; border-collapse: collapse; font-size: 14.5px; }
+    th, td { border-bottom: 1px solid var(--line); padding: 9px 8px; text-align: left; vertical-align: middle; }
+    th { background: #EEF2FA; color: var(--navy); font-weight: 700; }
+    .table-wrap { overflow-x: auto; }
+    .status-box { padding: 10px 14px; border-radius: 8px; font-weight: 700; font-size: 14.5px; margin-top: 10px; display: none; }
+    .status-ok { background: var(--green-soft); color: #166534; border: 1px solid #86EFAC; display: block; }
+    .status-err { background: var(--red-soft); color: var(--red); border: 1px solid #FCA5A5; display: block; }
+    .status-info { background: var(--gold-soft); color: var(--navy); border: 1px solid var(--gold); display: block; }
+    .preview-q { border: 1px solid var(--line); border-radius: 10px; padding: 12px; margin-top: 10px; background: #FAFCFF; }
+    .preview-q img { max-width: 280px; max-height: 180px; display: block; margin: 8px 0; border: 1px solid var(--line); border-radius: 6px; }
+    .m-frac { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; margin: 0 3px; line-height: 1.12; font-size: 0.94em; }
+    .m-num { display: block; padding: 0 4px 1px; border-bottom: 1.4px solid currentColor; text-align: center; width: 100%; }
+    .m-den { display: block; padding: 2px 4px 0; text-align: center; width: 100%; }
+    .m-sqrt { display: inline-flex; align-items: stretch; vertical-align: middle; margin: 0 2px; }
+    .m-rad { font-size: 1.18em; line-height: 1; margin-right: -1px; display: inline-flex; align-items: center; }
+    .m-over { border-top: 1.4px solid currentColor; padding: 1px 4px 0 3px; display: inline-flex; align-items: center; }
+    .m-grp { display: inline-flex; align-items: center; vertical-align: middle; }
+    .m-brk { font-size: 1.65em; font-weight: 300; line-height: 1; transform: scaleY(1.1); display: inline-block; }
+    .m-in { display: inline-flex; align-items: center; gap: 2px; }
+    .modal-bg { position: fixed; inset: 0; background: rgba(7,29,82,0.55); display: none; align-items: center; justify-content: center; z-index: 100; padding: 16px; }
+    .modal-box { background: #fff; border-radius: 14px; max-width: 760px; width: 100%; max-height: 86vh; overflow-y: auto; padding: 20px; border-top: 5px solid var(--gold); }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <img src="media/shloka-logo.png" alt="Shloka Logo" onerror="this.style.display='none'" />
+      <div>
+        <h1>WEEKLY TEST APP — ADMIN CONTROL PANEL</h1>
+        <small>SHLOKA NEET | KCET ACADEMY ONLINE • GURUMATKAL</small>
+      </div>
+    </div>
+    <div class="hdr-actions">
+      <a id="driveSheetBtn" href="#" target="_blank" rel="noopener" class="btn btn-gold btn-sm" style="display:none;">📊 Open Google Drive Sheet</a>
+      <button type="button" id="logoutBtn" class="btn btn-outline btn-sm" style="display:none;background:#fff;" onclick="adminLogout()">Lock Panel</button>
+    </div>
+  </header>
+
+  <div class="wrap">
+    <div id="authCard" class="card" style="max-width:560px;margin:28px auto;">
+      <h2>🔐 Admin Login — WEEKLY TEST APP</h2>
+      <p style="color:var(--muted);margin-top:0;font-size:14.5px;">
+        Restricted strictly to Admin. Your deployed Google Apps Script Web App URL is pre-configured below.
+      </p>
+      <div style="margin-bottom:12px;">
+        <label>Google Apps Script Web App URL *</label>
+        <input type="text" id="apiUrlInput" />
+      </div>
+      <div style="margin-bottom:14px;">
+        <label>Admin Passcode *</label>
+        <input type="password" id="passcodeInput" placeholder="Enter Admin Passcode (Default: SHLOKA@ADMIN2026)" onkeydown="if(event.key==='Enter') verifyAdminLogin();" />
+      </div>
+      <button type="button" class="btn btn-navy" style="width:100%;" onclick="verifyAdminLogin()">Unlock WEEKLY TEST APP Admin</button>
+      <div id="authMsg" class="status-box"></div>
+    </div>
+
+    <div id="workspace" style="display:none;">
+      <div class="tabs">
+        <button class="tab-btn active" id="tabBtnUpload" onclick="switchTab('upload')">📤 1. Upload Excel &amp; Schedule Exam</button>
+        <button class="tab-btn" id="tabBtnExams" onclick="switchTab('exams')">📋 2. Manage Exams &amp; Rank List</button>
+        <button class="tab-btn" id="tabBtnStudents" onclick="switchTab('students')">👥 3. Registered Students &amp; Passwords</button>
+      </div>
+
+      <div id="tabUpload">
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px;">
+            <div>
+              <h2 style="margin:0;">Upload Weekly Test Excel Sheet (.xlsx)</h2>
+              <small style="color:var(--muted);">Automatically extracts embedded Diagrams, Equations, Superscripts/Subscripts &amp; Solutions.</small>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button type="button" class="btn btn-gold btn-sm" onclick="downloadTemplate('NEET')">📥 NEET (180 Qs) Template</button>
+              <button type="button" class="btn btn-outline btn-sm" onclick="downloadTemplate('KCET')">📥 KCET (100 Qs) Template</button>
+            </div>
+          </div>
+
+          <div class="grid3" style="margin-bottom:12px;">
+            <div>
+              <label>Exam Category / Stream *</label>
+              <select id="examStream" onchange="onStreamChange()">
+                <option value="NEET">NEET (3:00 Hrs • +4 / -1)</option>
+                <option value="KCET">KCET (2:00 Hrs • +1 / 0)</option>
+              </select>
+            </div>
+            <div><label>Exam Title *</label><input type="text" id="examTitle" placeholder="e.g., Weekly NEET Grand Test - 01" /></div>
+            <div><label>Duration (Minutes) *</label><input type="number" id="examDuration" value="180" min="10" max="360" /></div>
+          </div>
+
+          <div class="grid3" style="margin-bottom:12px;">
+            <div><label>Marks for Correct Answer</label><input type="number" id="marksCorrect" value="4" step="0.5" /></div>
+            <div><label>Marks for Wrong Answer (Negative)</label><input type="number" id="marksWrong" value="-1" step="0.25" /></div>
+            <div><label>Select Question Paper Excel (.xlsx) *</label><input type="file" id="excelFileInput" accept=".xlsx,.xls" onchange="handleExcelSelect(this.files[0])" /></div>
+          </div>
+
+          <div style="margin-bottom:12px;">
+            <label>Exam Description / Syllabus (Shown to student before Start Exam)</label>
+            <textarea id="examDescription" rows="2" placeholder="e.g., Full syllabus weekly test covering Physics, Chemistry, Botany &amp; Zoology. Auto-submits at 3:00 hours."></textarea>
+          </div>
+
+          <div class="grid3" style="background:var(--gold-soft);padding:14px;border-radius:10px;border:1.5px solid var(--gold);margin-bottom:14px;">
+            <div><label>🟢 Exam Live FROM (Date &amp; Time) *</label><input type="datetime-local" id="liveFromInput" /></div>
+            <div><label>🔴 Exam Live TO (Date &amp; Time) *</label><input type="datetime-local" id="liveToInput" /></div>
+            <div><label>🏆 Result Auto-Publish (Default: Sun 9:00 PM) *</label><input type="datetime-local" id="resultPublishInput" /></div>
+          </div>
+
+          <div id="parseStatus" class="status-box"></div>
+          <div id="previewContainer" style="margin-top:10px;"></div>
+
+          <div style="margin-top:14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+            <button type="button" id="publishExamBtn" class="btn btn-green" onclick="publishExamToApp()" disabled>🚀 Upload &amp; Publish Exam to Android App</button>
+            <span style="font-size:13.5px;color:var(--muted);">Individual Score, Key &amp; Solutions unlock automatically at Result Auto-Publish time. Rank List stays hidden until you click "Publish Rank List".</span>
+          </div>
+          <div id="publishStatus" class="status-box"></div>
+        </div>
+      </div>
+
+      <div id="tabExams" style="display:none;">
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px;">
+            <h2 style="margin:0;">Published Weekly Exams &amp; Rank List Control</h2>
+            <button type="button" class="btn btn-outline btn-sm" onclick="loadAdminExams()">🔄 Refresh List</button>
+          </div>
+          <div id="examsMsg" class="status-box"></div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Exam &amp; Stream</th><th>Questions</th><th>Live Window</th><th>Result Auto-Publish</th><th>Submitted</th><th>Rank List (Student App)</th><th>Actions</th></tr>
+              </thead>
+              <tbody id="examsTbody"><tr><td colspan="7" style="text-align:center;color:var(--muted);padding:20px;">Loading exams...</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div id="tabStudents" style="display:none;">
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px;">
+            <div>
+              <h2 style="margin:0;">Registered Students (Google Drive Credentials)</h2>
+              <small style="color:var(--muted);">Rewrite any student's password here or directly in your Google Drive Sheet when they message +91 97398 83441.</small>
+            </div>
+            <div style="display:flex;gap:8px;align-items:center;">
+              <input type="text" id="studentSearch" placeholder="Search Name or Mobile..." style="width:220px;" oninput="renderStudentsTable()" />
+              <button type="button" class="btn btn-outline btn-sm" onclick="loadAdminStudents()">🔄 Refresh</button>
+            </div>
+          </div>
+          <div id="studentsMsg" class="status-box"></div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>#</th><th>Full Name</th><th>Mobile Number</th><th>Password</th><th>Streams</th><th>Status</th><th>Actions</th></tr>
+              </thead>
+              <tbody id="studentsTbody"><tr><td colspan="7" style="text-align:center;color:var(--muted);padding:20px;">Loading students...</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="schedModal" class="modal-bg">
+    <div class="modal-box" style="max-width:480px;">
+      <h3 style="margin-top:0;color:var(--navy);">⏰ Update Exam Live Window &amp; Result Time</h3>
+      <input type="hidden" id="editExamId" />
+      <div style="margin-bottom:10px;"><label>Live From</label><input type="datetime-local" id="editLiveFrom" /></div>
+      <div style="margin-bottom:10px;"><label>Live To</label><input type="datetime-local" id="editLiveTo" /></div>
+      <div style="margin-bottom:14px;"><label>Result Auto-Publish Time</label><input type="datetime-local" id="editResultPub" /></div>
+      <div style="display:flex;gap:8px;justify-content:flex-end;">
+        <button type="button" class="btn btn-outline btn-sm" onclick="closeModal('schedModal')">Cancel</button>
+        <button type="button" class="btn btn-green btn-sm" onclick="saveUpdatedSchedule()">💾 Save Schedule</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="rankModal" class="modal-bg">
+    <div class="modal-box">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;">
+        <h3 id="rankModalTitle" style="margin:0;color:var(--navy);">🏆 Exam Rank List</h3>
+        <div style="display:flex;gap:8px;">
+          <button type="button" class="btn btn-green btn-sm" onclick="exportRankExcel()">📥 Download Excel</button>
+          <button type="button" class="btn btn-outline btn-sm" onclick="closeModal('rankModal')">Close</button>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Rank</th><th>Student Name</th><th>Mobile</th><th>Score</th><th>Correct</th><th>Wrong</th><th>Accuracy</th></tr></thead>
+          <tbody id="rankModalTbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+<script>
+  const DEFAULT_API_URL = "https://script.google.com/macros/s/AKfycbz6Tzf3wPpVhQilTV2SuxSHRI4oVfy4ecpV6uKult1VEEedlWe3F-DBuAoenCsqwkADiQ/exec";
+  const NEET_TEMPLATE_B64 = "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";
+  const KCET_TEMPLATE_B64 = "UEsDBBQAAAAIAEhUhl1GWsEMggAAALEAAAAQAAAAZG9jUHJvcHMvYXBwLnhtbE2OTQvCMBBE/0rp3W5V8CAxINSj4Ml7SDc2kGRDdoX8fFPBj9s83jCMuhXKWMQjdzWGxKd+EclHALYLRsND06kZRyUaaVgeQM55ixPZZ8QksBvHA2AVTDPOm/wd7LU65xy8NeIp6au3hZicdJdqMSj4l2vzjoXXvB+2b/lhBb+T+gVQSwMEFAAAAAgASFSGXSg8v5f6AAAAKwIAABEAAABkb2NQcm9wcy9jb3JlLnhtbM2SwUrEMBCGX0VybydJpULo9uKyJwXBguItJLO7waYNyUi7b29bd7uKPoDHzPz55huYygRl+ohPsQ8YyWG6GX3bJWXChh2JggJI5ohep3xKdFNz30evaXrGAwRt3vUBQXJegkfSVpOGGZiFlcjqyhplImrq4xlvzYoPH7FdYNYAtuixowQiF8DqeWI4jW0FV8AMI4w+fRXQrsSl+id26QA7J8fk1tQwDPlQLLlpBwGvjw/Py7qZ6xLpzuD0KzlFp4Abdpn8Utxvmx2rJZdlJkQmi4YXSpZKlG+z6w+/q7Dvrdu7f2AsM142gqviVom7b8YXwbqCX3dRfwJQSwMEFAAAAAgASFSGXZlcnCMQBgAAnCcAABMAAAB4bC90aGVtZS90aGVtZTEueG1s7Vpbc9o4FH7vr9B4Z/ZtC8Y2gba0E3Npdtu0mYTtTh+FEViNbHlkkYR/v0c2EMuWDe2STbqbPAQs6fvORUfn6Dh58+4uYuiGiJTyeGDZL9vWu7cv3uBXMiQRQTAZp6/wwAqlTF61WmkAwzh9yRMSw9yCiwhLeBTL1lzgWxovI9bqtNvdVoRpbKEYR2RgfV4saEDQVFFab18gtOUfM/gVy1SNZaMBE1dBJrmItPL5bMX82t4+Zc/pOh0ygW4wG1ggf85vp+ROWojhVMLEwGpnP1Zrx9HSSICCyX2UBbpJ9qPTFQgyDTs6nVjOdnz2xO2fjMradDRtGuDj8Xg4tsvSi3AcBOBRu57CnfRsv6RBCbSjadBk2PbarpGmqo1TT9P3fd/rm2icCo1bT9Nrd93TjonGrdB4Db7xT4fDronGq9B062kmJ/2ua6TpFmhCRuPrehIVteVA0yAAWHB21szSA5ZeKfp1lBrZHbvdQVzwWO45iRH+xsUE1mnSGZY0RnKdkAUOADfE0UxQfK9BtorgwpLSXJDWzym1UBoImsiB9UeCIcXcr/31l7vJpDN6nX06zmuUf2mrAaftu5vPk/xz6OSfp5PXTULOcLwsCfH7I1thhyduOxNyOhxnQnzP9vaRpSUyz+/5CutOPGcfVpawXc/P5J6MciO73fZYffZPR24j16nAsyLXlEYkRZ/ILbrkETi1SQ0yEz8InYaYalAcAqQJMZahhvi0xqwR4BN9t74IyN+NiPerb5o9V6FYSdqE+BBGGuKcc+Zz0Wz7B6VG0fZVvNyjl1gVAZcY3zSqNSzF1niVwPGtnDwdExLNlAsGQYaXJCYSqTl+TUgT/iul2v6c00DwlC8k+kqRj2mzI6d0Js3oMxrBRq8bdYdo0jx6/gX5nDUKHJEbHQJnG7NGIYRpu/AerySOmq3CEStCPmIZNhpytRaBtnGphGBaEsbReE7StBH8Waw1kz5gyOzNkXXO1pEOEZJeN0I+Ys6LkBG/HoY4SprtonFYBP2eXsNJweiCy2b9uH6G1TNsLI73R9QXSuQPJqc/6TI0B6OaWQm9hFZqn6qHND6oHjIKBfG5Hj7lengKN5bGvFCugnsB/9HaN8Kr+ILAOX8ufc+l77n0PaHStzcjfWfB04tb3kZuW8T7rjHa1zQuKGNXcs3Ix1SvkynYOZ/A7P1oPp7x7frZJISvmlktIxaQS4GzQSS4/IvK8CrECehkWyUJy1TTZTeKEp5CG27pU/VKldflr7kouDxb5OmvoXQ+LM/5PF/ntM0LM0O3ckvqtpS+tSY4SvSxzHBOHssMO2c8kh22d6AdNfv2XXbkI6UwU5dDuBpCvgNtup3cOjiemJG5CtNSkG/D+enFeBriOdkEuX2YV23n2NHR++fBUbCj7zyWHceI8qIh7qGGmM/DQ4d5e1+YZ5XGUDQUbWysJCxGt2C41/EsFOBkYC2gB4OvUQLyUlVgMVvGAyuQonxMjEXocOeXXF/j0ZLj26ZltW6vKXcZbSJSOcJpmBNnq8reZbHBVR3PVVvysL5qPbQVTs/+Wa3InwwRThYLEkhjlBemSqLzGVO+5ytJxFU4v0UzthKXGLzj5sdxTlO4Ena2DwIyubs5qXplMWem8t8tDAksW4hZEuJNXe3V55ucrnoidvqXd8Fg8v1wyUcP5TvnX/RdQ65+9t3j+m6TO0hMnHnFEQF0RQIjlRwGFhcy5FDukpAGEwHNlMlE8AKCZKYcgJj6C73yDLkpFc6tPjl/RSyDhk5e0iUSFIqwDAUhF3Lj7++TaneM1/osgW2EVDJk1RfKQ4nBPTNyQ9hUJfOu2iYLhdviVM27Gr4mYEvDem6dLSf/217UPbQXPUbzo5ngHrOHc5t6uMJFrP9Y1h75Mt85cNs63gNe5hMsQ6R+wX2KioARq2K+uq9P+SWcO7R78YEgm/zW26T23eAMfNSrWqVkKxE/Swd8H5IGY4xb9DRfjxRiraaxrcbaMQx5gFjzDKFmON+HRZoaM9WLrDmNCm9B1UDlP9vUDWj2DTQckQVeMZm2NqPkTgo83P7vDbDCxI7h7Yu/AVBLAwQUAAAACABIVIZd2ynyqoUFAAAzIQAAGAAAAHhsL3dvcmtzaGVldHMvc2hlZXQxLnhtbI2a227jNhRFf0XQUwsEIx/6HtgGEpNSAnTadNJOnxmbToSRRVWS45n5+lKXuAnlbeolibh4KGqLDhZIL446/1a8KFV63/dJWiz9l7LMroOg2LyovSw+6Uylhux0vpelucyfgyLLldzWRfskYIPBJNjLOPVXi7rtIV8t9KFM4lQ95F5x2O9l/uNWJfq49Ml/a/gSP7+UVUOwWmTyWT2q8u/sITdXwWmUbbxXaRHr1MvVbunf0PU9m1QFdY+vsToW7/72qkd50vpbdXG/XfoDvxo6Vd6PxyyJ65t5pc5+U7tyrZLEDMh8T27K+FU9mG5L/0mXpd5X3EyzlKVp2uX6p0rre6pEmb5mMlmnczNIO2j1jP+2E/ZPz1NN6v3fbzMP62BNUE+yUGud/BNvy5elP/O9rdrJQ1J+0cc71YY1rsbb6KSof3rHU9/NoTCTaWvNBPZx2vyW39uM3/UfM1DA2gJmFbARKBi2BcO+BaO2YNS3YNwWjPsWTNqCiV2AHnraFkytApqAgllbMLMKRugO87ZgXq+G5vXV757LUq4WuT56ed27esfs9DZPb90s403Vo15ZzSpe+nFafcAey9zQ2AxYrv789LteBKW5RXUdbNqqW0fVQRXVqj5Tub5c+UdWfxpuzlTyXpW3ZypFr8r1mcqwVyU/UxldruSxfM7l3vulGUImv54Z4+7yGGud5+a/h3eTFkeVn6m/v1z/qJNDPf/AE9+zRKayvkJTCsyaOi0s1i6sEV5YrL45q29e/R9/XdEieH2/iJoew1OP/xcJJBwSAUkISdSQUZfcNWT8gXxIYOhOYNhJgFkJDGECkHBIBCQhJNEQJjB0JTByJzDqJDC0EhjBBCDhkAhIQkiiEUxg5Epg7E5g3ElgZCUwhglAwiERkISQRGOYwNiVwMSdwKSTwNhKYAITgIRDIiAJIYkmMIGJK4GpO4FpJ4GJlcAUJgAJh0RAEkISTWECU1cCM3cCs04CUyuBGUwAEg6JgCSEJJrBBGauBObuBOadBGZWAnOYACQcEgFJCEk0hwnMXQnQwB1B1cfKYG5l0HY5FwJGHCOBUYhR1KJzSbToUhTUIwrqytHAzoJwFhBxjARGIUZRi85mQc4senginRFF2xQJqyJGHCOBUYhRRNgXySmM1MMYqauMZDsjYWnEiGMkMAoxigibIznVkXq4I3XlkWx7JKyPGHGMBEYhRhFhhySnRFIPi6SuRpLtkYRFEiOOkcAoxCgibJPk1Enq4ZPUFUqyjZKwUmLEMRIYhRhFhL2SnGJJPcySumpJtlsSlkuMOEYCoxCjiLBhklMxqYdjUlcyybZMwpqJEcdIYBRiFBF2TXLKJvWwTerqJtm+SVg4MeIYCYxCjCLC1klO7WQ9tJN1tZNs72TYOzHiGAmMQowihr2TOb2T9fBO1vVOZnsnw96JEcdIYBRiFDHsnczpnazP/mTXO1lnh/LCFuWFPcoLm5QXdikvbFNe2Kd0eifr4Z3szFal7Z0MeydGHCOBUYhRxLB3Mqd3sh7eybreyWzvZNg7MeIYCYxCjCKGvZM5vZP18E7W9U5meyfD3okRx0hgFGIUMeydzOmdrId3sq53Mts7GfZOjDhGAqMQo4hh72TYO4N354db8/OrTOJtfSZUeBt9SNs0PqK3Y+k7dt2M/aKPPNcZ18e0Oi2vG+7T7FB+VkUhn9WpUeS5zt83yiTRx9tEpt/qS1Xxv+IyMfQ+fa3u2B51tWzpPyRKFsprTtG9myvv9spbX3k697h5vh+ZqUziojSTrr5qcEgkrfybq9ur9RX3F8GpbRF8fKZOQ9F8neCzzJ9jE0aidiaLwaepSTFvlklzUeqsPm5rjvGb41cltyqvOhi+07p8u6iObU/fk1j9B1BLAwQUAAAACABIVIZd2ynyqoUFAAAzIQAAGAAAAHhsL3dvcmtzaGVldHMvc2hlZXQyLnhtbI2a227jNhRFf0XQUwsEIx/6HtgGEpNSAnTadNJOnxmbToSRRVWS45n5+lKXuAnlbeolibh4KGqLDhZIL446/1a8KFV63/dJWiz9l7LMroOg2LyovSw+6Uylhux0vpelucyfgyLLldzWRfskYIPBJNjLOPVXi7rtIV8t9KFM4lQ95F5x2O9l/uNWJfq49Ml/a/gSP7+UVUOwWmTyWT2q8u/sITdXwWmUbbxXaRHr1MvVbunf0PU9m1QFdY+vsToW7/72qkd50vpbdXG/XfoDvxo6Vd6PxyyJ65t5pc5+U7tyrZLEDMh8T27K+FU9mG5L/0mXpd5X3EyzlKVp2uX6p0rre6pEmb5mMlmnczNIO2j1jP+2E/ZPz1NN6v3fbzMP62BNUE+yUGud/BNvy5elP/O9rdrJQ1J+0cc71YY1rsbb6KSof3rHU9/NoTCTaWvNBPZx2vyW39uM3/UfM1DA2gJmFbARKBi2BcO+BaO2YNS3YNwWjPsWTNqCiV2AHnraFkytApqAgllbMLMKRugO87ZgXq+G5vXV757LUq4WuT56ed27esfs9DZPb90s403Vo15ZzSpe+nFafcAey9zQ2AxYrv789LteBKW5RXUdbNqqW0fVQRXVqj5Tub5c+UdWfxpuzlTyXpW3ZypFr8r1mcqwVyU/UxldruSxfM7l3vulGUImv54Z4+7yGGud5+a/h3eTFkeVn6m/v1z/qJNDPf/AE9+zRKayvkJTCsyaOi0s1i6sEV5YrL45q29e/R9/XdEieH2/iJoew1OP/xcJJBwSAUkISdSQUZfcNWT8gXxIYOhOYNhJgFkJDGECkHBIBCQhJNEQJjB0JTByJzDqJDC0EhjBBCDhkAhIQkiiEUxg5Epg7E5g3ElgZCUwhglAwiERkISQRGOYwNiVwMSdwKSTwNhKYAITgIRDIiAJIYkmMIGJK4GpO4FpJ4GJlcAUJgAJh0RAEkISTWECU1cCM3cCs04CUyuBGUwAEg6JgCSEJJrBBGauBObuBOadBGZWAnOYACQcEgFJCEk0hwnMXQnQwB1B1cfKYG5l0HY5FwJGHCOBUYhR1KJzSbToUhTUIwrqytHAzoJwFhBxjARGIUZRi85mQc4senginRFF2xQJqyJGHCOBUYhRRNgXySmM1MMYqauMZDsjYWnEiGMkMAoxigibIznVkXq4I3XlkWx7JKyPGHGMBEYhRhFhhySnRFIPi6SuRpLtkYRFEiOOkcAoxCgibJPk1Enq4ZPUFUqyjZKwUmLEMRIYhRhFhL2SnGJJPcySumpJtlsSlkuMOEYCoxCjiLBhklMxqYdjUlcyybZMwpqJEcdIYBRiFBF2TXLKJvWwTerqJtm+SVg4MeIYCYxCjCLC1klO7WQ9tJN1tZNs72TYOzHiGAmMQowihr2TOb2T9fBO1vVOZnsnw96JEcdIYBRiFDHsnczpnazP/mTXO1lnh/LCFuWFPcoLm5QXdikvbFNe2Kd0eifr4Z3szFal7Z0MeydGHCOBUYhRxLB3Mqd3sh7eybreyWzvZNg7MeIYCYxCjCKGvZM5vZP18E7W9U5meyfD3okRx0hgFGIUMeydzOmdrId3sq53Mts7GfZOjDhGAqMQo4hh72TYO4N354db8/OrTOJtfSZUeBt9SNs0PqK3Y+k7dt2M/aKPPNcZ18e0Oi2vG+7T7FB+VkUhn9WpUeS5zt83yiTRx9tEpt/qS1Xxv+IyMfQ+fa3u2B51tWzpPyRKFsprTtG9myvv9spbX3k697h5vh+ZqUziojSTrr5qcEgkrfybq9ur9RX3F8GpbRF8fKZOQ9F8neCzzJ9jE0aidiaLwaepSTFvlklzUeqsPm5rjvGb41cltyqvOhi+07p8u6iObU/fk1j9B1BLAwQUAAAACABIVIZd2ynyqoUFAAAzIQAAGAAAAHhsL3dvcmtzaGVldHMvc2hlZXQzLnhtbI2a227jNhRFf0XQUwsEIx/6HtgGEpNSAnTadNJOnxmbToSRRVWS45n5+lKXuAnlbeolibh4KGqLDhZIL446/1a8KFV63/dJWiz9l7LMroOg2LyovSw+6Uylhux0vpelucyfgyLLldzWRfskYIPBJNjLOPVXi7rtIV8t9KFM4lQ95F5x2O9l/uNWJfq49Ml/a/gSP7+UVUOwWmTyWT2q8u/sITdXwWmUbbxXaRHr1MvVbunf0PU9m1QFdY+vsToW7/72qkd50vpbdXG/XfoDvxo6Vd6PxyyJ65t5pc5+U7tyrZLEDMh8T27K+FU9mG5L/0mXpd5X3EyzlKVp2uX6p0rre6pEmb5mMlmnczNIO2j1jP+2E/ZPz1NN6v3fbzMP62BNUE+yUGud/BNvy5elP/O9rdrJQ1J+0cc71YY1rsbb6KSof3rHU9/NoTCTaWvNBPZx2vyW39uM3/UfM1DA2gJmFbARKBi2BcO+BaO2YNS3YNwWjPsWTNqCiV2AHnraFkytApqAgllbMLMKRugO87ZgXq+G5vXV757LUq4WuT56ed27esfs9DZPb90s403Vo15ZzSpe+nFafcAey9zQ2AxYrv789LteBKW5RXUdbNqqW0fVQRXVqj5Tub5c+UdWfxpuzlTyXpW3ZypFr8r1mcqwVyU/UxldruSxfM7l3vulGUImv54Z4+7yGGud5+a/h3eTFkeVn6m/v1z/qJNDPf/AE9+zRKayvkJTCsyaOi0s1i6sEV5YrL45q29e/R9/XdEieH2/iJoew1OP/xcJJBwSAUkISdSQUZfcNWT8gXxIYOhOYNhJgFkJDGECkHBIBCQhJNEQJjB0JTByJzDqJDC0EhjBBCDhkAhIQkiiEUxg5Epg7E5g3ElgZCUwhglAwiERkISQRGOYwNiVwMSdwKSTwNhKYAITgIRDIiAJIYkmMIGJK4GpO4FpJ4GJlcAUJgAJh0RAEkISTWECU1cCM3cCs04CUyuBGUwAEg6JgCSEJJrBBGauBObuBOadBGZWAnOYACQcEgFJCEk0hwnMXQnQwB1B1cfKYG5l0HY5FwJGHCOBUYhR1KJzSbToUhTUIwrqytHAzoJwFhBxjARGIUZRi85mQc4senginRFF2xQJqyJGHCOBUYhRRNgXySmM1MMYqauMZDsjYWnEiGMkMAoxigibIznVkXq4I3XlkWx7JKyPGHGMBEYhRhFhhySnRFIPi6SuRpLtkYRFEiOOkcAoxCgibJPk1Enq4ZPUFUqyjZKwUmLEMRIYhRhFhL2SnGJJPcySumpJtlsSlkuMOEYCoxCjiLBhklMxqYdjUlcyybZMwpqJEcdIYBRiFBF2TXLKJvWwTerqJtm+SVg4MeIYCYxCjCLC1klO7WQ9tJN1tZNs72TYOzHiGAmMQowihr2TOb2T9fBO1vVOZnsnw96JEcdIYBRiFDHsnczpnazP/mTXO1lnh/LCFuWFPcoLm5QXdikvbFNe2Kd0eifr4Z3szFal7Z0MeydGHCOBUYhRxLB3Mqd3sh7eybreyWzvZNg7MeIYCYxCjCKGvZM5vZP18E7W9U5meyfD3okRx0hgFGIUMeydzOmdrId3sq53Mts7GfZOjDhGAqMQo4hh72TYO4N354db8/OrTOJtfSZUeBt9SNs0PqK3Y+k7dt2M/aKPPNcZ18e0Oi2vG+7T7FB+VkUhn9WpUeS5zt83yiTRx9tEpt/qS1Xxv+IyMfQ+fa3u2B51tWzpPyRKFsprTtG9myvv9spbX3k697h5vh+ZqUziojSTrr5qcEgkrfybq9ur9RX3F8GpbRF8fKZOQ9F8neCzzJ9jE0aidiaLwaepSTFvlklzUeqsPm5rjvGb41cltyqvOhi+07p8u6iObU/fk1j9B1BLAwQUAAAACABIVIZd2ynyqoUFAAAzIQAAGAAAAHhsL3dvcmtzaGVldHMvc2hlZXQ0LnhtbI2a227jNhRFf0XQUwsEIx/6HtgGEpNSAnTadNJOnxmbToSRRVWS45n5+lKXuAnlbeolibh4KGqLDhZIL446/1a8KFV63/dJWiz9l7LMroOg2LyovSw+6Uylhux0vpelucyfgyLLldzWRfskYIPBJNjLOPVXi7rtIV8t9KFM4lQ95F5x2O9l/uNWJfq49Ml/a/gSP7+UVUOwWmTyWT2q8u/sITdXwWmUbbxXaRHr1MvVbunf0PU9m1QFdY+vsToW7/72qkd50vpbdXG/XfoDvxo6Vd6PxyyJ65t5pc5+U7tyrZLEDMh8T27K+FU9mG5L/0mXpd5X3EyzlKVp2uX6p0rre6pEmb5mMlmnczNIO2j1jP+2E/ZPz1NN6v3fbzMP62BNUE+yUGud/BNvy5elP/O9rdrJQ1J+0cc71YY1rsbb6KSof3rHU9/NoTCTaWvNBPZx2vyW39uM3/UfM1DA2gJmFbARKBi2BcO+BaO2YNS3YNwWjPsWTNqCiV2AHnraFkytApqAgllbMLMKRugO87ZgXq+G5vXV757LUq4WuT56ed27esfs9DZPb90s403Vo15ZzSpe+nFafcAey9zQ2AxYrv789LteBKW5RXUdbNqqW0fVQRXVqj5Tub5c+UdWfxpuzlTyXpW3ZypFr8r1mcqwVyU/UxldruSxfM7l3vulGUImv54Z4+7yGGud5+a/h3eTFkeVn6m/v1z/qJNDPf/AE9+zRKayvkJTCsyaOi0s1i6sEV5YrL45q29e/R9/XdEieH2/iJoew1OP/xcJJBwSAUkISdSQUZfcNWT8gXxIYOhOYNhJgFkJDGECkHBIBCQhJNEQJjB0JTByJzDqJDC0EhjBBCDhkAhIQkiiEUxg5Epg7E5g3ElgZCUwhglAwiERkISQRGOYwNiVwMSdwKSTwNhKYAITgIRDIiAJIYkmMIGJK4GpO4FpJ4GJlcAUJgAJh0RAEkISTWECU1cCM3cCs04CUyuBGUwAEg6JgCSEJJrBBGauBObuBOadBGZWAnOYACQcEgFJCEk0hwnMXQnQwB1B1cfKYG5l0HY5FwJGHCOBUYhR1KJzSbToUhTUIwrqytHAzoJwFhBxjARGIUZRi85mQc4senginRFF2xQJqyJGHCOBUYhRRNgXySmM1MMYqauMZDsjYWnEiGMkMAoxigibIznVkXq4I3XlkWx7JKyPGHGMBEYhRhFhhySnRFIPi6SuRpLtkYRFEiOOkcAoxCgibJPk1Enq4ZPUFUqyjZKwUmLEMRIYhRhFhL2SnGJJPcySumpJtlsSlkuMOEYCoxCjiLBhklMxqYdjUlcyybZMwpqJEcdIYBRiFBF2TXLKJvWwTerqJtm+SVg4MeIYCYxCjCLC1klO7WQ9tJN1tZNs72TYOzHiGAmMQowihr2TOb2T9fBO1vVOZnsnw96JEcdIYBRiFDHsnczpnazP/mTXO1lnh/LCFuWFPcoLm5QXdikvbFNe2Kd0eifr4Z3szFal7Z0MeydGHCOBUYhRxLB3Mqd3sh7eybreyWzvZNg7MeIYCYxCjCKGvZM5vZP18E7W9U5meyfD3okRx0hgFGIUMeydzOmdrId3sq53Mts7GfZOjDhGAqMQo4hh72TYO4N354db8/OrTOJtfSZUeBt9SNs0PqK3Y+k7dt2M/aKPPNcZ18e0Oi2vG+7T7FB+VkUhn9WpUeS5zt83yiTRx9tEpt/qS1Xxv+IyMfQ+fa3u2B51tWzpPyRKFsprTtG9myvv9spbX3k697h5vh+ZqUziojSTrr5qcEgkrfybq9ur9RX3F8GpbRF8fKZOQ9F8neCzzJ9jE0aidiaLwaepSTFvlklzUeqsPm5rjvGb41cltyqvOhi+07p8u6iObU/fk1j9B1BLAwQUAAAACABIVIZd47gPpzwDAADBEAAADQAAAHhsL3N0eWxlcy54bWzdWGFvmzAQ/SuIHzBCaFiYkkgtLdKkbarUfthXJ5jEksHMOF3SXz+fTYA0vi5rq2obUYR9z+/e+Xw2JLNG7Tm921CqvF3Jq2bub5SqPwVBs9rQkjQfRE0rjRRClkTprlwHTS0pyRsglTwYj0ZxUBJW+YtZtS2zUjXeSmwrNfdHfrCYFaLqLRPfGvRQUlLvgfC5nxLOlpKZsaRkfG/NYzCsBBfSUzoUOvdDsDSPFg5tD6Js/ZSsEhKMgVV4RmfZ+ugl5Hqp4x1l5jrVeYXL8GacRFcvcXnkZpSFH8eXbxrZaJLEcYK6NLdGu2acHy+gNixmNVGKyirTHcMxxhPIa9v3+1qv4FqSfTie+GcTGsFZDpLr1J2MJQYEA5+vVMum2WWWOtR64C3VRtl1duFS6wCnmrnp5VoKmVPZLdjYP5gWM04LpemSrTdwV6IGFaGUKHUjZ2QtKmJW88AYMj1zVsx9tTF7/aiU0qvryY0tHhjaapzJMGNNOGcS9MhD3Gcy7ODBxNqGzteKcn4HTr4XXdJC7WpXePY4+5zDSebBbjg0dabbpnVjOyA09GZ9D9zGL3Lr1exBqKutnkFl+j+2QtFbSQu2M/1d0elj3sPe+3joXdtJXfP9JWfrqqR27mcLLmbkwPM2QrJHrQbHyEobqPS9ByoVWw0tPyWp7+lOtcdRsCvwmMdIRt455t+FGb1rmLC7XpvYQcTRv1IMF33MF39BMQTtzh4cH0eHR2f14JE897/B6xPvhb3llnHFqra3YXlOq5MzRLtXZKnfz4786/E5LciWq/sOnPt9+yvN2bZMulG3kIx2VN/+AoduGHcvBVqLVTnd0Txtu/oUPX62mgsIT5H+rekUwTgWcyOAYTpYBBjHsjCd/2k+U3Q+FsNimzqRKcqZohzLciGp+WA6bk6iL/dMkySK4hjLaJo6I0ixvMUxfN3esNiAgemA0p/lGl9tvEKerwNsTZ+rEGymeCViM8VzDYg7b8BIEvdqYzrAwFYBqx3Qd+tATbk5UQSrisWG7WAcSRIMgVp016j+pebOTgwf9/pguySKksSNAOaOIIowBHYjjmARQAwYEkXmOfjkeRQcnlNB/6fF4hdQSwMEFAAAAAgASFSGXZeKuxzAAAAAEwIAAAsAAABfcmVscy8ucmVsc52SuW7DMAxAf8XQnjAH0CGIM2XxFgT5AVaiD9gSBYpFnb+v2qVxkAsZeT08EtweaUDtOKS2i6kY/RBSaVrVuAFItiWPac6RQq7ULB41h9JARNtjQ7BaLD5ALhlmt71kFqdzpFeIXNedpT3bL09Bb4CvOkxxQmlISzMO8M3SfzL38ww1ReVKI5VbGnjT5f524EnRoSJYFppFydOiHaV/Hcf2kNPpr2MitHpb6PlxaFQKjtxjJYxxYrT+NYLJD+x+AFBLAwQUAAAACABIVIZdMxmgE2UBAADLAwAADwAAAHhsL3dvcmtib29rLnhtbLWT3UrDQBCFXyXsA5i2VsFivFBRC/4Uld5vk0kzuLsTZqet7dM7SQgGhOJNrzZzZjn55mRyvSP+WhF9Jd/ehZiZSqSepWnMK/A2nlENQTslsbeiJa/TWDPYIlYA4l06GY0uU28xmJvr3mvB6bAggVyQgoqNsETYxd9+UyZbjLhCh7LPTPvswCQeA3o8QJGZkUliRbsnYjxQEOs+cibnMjPuGktgwfyP/NFAftpVbBWxq3erIJm5HKlhiRylvdH6W2Xcgl7uqo3QAzoBvrcCj0ybGsO6sdEp0sEYbQ792YU44//ESGWJOdxTvvEQpMuRwTWAIVZYR5ME6yEzi2ofMY/NRPqKedFNJ4o1yIpnqA2eFy3g6WDu1AKj8H6AMzmCMzktzouVapjM+RGU89Oi3CI5Wg9zmR6BmbZ71C9PASUGKF7VKKqui5wvOGmO9nNPphfjK13YjXN3qr2FZ7JFv4v9f3TzA1BLAwQUAAAACABIVIZdAWXF7sAAAACrAwAAGgAAAHhsL19yZWxzL3dvcmtib29rLnhtbC5yZWxzxZM5DsIwEEWvYvkADCSBAhEqmrQoF7DMZBHxIs8gkttjoAiWKGhQKuuP5fdfMT6ccVDcO0td70mMZrBUyo7Z7wFId2gUrZxHG28aF4ziGEMLXumrahGy9XoH4ZMhj4dPpqgnj78QXdP0Gk9O3wxa/gKGuwtX6hBZilqFFrmUMA7zmOB1bFaRLEV1KWWoLhsJSwtliVC2vFCeCOXLCxWJUPFHIeJpQJpt3jmp3/6xnuNbnNtf8T1Mt3b3dIDkbx4fUEsDBBQAAAAIAEhUhl2OsKfWJwEAAGcFAAATAAAAW0NvbnRlbnRfVHlwZXNdLnhtbM2Uz07DMAzGX6XqdWoyBuKA1l2AK+zAC4TWXaPmn2JvdG+P226TQKNiKhK7NGpsfz/Hn5Ll2z4AJq01DvO0JgoPUmJRg1UofADHkcpHq4h/40YGVTRqA3Ixn9/LwjsCRxl1Gulq+QSV2hpKnlveRu1dnkYwmCaPQ2LHylMVgtGFIo7LnSu/UbIDQXBln4O1DjjjhFSeJXSRnwGHutcdxKhLSNYq0ouynCVbI5H2BlCMS5zp0VeVLqD0xdZyicAQQZVYA5A1YhCdjZOJJwzD92Yyv5cZA3LmOvqA7FiEy3FHS7rqLLAQRNLjRzwRWXry+aBzu4Tyl2we74ePTe8Hyn6ZPuOvHp/0L+xjcSV93F5JH3f/2Me7981fX/1uFVZpd+TL/n1dfQJQSwECFAMUAAAACABIVIZdRlrBDIIAAACxAAAAEAAAAAAAAAAAAAAAgAEAAAAAZG9jUHJvcHMvYXBwLnhtbFBLAQIUAxQAAAAIAEhUhl0oPL+X+gAAACsCAAARAAAAAAAAAAAAAACAAbAAAABkb2NQcm9wcy9jb3JlLnhtbFBLAQIUAxQAAAAIAEhUhl2ZXJwjEAYAAJwnAAATAAAAAAAAAAAAAACAAdkBAAB4bC90aGVtZS90aGVtZTEueG1sUEsBAhQDFAAAAAgASFSGXdsp8qqFBQAAMyEAABgAAAAAAAAAAAAAAICBGggAAHhsL3dvcmtzaGVldHMvc2hlZXQxLnhtbFBLAQIUAxQAAAAIAEhUhl3bKfKqhQUAADMhAAAYAAAAAAAAAAAAAACAgdUNAAB4bC93b3Jrc2hlZXRzL3NoZWV0Mi54bWxQSwECFAMUAAAACABIVIZd2ynyqoUFAAAzIQAAGAAAAAAAAAAAAAAAgIGQEwAAeGwvd29ya3NoZWV0cy9zaGVldDMueG1sUEsBAhQDFAAAAAgASFSGXdsp8qqFBQAAMyEAABgAAAAAAAAAAAAAAICBSxkAAHhsL3dvcmtzaGVldHMvc2hlZXQ0LnhtbFBLAQIUAxQAAAAIAEhUhl3juA+nPAMAAMEQAAANAAAAAAAAAAAAAACAAQYfAAB4bC9zdHlsZXMueG1sUEsBAhQDFAAAAAgASFSGXZeKuxzAAAAAEwIAAAsAAAAAAAAAAAAAAIABbSIAAF9yZWxzLy5yZWxzUEsBAhQDFAAAAAgASFSGXTMZoBNlAQAAywMAAA8AAAAAAAAAAAAAAIABViMAAHhsL3dvcmtib29rLnhtbFBLAQIUAxQAAAAIAEhUhl0BZcXuwAAAAKsDAAAaAAAAAAAAAAAAAACAAegkAAB4bC9fcmVscy93b3JrYm9vay54bWwucmVsc1BLAQIUAxQAAAAIAEhUhl2OsKfWJwEAAGcFAAATAAAAAAAAAAAAAACAAeAlAABbQ29udGVudF9UeXBlc10ueG1sUEsFBgAAAAAMAAwAEAMAADgnAAAAAA==";
+
+  let ADMIN_PASS = "", PARSED_PAPER = null, CACHED_EXAMS = [], CACHED_STUDENTS = [], CURRENT_RANK_DATA = null;
+
+  function toLocalInputVal(d) {
+    const pad = n => String(n).padStart(2, "0");
+    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  }
+
+  function setDefaultDateTimes() {
+    const now = new Date();
+    const liveTo = new Date(now.getTime() + 48 * 3600 * 1000);
+    const sun = new Date(now);
+    const daysToSun = (7 - sun.getDay()) % 7;
+    sun.setDate(sun.getDate() + daysToSun);
+    sun.setHours(21, 0, 0, 0);
+    if (sun.getTime() < now.getTime()) sun.setDate(sun.getDate() + 7);
+    document.getElementById("liveFromInput").value = toLocalInputVal(now);
+    document.getElementById("liveToInput").value = toLocalInputVal(liveTo);
+    document.getElementById("resultPublishInput").value = toLocalInputVal(sun);
+  }
+
+  window.addEventListener("DOMContentLoaded", () => {
+    setDefaultDateTimes();
+    const savedUrl = localStorage.getItem("SHLOKA_WT_API_URL") || "";
+    document.getElementById("apiUrlInput").value = DEFAULT_API_URL || savedUrl;
+    const savedPass = sessionStorage.getItem("SHLOKA_WT_ADMIN_PASS") || "";
+    if (savedPass && document.getElementById("apiUrlInput").value) {
+      document.getElementById("passcodeInput").value = savedPass;
+      verifyAdminLogin(true);
+    }
+  });
+
+  function getApiUrl() {
+    const v = document.getElementById("apiUrlInput").value.trim();
+    if (v) localStorage.setItem("SHLOKA_WT_API_URL", v);
+    return v;
+  }
+
+  async function callApi(payload) {
+    const url = getApiUrl();
+    if (!url || !url.startsWith("https://script.google.com/")) throw new Error("Please enter a valid Google Apps Script Web App URL.");
+    const resp = await fetch(url, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(payload) });
+    return await resp.json();
+  }
+
+  function showBox(id, msg, type) { const el = document.getElementById(id); el.className = "status-box status-" + type; el.innerHTML = msg; }
+
+  async function verifyAdminLogin(silent = false) {
+    const pass = document.getElementById("passcodeInput").value.trim();
+    if (!pass) { if (!silent) showBox("authMsg", "Please enter the Admin Passcode.", "err"); return; }
+    if (!silent) showBox("authMsg", "Verifying connection to Google Drive Backend...", "info");
+    try {
+      const res = await callApi({ action: "adminVerify", adminPasscode: pass });
+      if (res.status !== "success") throw new Error(res.message || "Authentication failed.");
+      ADMIN_PASS = pass;
+      sessionStorage.setItem("SHLOKA_WT_ADMIN_PASS", pass);
+      document.getElementById("authCard").style.display = "none";
+      document.getElementById("workspace").style.display = "block";
+      document.getElementById("logoutBtn").style.display = "inline-flex";
+      if (res.spreadsheetUrl) { const btn = document.getElementById("driveSheetBtn"); btn.href = res.spreadsheetUrl; btn.style.display = "inline-flex"; }
+      loadAdminExams();
+    } catch (e) { if (!silent) showBox("authMsg", "❌ " + e.message, "err"); }
+  }
+
+  function adminLogout() { sessionStorage.removeItem("SHLOKA_WT_ADMIN_PASS"); location.reload(); }
+
+  function switchTab(tab) {
+    ["upload", "exams", "students"].forEach(t => {
+      document.getElementById("tab" + t.charAt(0).toUpperCase() + t.slice(1)).style.display = (t === tab) ? "block" : "none";
+      document.getElementById("tabBtn" + t.charAt(0).toUpperCase() + t.slice(1)).classList.toggle("active", t === tab);
+    });
+    if (tab === "exams") loadAdminExams();
+    if (tab === "students") loadAdminStudents();
+  }
+
+  function onStreamChange() {
+    const s = document.getElementById("examStream").value;
+    document.getElementById("examDuration").value = s === "NEET" ? 180 : 120;
+    document.getElementById("marksCorrect").value = s === "NEET" ? 4 : 1;
+    document.getElementById("marksWrong").value = s === "NEET" ? -1 : 0;
+  }
+
+  function downloadTemplate(type) {
+    const b64 = type === "NEET" ? NEET_TEMPLATE_B64 : KCET_TEMPLATE_B64;
+    const fname = type === "NEET" ? "NEET_180_Questions_Template.xlsx" : "KCET_100_Questions_Template.xlsx";
+    const bin = atob(b64), bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    const url = URL.createObjectURL(new Blob([bytes], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" }));
+    const a = document.createElement("a"); a.href = url; a.download = fname; document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  function escapeHtml(str) { return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
+  function _parseBraceJs(text, pos) {
+    if (pos >= text.length || text[pos] !== "{") return [null, pos];
+    let depth = 0, start = pos + 1;
+    for (let i = pos; i < text.length; i++) { if (text[i] === "{") depth++; else if (text[i] === "}") { depth--; if (depth === 0) return [text.slice(start, i), i + 1]; } }
+    return [null, pos];
+  }
+  function _wrapTallBracketsJs(text, openCh, closeCh) {
+    let out = "", i = 0, n = text.length;
+    while (i < n) {
+      if (text[i] === openCh) {
+        let depth = 0, match = -1;
+        for (let j = i; j < n; j++) { if (text[j] === openCh) depth++; else if (text[j] === closeCh) { depth--; if (depth === 0) { match = j; break; } } }
+        if (match !== -1 && text.slice(i, match).includes("m-frac")) {
+          out += `<span class="m-grp"><span class="m-brk">${openCh}</span><span class="m-in">${_wrapTallBracketsJs(text.slice(i + 1, match), openCh, closeCh)}</span><span class="m-brk">${closeCh}</span></span>`;
+          i = match + 1; continue;
+        }
+      }
+      out += text[i]; i++;
+    }
+    return out;
+  }
+  function formatScientificHtml(text) {
+    if (text === null || text === undefined) return "";
+    let s = escapeHtml(String(text).trim()).replace(/\$([^$]+)\$/g, "$1");
+    const symMap = {"\\pi":"π","\\theta":"θ","\\alpha":"α","\\beta":"β","\\gamma":"γ","\\delta":"δ","\\Delta":"Δ","\\infty":"∞","\\pm":"±","\\times":"×","\\cdot":"·","\\leq":"≤","\\le":"≤","\\geq":"≥","\\ge":"≥","\\neq":"≠","\\ne":"≠","\\to":"→","\\rightarrow":"→","\\Rightarrow":"⇒","\\int":"∫","\\sum":"∑","\\sin":"sin","\\cos":"cos","\\tan":"tan","\\cot":"cot","\\sec":"sec","\\cosec":"cosec","\\csc":"cosec","\\log":"log","\\ln":"ln","\\left":"","\\right":""};
+    for (const [k, v] of Object.entries(symMap)) s = s.replace(new RegExp(k.replace(/\\/g, "\\\\") + "(?![a-zA-Z])", "g"), v);
+    while (s.includes("\\frac{")) { const idx = s.indexOf("\\frac{"); const [num, p1] = _parseBraceJs(s, idx + 5); if (num === null) break; const [den, p2] = _parseBraceJs(s, p1); if (den === null) break; s = s.slice(0, idx) + `<span class="m-frac"><span class="m-num">${num}</span><span class="m-den">${den}</span></span>` + s.slice(p2); }
+    while (s.includes("\\sqrt{")) { const idx = s.indexOf("\\sqrt{"); const [rad, p1] = _parseBraceJs(s, idx + 5); if (rad === null) break; s = s.slice(0, idx) + `<span class="m-sqrt"><span class="m-rad">√</span><span class="m-over">${rad}</span></span>` + s.slice(p1); }
+    const dates = [];
+    s = s.replace(/\b\d{1,2}\/\d{1,2}\/\d{2,4}\b/g, m => { dates.push(m); return `@@DATE${dates.length - 1}@@`; });
+    s = s.replace(/½/g, "1/2").replace(/¼/g, "1/4").replace(/¾/g, "3/4").replace(/⅓/g, "1/3").replace(/⅔/g, "2/3");
+    const subMap = {"₀":"0","₁":"1","₂":"2","₃":"3","₄":"4","₅":"5","₆":"6","₇":"7","₈":"8","₉":"9","₊":"+","₋":"-","ₙ":"n","ₓ":"x","ₚ":"p","ᵥ":"v"};
+    s = s.replace(/[₀₁₂₃₄₅₆₇₈₉₊₋ₙₓₚᵥ]+/g, m => `<sub>${m.split("").map(c => subMap[c] || c).join("")}</sub>`);
+    const supMap = {"⁰":"0","¹":"1","²":"2","³":"3","⁴":"4","⁵":"5","⁶":"6","⁷":"7","⁸":"8","⁹":"9","⁺":"+","⁻":"-","ⁿ":"n","ˣ":"x"};
+    s = s.replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻ⁿˣ]+/g, m => `<sup>${m.split("").map(c => supMap[c] || c).join("")}</sup>`);
+    s = s.replace(/\^\(([^)]+)\)/g, "<sup>$1</sup>").replace(/\^([a-zA-Z0-9−+-]+)/g, "<sup>$1</sup>").replace(/pKb/g, "p<i>K</i><sub>b</sub>").replace(/pKa/g, "p<i>K</i><sub>a</sub>");
+    for (let pass = 0; pass < 3; pass++) {
+      s = s.replace(/(\([^()]+\)|\|[^|]+\||[A-Za-z0-9πθ√Δ]+(?:<sup>[^<]+<\/sup>|<sub>[^<]+<\/sub>)?)\s*\/\s*(\([^()]+\)(?:<sup>[^<]+<\/sup>)?|[A-Za-z0-9πθ√Δ]+(?:<sup>[^<]+<\/sup>|<sub>[^<]+<\/sub>)?)/g, (match, num, den) => {
+        const nc = num.replace(/<[^>]+>/g, "").trim(), dc = den.replace(/<[^>]+>/g, "").trim();
+        if (/^[A-Za-z]{3,}$/.test(nc) && /^[A-Za-z]{3,}$/.test(dc) && !["sin","cos","tan","cot","sec","cosec","log"].includes(nc.toLowerCase())) return match;
+        if (["and","or","km","cm","mm","kg","gm","ml","hr","min","sec","rs"].includes(nc.toLowerCase()) && ["or","hr","h","s","min","sec","l","kg","mol"].includes(dc.toLowerCase())) return match;
+        return `<span class="m-frac"><span class="m-num">${(num.startsWith("(") && num.endsWith(")")) ? num.slice(1, -1) : num}</span><span class="m-den">${(den.startsWith("(") && den.endsWith(")")) ? den.slice(1, -1) : den}</span></span>`;
+      });
+    }
+    while (s.includes("√(")) {
+      const idx = s.indexOf("√("); let depth = 0, matchEnd = -1;
+      for (let j = idx + 1; j < s.length; j++) { if (s[j] === "(") depth++; else if (s[j] === ")") { depth--; if (depth === 0) { matchEnd = j; break; } } }
+      if (matchEnd !== -1) s = s.slice(0, idx) + `<span class="m-sqrt"><span class="m-rad">√</span><span class="m-over">${s.slice(idx + 2, matchEnd)}</span></span>` + s.slice(matchEnd + 1); else break;
+    }
+    s = s.replace(/(?<!m-rad">)√([A-Za-z0-9πθ]+(?:<sup>[^<]+<\/sup>|<sub>[^<]+<\/sub>)?)/g, `<span class="m-sqrt"><span class="m-rad">√</span><span class="m-over">$1</span></span>`);
+    s = _wrapTallBracketsJs(_wrapTallBracketsJs(s, "(", ")"), "[", "]");
+    dates.forEach((d, i) => { s = s.replace(`@@DATE${i}@@`, d); });
+    return s.replace(/\n/g, "<br>");
+  }
+
+  function resolveZipPath(baseFile, target) {
+    if (!target) return "";
+    if (target.startsWith("/")) return target.replace(/^\/+/, "");
+    const parts = baseFile.split("/"); parts.pop();
+    for (const seg of target.split("/")) { if (seg === "..") parts.pop(); else if (seg !== ".") parts.push(seg); }
+    return parts.join("/");
+  }
+
+  async function extractEmbeddedImagesFromXlsx(arrayBuffer) {
+    const sheetRowImages = {};
+    try {
+      const zip = await JSZip.loadAsync(arrayBuffer);
+      const wbFile = zip.file("xl/workbook.xml"), wbRelsFile = zip.file("xl/_rels/workbook.xml.rels");
+      if (!wbFile || !wbRelsFile) return sheetRowImages;
+      const parser = new DOMParser();
+      const wbDoc = parser.parseFromString(await wbFile.async("string"), "text/xml");
+      const wbRelsDoc = parser.parseFromString(await wbRelsFile.async("string"), "text/xml");
+      const ridToSheet = {};
+      Array.from(wbRelsDoc.getElementsByTagName("Relationship")).forEach(rel => { ridToSheet[rel.getAttribute("Id")] = resolveZipPath("xl/workbook.xml", rel.getAttribute("Target")); });
+      const richVmToB64 = {};
+      const richRelCand = zip.file("xl/richData/_rels/richValueRel.xml.rels") || zip.file("xl/richData/_rels/rdbRichValueRel.xml.rels");
+      if (richRelCand) {
+        const rrDoc = parser.parseFromString(await richRelCand.async("string"), "text/xml");
+        const richBase = richRelCand.name.replace("/_rels/", "/").replace(".rels", "");
+        let vmIdx = 1;
+        for (const rel of Array.from(rrDoc.getElementsByTagName("Relationship"))) {
+          const mPath = resolveZipPath(richBase, rel.getAttribute("Target")), mFile = mPath ? zip.file(mPath) : null;
+          if (mFile) { const ext = mPath.split(".").pop().toLowerCase(); richVmToB64[String(vmIdx++)] = `data:image/${(ext === "jpg" || ext === "jpeg") ? "jpeg" : (ext || "png")};base64,${await mFile.async("base64")}`; }
+        }
+      }
+      for (const sh of Array.from(wbDoc.getElementsByTagNameNS("*", "sheet"))) {
+        const sName = sh.getAttribute("name"), sRid = sh.getAttribute("r:id") || sh.getAttributeNS("http://schemas.openxmlformats.org/officeDocument/2006/relationships", "id"), sPath = ridToSheet[sRid];
+        if (!sPath) continue;
+        if (Object.keys(richVmToB64).length > 0 && zip.file(sPath)) {
+          const sDoc = parser.parseFromString(await zip.file(sPath).async("string"), "text/xml");
+          for (const cEl of Array.from(sDoc.getElementsByTagNameNS("*", "c"))) {
+            const vm = cEl.getAttribute("vm");
+            if (vm && richVmToB64[vm]) { const mRow = (cEl.getAttribute("r") || "").match(/(\d+)$/); if (mRow) sheetRowImages[`${sName}__${parseInt(mRow[1], 10) - 1}`] = richVmToB64[vm]; }
+          }
+        }
+        const dir = sPath.substring(0, sPath.lastIndexOf("/")), fname = sPath.substring(sPath.lastIndexOf("/") + 1);
+        const sRelsFile = zip.file(`${dir}/_rels/${fname}.rels`); if (!sRelsFile) continue;
+        const sRelsDoc = parser.parseFromString(await sRelsFile.async("string"), "text/xml");
+        for (const rel of Array.from(sRelsDoc.getElementsByTagName("Relationship"))) {
+          if (!(rel.getAttribute("Type") || "").includes("drawing")) continue;
+          const drawPath = resolveZipPath(sPath, rel.getAttribute("Target")), drawFile = zip.file(drawPath); if (!drawFile) continue;
+          const dDir = drawPath.substring(0, drawPath.lastIndexOf("/")), dName = drawPath.substring(drawPath.lastIndexOf("/") + 1);
+          const dRelsFile = zip.file(`${dDir}/_rels/${dName}.rels`); if (!dRelsFile) continue;
+          const dRelsDoc = parser.parseFromString(await dRelsFile.async("string"), "text/xml");
+          const blipMap = {};
+          Array.from(dRelsDoc.getElementsByTagName("Relationship")).forEach(dr => { blipMap[dr.getAttribute("Id")] = resolveZipPath(drawPath, dr.getAttribute("Target")); });
+          const drawDoc = parser.parseFromString(await drawFile.async("string"), "text/xml");
+          for (const anc of [...Array.from(drawDoc.getElementsByTagNameNS("*", "oneCellAnchor")), ...Array.from(drawDoc.getElementsByTagNameNS("*", "twoCellAnchor"))]) {
+            const fromEl = anc.getElementsByTagNameNS("*", "from")[0], picEl = anc.getElementsByTagNameNS("*", "pic")[0]; if (!fromEl || !picEl) continue;
+            const rowEl = fromEl.getElementsByTagNameNS("*", "row")[0], blipEl = picEl.getElementsByTagNameNS("*", "blip")[0]; if (!rowEl || !blipEl) continue;
+            const embedId = blipEl.getAttribute("r:embed") || blipEl.getAttributeNS("http://schemas.openxmlformats.org/officeDocument/2006/relationships", "embed");
+            const mediaPath = blipMap[embedId], mediaFile = mediaPath ? zip.file(mediaPath) : null;
+            if (mediaFile) { const ext = mediaPath.split(".").pop().toLowerCase(); sheetRowImages[`${sName}__${parseInt(rowEl.textContent, 10)}`] = `data:image/${(ext === "jpg" || ext === "jpeg") ? "jpeg" : (ext || "png")};base64,${await mediaFile.async("base64")}`; }
+          }
+        }
+      }
+    } catch (e) { console.warn("Diagram extraction note:", e); }
+    return sheetRowImages;
+  }
+
+  async function handleExcelSelect(file) {
+    PARSED_PAPER = null; document.getElementById("publishExamBtn").disabled = true; document.getElementById("previewContainer").innerHTML = "";
+    if (!file) return;
+    showBox("parseStatus", "⏳ Reading Excel sheet, equations, solutions &amp; embedded diagrams...", "info");
+    try {
+      const buf = await file.arrayBuffer();
+      const embeddedImages = await extractEmbeddedImagesFromXlsx(buf);
+      const wb = XLSX.read(buf, { type: "array" });
+      const questions = [], images = {}, subjects = [];
+      let qCounter = 0, solCount = 0;
+      for (const sheetName of wb.SheetNames) {
+        const rows = XLSX.utils.sheet_to_json(wb.Sheets[sheetName], { header: 1, defval: "" });
+        if (rows.length < 2) continue;
+        const hdrUpper = (rows[0] || []).map(c => String(c || "").trim().toUpperCase());
+        const findCol = (preds, defIdx) => { const idx = hdrUpper.findIndex(h => preds.some(p => h.includes(p))); return idx !== -1 ? idx : defIdx; };
+        const cQ = findCol(["QUESTION"], 1), cA = findCol(["OPT A","OPTION A","(A)"], 2), cB = findCol(["OPT B","OPTION B","(B)"], 3),
+              cC = findCol(["OPT C","OPTION C","(C)"], 4), cD = findCol(["OPT D","OPTION D","(D)"], 5),
+              cImg = findCol(["DIAGRAM","IMAGE","FIG"], 6), cAns = findCol(["CORRECT","ANSWER","KEY"], 7),
+              cExp = findCol(["EXPLAN","SOLUT","HINT","DETAIL"], 8), cSub = hdrUpper.findIndex(h => h === "SUBJECT");
+        for (let r = 1; r < rows.length; r++) {
+          const row = rows[r]; if (!row || row.length < 6) continue;
+          const rawQ = String(row[cQ] || "").trim();
+          const ansLetter = cAns >= 0 && row.length > cAns ? String(row[cAns] || "").trim().toUpperCase().replace(/[^A-D]/g, "").slice(0, 1) : "";
+          if (!rawQ || !["A","B","C","D"].includes(ansLetter)) continue;
+          qCounter++;
+          const subj = (cSub !== -1 && String(row[cSub] || "").trim()) ? String(row[cSub]).trim() : String(sheetName).trim();
+          if (!subjects.includes(subj)) subjects.push(subj);
+          const rawA = String(row[cA] || "").trim(), rawB = String(row[cB] || "").trim(), rawC = String(row[cC] || "").trim(), rawD = String(row[cD] || "").trim();
+          const diagCell = cImg >= 0 && row.length > cImg ? String(row[cImg] || "").trim() : "";
+          const rawExp = cExp >= 0 && row.length > cExp ? String(row[cExp] || "").trim() : "";
+          if (rawExp) solCount++;
+          let imgKey = null;
+          if (embeddedImages[`${sheetName}__${r}`]) { imgKey = "img_" + qCounter; images[imgKey] = embeddedImages[`${sheetName}__${r}`]; }
+          else if (diagCell.startsWith("data:image")) { imgKey = "img_" + qCounter; images[imgKey] = diagCell; }
+          questions.push({
+            paper_qno: qCounter, id: "Q" + qCounter, subject: subj, q_text: rawQ, q_html: formatScientificHtml(rawQ),
+            ans_letter: ansLetter, exp_text: rawExp, exp_html: rawExp ? formatScientificHtml(rawExp) : "",
+            options: [
+              { key: "A", text: rawA, html: formatScientificHtml(rawA) }, { key: "B", text: rawB, html: formatScientificHtml(rawB) },
+              { key: "C", text: rawC, html: formatScientificHtml(rawC) }, { key: "D", text: rawD, html: formatScientificHtml(rawD) }
+            ], img_key: imgKey
+          });
+        }
+      }
+      if (!questions.length) throw new Error("No valid MCQ rows found. Ensure Question, Options A-D, and Correct Answer (A/B/C/D) are filled.");
+      PARSED_PAPER = { questions, images, subjects };
+      document.getElementById("publishExamBtn").disabled = false;
+      if (!document.getElementById("examTitle").value.trim()) document.getElementById("examTitle").value = file.name.replace(/\.xlsx?$/i, "").replace(/[_-]+/g, " ");
+      showBox("parseStatus", `✅ Parsed <b>${questions.length} MCQs</b> across [${subjects.join(", ")}] • <b>${Object.keys(images).length} Diagrams</b> • <b>${solCount} Solutions</b> ready to upload!`, "ok");
+      document.getElementById("previewContainer").innerHTML = `<div style="font-weight:700;color:var(--navy);">Preview (First 3 Questions):</div>` + questions.slice(0, 3).map(q => `
+        <div class="preview-q">
+          <div><b>Q${q.paper_qno} (${escapeHtml(q.subject)}):</b> ${q.q_html}</div>
+          ${q.img_key ? `<img src="${images[q.img_key]}" alt="Diagram" />` : ""}
+          <div style="margin-top:6px;display:grid;grid-template-columns:1fr 1fr;gap:4px;font-size:14px;">
+            ${q.options.map(o => `<div><b>${o.key})</b> ${o.html} ${o.key === q.ans_letter ? '<span class="pill pill-green">KEY</span>' : ''}</div>`).join("")}
+          </div>
+          ${q.exp_html ? `<div style="margin-top:6px;font-size:13.5px;color:#071D52;background:#FFF8DB;padding:6px 8px;border-radius:6px;"><b>Solution:</b> ${q.exp_html}</div>` : ""}
+        </div>`).join("");
+    } catch (err) { showBox("parseStatus", "❌ " + err.message, "err"); }
+  }
+
+  async function publishExamToApp() {
+    if (!PARSED_PAPER) return;
+    const title = document.getElementById("examTitle").value.trim(), stream = document.getElementById("examStream").value,
+          description = document.getElementById("examDescription").value.trim(),
+          durationMin = Number(document.getElementById("examDuration").value || (stream === "NEET" ? 180 : 120)),
+          marksCorrect = Number(document.getElementById("marksCorrect").value || (stream === "NEET" ? 4 : 1)),
+          marksWrong = Number(document.getElementById("marksWrong").value || (stream === "NEET" ? -1 : 0)),
+          lf = document.getElementById("liveFromInput").value, lt = document.getElementById("liveToInput").value, rp = document.getElementById("resultPublishInput").value;
+    if (!title || !lf || !lt || !rp) { showBox("publishStatus", "❌ Please enter Exam Title, Live From, Live To, and Result Auto-Publish Date &amp; Time.", "err"); return; }
+    const btn = document.getElementById("publishExamBtn"); btn.disabled = true;
+    showBox("publishStatus", "⏳ Uploading question paper &amp; diagrams to Google Drive...", "info");
+    try {
+      const res = await callApi({
+        action: "adminUploadExam", adminPasscode: ADMIN_PASS, title, stream, description, durationMin, marksCorrect, marksWrong,
+        liveFromISO: new Date(lf).toISOString(), liveToISO: new Date(lt).toISOString(), resultPublishISO: new Date(rp).toISOString(),
+        questions: PARSED_PAPER.questions, images: PARSED_PAPER.images, subjects: PARSED_PAPER.subjects
+      });
+      if (res.status !== "success") throw new Error(res.message || "Upload failed.");
+      showBox("publishStatus", `✅ Exam <b>${escapeHtml(title)}</b> published successfully! Students can now see it in the Shloka Weekly Test Android App.`, "ok");
+      PARSED_PAPER = null; document.getElementById("excelFileInput").value = ""; document.getElementById("previewContainer").innerHTML = "";
+    } catch (err) { showBox("publishStatus", "❌ " + err.message, "err"); btn.disabled = false; }
+  }
+
+  async function loadAdminExams() {
+    const tb = document.getElementById("examsTbody");
+    tb.innerHTML = `<tr><td colspan="7" style="text-align:center;color:var(--muted);padding:18px;">⏳ Loading exams...</td></tr>`;
+    try {
+      const res = await callApi({ action: "adminListExams", adminPasscode: ADMIN_PASS });
+      if (res.status !== "success") throw new Error(res.message);
+      CACHED_EXAMS = res.exams || [];
+      if (!CACHED_EXAMS.length) { tb.innerHTML = `<tr><td colspan="7" style="text-align:center;color:var(--muted);padding:18px;">No weekly exams uploaded yet.</td></tr>`; return; }
+      tb.innerHTML = CACHED_EXAMS.map(ex => `
+        <tr>
+          <td><span class="pill pill-gold">${escapeHtml(ex.stream)}</span><br/><b>${escapeHtml(ex.title)}</b><br/><small style="color:var(--muted);">${ex.durationMin} min</small></td>
+          <td><b>${ex.totalQuestions}</b> Qs</td>
+          <td><small>${escapeHtml(ex.liveFromDisplay)}<br/>to ${escapeHtml(ex.liveToDisplay)}</small></td>
+          <td><b>${escapeHtml(ex.resultPublishDisplay)}</b></td>
+          <td><b>${ex.submissions}</b></td>
+          <td>${ex.rankListPublished ? `<span class="pill pill-green">PUBLISHED</span><br/><button class="btn btn-outline btn-sm" style="margin-top:5px;" onclick="toggleRankList('${ex.examId}', false)">Hide Rank List</button>` : `<span class="pill pill-red">HIDDEN</span><br/><button class="btn btn-gold btn-sm" style="margin-top:5px;" onclick="toggleRankList('${ex.examId}', true)">Publish Rank List</button>`}</td>
+          <td style="white-space:nowrap;">
+            <button class="btn btn-navy btn-sm" onclick="openRankModal('${ex.examId}')">🏆 Ranks</button>
+            <button class="btn btn-outline btn-sm" onclick="openEditSchedule('${ex.examId}')">⏰ Time</button>
+            <button class="btn btn-red btn-sm" onclick="deleteExam('${ex.examId}', '${escapeHtml(ex.title).replace(/'/g, "")}')">🗑</button>
+          </td>
+        </tr>`).join("");
+    } catch (e) { showBox("examsMsg", "❌ " + e.message, "err"); }
+  }
+
+  async function toggleRankList(examId, publish) {
+    try {
+      const res = await callApi({ action: "adminToggleRankList", adminPasscode: ADMIN_PASS, examId, publish });
+      if (res.status !== "success") throw new Error(res.message);
+      showBox("examsMsg", publish ? "✅ Rank List is now VISIBLE to students in the Android App!" : "🔒 Rank List is now HIDDEN from students.", "ok");
+      loadAdminExams();
+    } catch (e) { showBox("examsMsg", "❌ " + e.message, "err"); }
+  }
+
+  function openEditSchedule(examId) {
+    const ex = CACHED_EXAMS.find(x => x.examId === examId); if (!ex) return;
+    document.getElementById("editExamId").value = examId;
+    document.getElementById("editLiveFrom").value = toLocalInputVal(new Date(ex.liveFromISO));
+    document.getElementById("editLiveTo").value = toLocalInputVal(new Date(ex.liveToISO));
+    document.getElementById("editResultPub").value = toLocalInputVal(new Date(ex.resultPublishISO));
+    document.getElementById("schedModal").style.display = "flex";
+  }
+
+  async function saveUpdatedSchedule() {
+    try {
+      const res = await callApi({
+        action: "adminUpdateSchedule", adminPasscode: ADMIN_PASS, examId: document.getElementById("editExamId").value,
+        liveFromISO: new Date(document.getElementById("editLiveFrom").value).toISOString(),
+        liveToISO: new Date(document.getElementById("editLiveTo").value).toISOString(),
+        resultPublishISO: new Date(document.getElementById("editResultPub").value).toISOString()
+      });
+      if (res.status !== "success") throw new Error(res.message);
+      closeModal("schedModal"); showBox("examsMsg", "✅ Exam schedule &amp; Result Auto-Publish time updated!", "ok"); loadAdminExams();
+    } catch (e) { alert(e.message); }
+  }
+
+  async function deleteExam(examId, title) {
+    if (!confirm(`Delete exam "${title}"? It will be hidden from all students.`)) return;
+    try { const res = await callApi({ action: "adminDeleteExam", adminPasscode: ADMIN_PASS, examId }); if (res.status !== "success") throw new Error(res.message); loadAdminExams(); } catch (e) { alert(e.message); }
+  }
+
+  async function openRankModal(examId) {
+    document.getElementById("rankModalTbody").innerHTML = `<tr><td colspan="7" style="text-align:center;padding:18px;">⏳ Loading Rank List...</td></tr>`;
+    document.getElementById("rankModal").style.display = "flex";
+    try {
+      const res = await callApi({ action: "getRankList", adminPasscode: ADMIN_PASS, examId, mobile: "" });
+      if (res.status !== "success") throw new Error(res.message);
+      CURRENT_RANK_DATA = res;
+      document.getElementById("rankModalTitle").innerText = `🏆 ${res.examTitle} — Rank List (${res.totalStudents} Students)`;
+      const rows = res.rankings || [];
+      document.getElementById("rankModalTbody").innerHTML = rows.length ? rows.map(r => `<tr><td><b>#${r.rank}</b></td><td><b>${escapeHtml(r.fullName)}</b></td><td>${escapeHtml(r.mobile)}</td><td><b>${r.score} / ${r.maxMarks}</b></td><td style="color:#166534;">${r.correctCount}</td><td style="color:#DC2626;">${r.wrongCount}</td><td>${r.accuracyPct}%</td></tr>`).join("") : `<tr><td colspan="7" style="text-align:center;padding:18px;">No student submissions yet.</td></tr>`;
+    } catch (e) { document.getElementById("rankModalTbody").innerHTML = `<tr><td colspan="7" style="color:red;">${escapeHtml(e.message)}</td></tr>`; }
+  }
+
+  function exportRankExcel() {
+    if (!CURRENT_RANK_DATA || !CURRENT_RANK_DATA.rankings) return;
+    const rows = [["Rank", "Student Name", "Mobile Number", "Score", "Max Marks", "Correct", "Wrong", "Accuracy %", "Submitted At"]];
+    CURRENT_RANK_DATA.rankings.forEach(r => rows.push([r.rank, r.fullName, r.mobile, r.score, r.maxMarks, r.correctCount, r.wrongCount, r.accuracyPct, r.submittedAt]));
+    const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(rows), "Rank_List");
+    XLSX.writeFile(wb, (CURRENT_RANK_DATA.examTitle || "Rank_List").replace(/[^a-z0-9]+/gi, "_") + "_Ranks.xlsx");
+  }
+
+  async function loadAdminStudents() {
+    document.getElementById("studentsTbody").innerHTML = `<tr><td colspan="7" style="text-align:center;padding:18px;">⏳ Loading registered students...</td></tr>`;
+    try {
+      const res = await callApi({ action: "adminListStudents", adminPasscode: ADMIN_PASS });
+      if (res.status !== "success") throw new Error(res.message);
+      CACHED_STUDENTS = res.students || []; renderStudentsTable();
+    } catch (e) { showBox("studentsMsg", "❌ " + e.message, "err"); }
+  }
+
+  function renderStudentsTable() {
+    const q = (document.getElementById("studentSearch").value || "").trim().toLowerCase();
+    const list = CACHED_STUDENTS.filter(s => !q || s.fullName.toLowerCase().includes(q) || s.mobile.includes(q));
+    const tb = document.getElementById("studentsTbody");
+    if (!list.length) { tb.innerHTML = `<tr><td colspan="7" style="text-align:center;color:var(--muted);padding:18px;">No students found.</td></tr>`; return; }
+    tb.innerHTML = list.map((s, idx) => `
+      <tr>
+        <td>${idx + 1}</td><td><b>${escapeHtml(s.fullName)}</b></td><td><b>${escapeHtml(s.mobile)}</b></td><td><code>${escapeHtml(s.password)}</code></td>
+        <td>${escapeHtml(s.streams)}</td><td><span class="pill ${s.status === 'ACTIVE' ? 'pill-green' : 'pill-red'}">${escapeHtml(s.status)}</span></td>
+        <td style="white-space:nowrap;">
+          <button class="btn btn-gold btn-sm" onclick="resetStuPass('${s.mobile}', '${escapeHtml(s.fullName).replace(/'/g, "")}')">🔑 Reset Pass</button>
+          <button class="btn ${s.status === 'ACTIVE' ? 'btn-red' : 'btn-green'} btn-sm" onclick="toggleStuStatus('${s.mobile}', '${s.status === 'ACTIVE' ? 'BLOCKED' : 'ACTIVE'}')">${s.status === 'ACTIVE' ? 'Block' : 'Activate'}</button>
+        </td>
+      </tr>`).join("");
+  }
+
+  async function resetStuPass(mobile, name) {
+    const np = prompt(`Enter new password for ${name} (${mobile}):`);
+    if (!np || np.trim().length < 4) return;
+    try {
+      const res = await callApi({ action: "adminResetStudentPassword", adminPasscode: ADMIN_PASS, mobile, newPassword: np.trim() });
+      if (res.status !== "success") throw new Error(res.message);
+      showBox("studentsMsg", `✅ Password updated in Google Drive for ${escapeHtml(name)} (${mobile}).`, "ok"); loadAdminStudents();
+    } catch (e) { alert(e.message); }
+  }
+
+  async function toggleStuStatus(mobile, status) {
+    try { const res = await callApi({ action: "adminToggleStudentStatus", adminPasscode: ADMIN_PASS, mobile, status }); if (res.status !== "success") throw new Error(res.message); loadAdminStudents(); } catch (e) { alert(e.message); }
+  }
+
+  function closeModal(id) { document.getElementById(id).style.display = "none"; }
+</script>
+</body>
+</html>

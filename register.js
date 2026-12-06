@@ -8,10 +8,6 @@
   button, input, select, textarea, table, thead, tbody, tr, th, td, caption, small, strong, b {
    font-family: "Times New Roman", Times, Georgia, "Noto Sans Kannada", serif !important;
   }
-  .brand .kn {
-   font-family: "Nudi27e", "Noto Sans Kannada", sans-serif !important;
-   font-weight: 400 !important;
-  }
   code, pre, #authJsonPreview {
    font-family: Consolas, "Courier New", monospace !important;
   }
@@ -480,6 +476,7 @@ function homeDash(){
 
  const dashQuickBtns=[
   canTab("exam")?`<button class="btn b3 sm" style="background:#0e9f48" id="goOnlineExam">🖥️ Online Exam</button> <button class="btn b3 sm" style="background:var(--maroon)" id="goOfflineExam">📄 Offline Exam (OMR)</button> <button class="btn b3 sm" style="background:#c00000" id="goScriptEval">✍️ AI Script Evaluator</button>`:"",
+  isAdmin()?`<button class="btn b3 sm" style="background:#071D52;color:#FFC700;border:1.5px solid #FFC700;font-weight:800;" id="goWeeklyTestApp">📱 WEEKLY TEST APP</button>`:"",
   canTab("pgtse")?`<button class="btn b3 sm" id="goPgtseOmr">📷 Read OMR</button> <button class="btn b3 sm" id="goPgtseRes">🏆 PGTSE-2027 Results</button>`:"",
   canTab("att")?`<button class="btn b4 sm" id="goStaffAtt">🕒 Attendance</button>`:"",
   canTab("reg")?`<button class="btn b4 sm" id="goReg">📚 Admission Register</button>`:""
@@ -526,6 +523,7 @@ function homeDash(){
  if($("#goOnlineExam"))$("#goOnlineExam").onclick=()=>window.open("online-exam-admin.html","_blank","noopener");
  if($("#goOfflineExam"))$("#goOfflineExam").onclick=()=>window.open("offline-omr-exam.html","_blank","noopener");
  if($("#goScriptEval"))$("#goScriptEval").onclick=()=>window.open("script-evaluator.html","_blank","noopener");
+ if($("#goWeeklyTestApp"))$("#goWeeklyTestApp").onclick=()=>window.open("weekly-test-app-admin.html","_blank","noopener");
  app.querySelectorAll("a.cell").forEach(a=>{
   a.onclick=e=>{
    e.preventDefault();
@@ -1092,12 +1090,12 @@ function renderPgResRows(){
    <th class="c">Total<br><small>(60)</small></th>
    <th class="c">%</th>
    <th class="c">C / W / U</th>
-   <th class="c" style="min-width:210px">Actions / Scorecard</th>
+   <th class="c">Scorecard</th>
   </tr>
   ${rows.map((r,idx)=>`<tr>
    <td class="c">${idx+1}</td>
    <td><b>${esc(r.satsNumber)}</b></td>
-   <td><b>${esc(r.studentName||"—")}</b>${r.mobile?`<br><small style="color:var(--mut)">📞 ${esc(r.mobile)}</small>`:""}</td>
+   <td><b>${esc(r.studentName||"—")}</b></td>
    <td>${esc(r.fatherName||"—")}</td>
    <td>${esc(r.schoolName||"—")}</td>
    <td class="c"><b>${esc(formatPgVer(r.paperVersion))}</b></td>
@@ -1109,132 +1107,9 @@ function renderPgResRows(){
    <td class="c" style="background:#eef3ff;color:var(--maroon);font-weight:700;font-size:16px">${Number(r.totalMarks||0)}</td>
    <td class="c"><b>${esc(r.percentage)}%</b></td>
    <td class="c"><small><span style="color:#15803d;font-weight:700">${Number(r.correctCount??r.totalMarks??0)}</span> / <span style="color:#b91c1c">${Number(r.wrongCount||0)}</span> / <span style="color:#b45309">${Number(r.unattemptedCount||0)}</span></small></td>
-   <td class="c" style="white-space:nowrap">
-    <a class="btn b3 sm" href="pgtse-result.html?sats=${encodeURIComponent(r.satsNumber)}" target="_blank" rel="noopener" title="View / Print Scorecard">🖨️ View</a>
-    <button type="button" class="btn b4 sm" data-pg-edit="${esc(r.satsNumber)}" title="Edit Student Result">✏️ Edit</button>
-    <button type="button" class="btn b4 sm" data-pg-del="${esc(r.satsNumber)}" style="border-color:#b91c1c;color:#b91c1c" title="Delete Student Result">🗑️ Delete</button>
-   </td>
+   <td class="c"><a class="btn b3 sm" href="pgtse-result.html?sats=${encodeURIComponent(r.satsNumber)}" target="_blank" rel="noopener">🖨️ View / Print</a></td>
   </tr>`).join("")}
  </table>`;
- const wrap=$("#resTableWrap");
- wrap.querySelectorAll("button[data-pg-edit]").forEach(btn=>{
-  btn.onclick=()=>openPgResEditModal(btn.dataset.pgEdit);
- });
- wrap.querySelectorAll("button[data-pg-del]").forEach(btn=>{
-  btn.onclick=()=>deletePgResRecord(btn.dataset.pgDel);
- });
-}
-
-function openPgResEditModal(satsKey){
- const norm=v=>String(v||"").trim().replace(/^0+/,"");
- const rec=PGRES.find(x=>norm(x.satsNumber)===norm(satsKey));
- if(!rec)return;
- const curVer=formatPgVer(rec.paperVersion);
- const verOpts=PGTSE_VERSIONS_20.map(v=>`<option value="${v}" ${curVer===v?"selected":""}>${v}</option>`).join("");
- $("#modal").classList.add("open");
- $("#prev").innerHTML="";
- $("#mform").innerHTML=`
-  <div class="bar">
-   <h2>✏️ Edit PGTSE-2027 Student Result</h2>
-   <button type="button" class="btn b4" id="pgEditClose">✕ Close</button>
-  </div>
-  <p style="margin:0 0 10px;color:var(--mut);font-size:13.5px">Edit student details (English or ಕನ್ನಡ Unicode supported) or marks below and click <b>Save Changes to Cloud</b>.</p>
-  <form id="pgEditForm" class="rg">
-   <label>SATS Number (9 Digits) *<input name="satsNumber" value="${esc(rec.satsNumber)}" required></label>
-   <label>Paper Version &amp; Set<select name="paperVersion">${verOpts}</select></label>
-   <label>Student Name (English / ಕನ್ನಡ)<input name="studentName" value="${esc(rec.studentName||"")}"></label>
-   <label>Father's Name (English / ಕನ್ನಡ)<input name="fatherName" value="${esc(rec.fatherName||"")}"></label>
-   <label>Mobile / Contact Number<input name="mobile" value="${esc(rec.mobile||"")}"></label>
-   <label>High School Name &amp; Place (English / ಕನ್ನಡ)<input name="schoolName" value="${esc(rec.schoolName||"")}"></label>
-   <label>Physics (Max 10)<input type="number" min="0" max="10" name="physics" value="${Number(rec.physics||0)}"></label>
-   <label>Chemistry (Max 10)<input type="number" min="0" max="10" name="chemistry" value="${Number(rec.chemistry||0)}"></label>
-   <label>Mathematics (Max 20)<input type="number" min="0" max="20" name="mathematics" value="${Number(rec.mathematics||0)}"></label>
-   <label>Biology (Max 10)<input type="number" min="0" max="10" name="biology" value="${Number(rec.biology||0)}"></label>
-   <label>Mental Ability (Max 10)<input type="number" min="0" max="10" name="mentalAbility" value="${Number(rec.mentalAbility||0)}"></label>
-   <label>Total Marks (Auto-calculated / 60)<input type="number" min="0" max="60" name="totalMarks" value="${Number(rec.totalMarks||0)}" readonly style="background:#f1f5f9;font-weight:700"></label>
-   <label>Wrong Answers<input type="number" min="0" max="60" name="wrongCount" value="${Number(rec.wrongCount||0)}"></label>
-   <label>Unattempted<input type="number" min="0" max="60" name="unattemptedCount" value="${Number(rec.unattemptedCount||0)}"></label>
-   <div style="grid-column:1/-1;margin-top:14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap">
-    <button type="submit" class="btn b3" id="pgEditSaveBtn" style="background:#15803d;margin:0">💾 Save Changes to Cloud</button>
-    <button type="button" class="btn b4" id="pgEditCancelBtn" style="margin:0">Cancel</button>
-    <span id="pgEditStatus" style="font-size:13.5px;font-weight:700"></span>
-   </div>
-  </form>`;
- $("#pgEditClose").onclick=()=>$("#modal").classList.remove("open");
- $("#pgEditCancelBtn").onclick=()=>$("#modal").classList.remove("open");
- const form=$("#pgEditForm");
- const recalc=()=>{
-  const tot=(+form.physics.value||0)+(+form.chemistry.value||0)+(+form.mathematics.value||0)+(+form.biology.value||0)+(+form.mentalAbility.value||0);
-  form.totalMarks.value=tot;
- };
- ["physics","chemistry","mathematics","biology","mentalAbility"].forEach(k=>{form[k].oninput=recalc;});
- recalc();
- form.onsubmit=async e=>{
-  e.preventDefault();
-  recalc();
-  const btn=$("#pgEditSaveBtn"), st=$("#pgEditStatus");
-  const newSats=String(form.satsNumber.value||"").trim();
-  if(!newSats){st.style.color="#dc2626";st.textContent="⚠️ SATS Number is required.";return;}
-  const tot=+form.totalMarks.value||0;
-  const pct=((tot/60)*100).toFixed(2);
-  const payload={
-   action:"updateOmrResult",
-   oldSatsNumber:rec.satsNumber,
-   satsNumber:newSats,
-   studentName:String(form.studentName.value||"").trim(),
-   fatherName:String(form.fatherName.value||"").trim(),
-   mobile:String(form.mobile.value||"").trim(),
-   schoolName:String(form.schoolName.value||"").trim(),
-   paperVersion:form.paperVersion.value,
-   physics:+form.physics.value||0,
-   chemistry:+form.chemistry.value||0,
-   mathematics:+form.mathematics.value||0,
-   biology:+form.biology.value||0,
-   mentalAbility:+form.mentalAbility.value||0,
-   totalMarks:tot,
-   percentage:pct,
-   correctCount:tot,
-   wrongCount:+form.wrongCount.value||0,
-   unattemptedCount:+form.unattemptedCount.value||0,
-   answers60:rec.answers60||""
-  };
-  btn.disabled=true;btn.textContent="⏳ Saving…";st.style.color="#1d4ed8";st.textContent="Updating Google Sheet…";
-  try{
-   const resp=await fetch(RESULT_API,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(payload)});
-   const j=await resp.json();
-   if(!resp.ok||(j.status!=="success"&&j.status!=="ok"))throw new Error((j&&j.message)||"Update failed");
-   Object.assign(rec,payload);
-   enrichResultsWithApps();
-   $("#modal").classList.remove("open");
-   renderPgResDashboard();
-  }catch(err){
-   st.style.color="#dc2626";st.textContent="❌ "+(err.message||err);
-   btn.disabled=false;btn.textContent="💾 Save Changes to Cloud";
-  }
- };
-}
-
-async function deletePgResRecord(satsKey){
- const norm=v=>String(v||"").trim().replace(/^0+/,"");
- const rec=PGRES.find(x=>norm(x.satsNumber)===norm(satsKey));
- if(!rec)return;
- if(!confirm(`Delete PGTSE-2027 result for ${rec.studentName||"Student"} (SATS: ${rec.satsNumber})? This permanently removes the row from the Google Sheet.`))return;
- try{
-  const resp=await fetch(RESULT_API,{
-   method:"POST",
-   headers:{"Content-Type":"text/plain;charset=utf-8"},
-   body:JSON.stringify({action:"deleteOmrResult",satsNumber:rec.satsNumber})
-  });
-  const j=await resp.json();
-  if(!resp.ok||(j.status!=="success"&&j.status!=="deleted"&&j.status!=="ok")){
-   throw new Error((j&&j.message)||"Delete failed — make sure PGTSE_2027_Result_AppsScript_v2.4.js is deployed.");
-  }
-  PGRES=PGRES.filter(x=>norm(x.satsNumber)!==norm(satsKey));
-  enrichResultsWithApps();
-  renderPgResDashboard();
- }catch(err){
-  alert("❌ Could not delete result: "+(err.message||err));
- }
 }
 
 function exportPgResCsv(){
@@ -1465,6 +1340,16 @@ function examHubView(launchNote=""){
     <a class="btn b4 sm" style="margin:0" href="script-result.html" target="_blank" rel="noopener">📄 Student Script Portal</a>
    </div>
   </div>
+  ${isAdmin()?`
+  <div class="card" style="background:#fff;border-top:4px solid #FFC700;display:flex;flex-direction:column;justify-content:space-between;">
+   <div>
+    <h3 style="margin-top:0;color:#071D52;">📱 WEEKLY TEST APP (Admin Only)</h3>
+    <p style="color:var(--mut);font-size:13.5px;line-height:1.5;">Upload NEET (3:00 Hrs) &amp; KCET (2:00 Hrs) Excel question papers with diagrams &amp; solutions, control <b>Live From / To</b> &amp; <b>Result Auto-Publish</b> date/time, publish <b>Rank List</b>, and manage student accounts in Google Drive.</p>
+   </div>
+   <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">
+    <a class="btn b3" style="background:#071D52;color:#FFC700;border:1px solid #FFC700;margin:0;font-weight:800;" href="weekly-test-app-admin.html" target="_blank" rel="noopener">↗ Open WEEKLY TEST APP</a>
+   </div>
+  </div>`:""}
  </div>
 
  <!-- Direct Lecturer Mobile App Notification Composer -->
