@@ -27,7 +27,7 @@ nav a:hover,nav a.on{background:var(--maroon)}nav li.login a{background:var(--go
 .b1{background:var(--gold);color:var(--navy2)}.b2{background:transparent;color:#fff;border:2px solid #fff}.b3{background:var(--navy);color:#fff}.b4{background:#fff;color:var(--navy);border:1px solid var(--navy)}
 .btn.sm{padding:6px 12px;font-size:13px;margin:2px 4px 2px 0}
 .facts{background:var(--maroon);color:#fff}.facts .wrap{display:grid;grid-template-columns:repeat(4,1fr);text-align:center}
-.facts div{padding:16px 8px;border-right:1px solid #ffffff33}.facts div:last-child{border:0}.facts b{display:block;font-size:22px;font-family:"Libre Baskerville",Georgia,serif}.facts small{font-size:14px;color:#f6d9de}
+.facts div{padding:7px 6px;border-right:1px solid #ffffff33}.facts div:last-child{border:0}.facts b{display:block;font-size:16px;line-height:1.2;font-family:"Libre Baskerville",Georgia,serif}.facts small{font-size:11.5px;line-height:1.2;color:#f6d9de}
 section{padding:54px 0}section.alt{background:#fff}.h{text-align:center;margin-bottom:30px}.h h2{font-size:clamp(24px,3vw,32px)}
 .h h2:after{content:"";display:block;width:64px;height:4px;background:var(--gold);margin:10px auto 0;border-radius:2px}
 .two{display:grid;grid-template-columns:1.1fr .9fr;gap:34px;align-items:start}
@@ -264,3 +264,22 @@ nav li.res-hi .dd a:hover{background:var(--maroon)!important;color:#fff!importan
 .live-exam-chip{display:inline-flex;align-items:center;gap:6px;background:var(--navy);color:#fff!important;text-decoration:none;padding:7px 14px;border-radius:20px;font-size:13.5px;font-weight:700;border:2px solid var(--gold);box-shadow:0 2px 6px rgba(0,0,0,.12)}
 .live-exam-chip:hover{background:var(--maroon);border-color:#fff}
 .live-exam-chip .new-dot{background:var(--gold);color:var(--navy2);font-size:11px;padding:1px 6px;border-radius:10px;font-weight:900}
+
+
+/* Subtle light gradients for Home Page Information & College Details & Facilities */
+#information{background:linear-gradient(135deg,#eef5ff 0%,#f9fbff 52%,#fdf8ea 100%);border-top:1px solid #dde6f3;border-bottom:1px solid #dde6f3}
+#information img.zoom{box-shadow:0 6px 20px rgba(11,42,91,.12);border:2px solid #fff}
+#college-profile{background:linear-gradient(135deg,#fdf7e7 0%,#f8fbff 50%,#eaf2fd 100%);border-top:1px solid #e1e8f3;border-bottom:1px solid #e1e8f3}
+#college-profile .card{background:rgba(255,255,255,.94);box-shadow:0 3px 12px rgba(11,42,91,.07)}
+#college-profile table.info{box-shadow:0 3px 12px rgba(11,42,91,.07);border-radius:6px;overflow:hidden}
+
+/* Full-quality PNG circular preview modal on Notifications page */
+.notif-img-modal{position:fixed;inset:0;background:rgba(10,18,36,.86);z-index:9999;display:none;align-items:center;justify-content:center;padding:18px}
+.notif-img-modal.open{display:flex}
+.notif-img-box{background:#fff;border-radius:10px;max-width:96vw;max-height:94vh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 16px 48px rgba(0,0,0,.45)}
+.notif-img-bar{background:var(--navy);color:#fff;padding:10px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.notif-img-body{overflow:auto;background:#0f172a;padding:12px;text-align:center}
+.notif-img-body img{max-width:100%;height:auto;margin:0 auto;display:block;border-radius:4px;background:#fff}
+.notif-type-badge{display:inline-block;font-size:11px;font-weight:800;padding:1px 6px;border-radius:4px;margin-left:6px;vertical-align:middle}
+.notif-type-badge.png{background:#dcfce7;color:#166534;border:1px solid #86efac}
+.notif-type-badge.pdf{background:#fee2e2;color:#991b1b;border:1px solid #fca5a5}

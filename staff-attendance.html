@@ -458,15 +458,16 @@
             <th style="width:120px;">Biometric ID</th>
             <th>Full Name</th>
             <th>Designation</th>
-            <th class="center" style="width:96px;">First IN</th>
-            <th class="center" style="width:96px;">Last OUT</th>
-            <th class="center" style="width:108px;">Late (&gt; 9:00 AM)</th>
+            <th class="center" style="width:92px;">First IN</th>
+            <th class="center" style="width:92px;">Last OUT</th>
+            <th class="center" style="width:96px;">Hours Worked</th>
+            <th class="center" style="width:104px;">Late (&gt; 9:00 AM)</th>
             <th class="center" style="width:118px;">Early Leaving (&lt; 5:00 PM)</th>
             <th class="center" style="width:116px;">Today Status</th>
           </tr>
         </thead>
         <tbody id="todayDashTbody">
-          <tr><td colspan="9" class="center">Loading today's staff status…</td></tr>
+          <tr><td colspan="10" class="center">Loading today's staff status…</td></tr>
         </tbody>
       </table>
     </div>
@@ -491,16 +492,17 @@
             <th style="width: 118px;">Biometric ID</th>
             <th>Full Name</th>
             <th>Designation</th>
-            <th class="center" style="width: 92px;">First IN</th>
-            <th class="center" style="width: 92px;">Last OUT</th>
-            <th class="center" style="width: 102px;">Late (&gt; 9:00 AM)</th>
+            <th class="center" style="width: 88px;">First IN</th>
+            <th class="center" style="width: 88px;">Last OUT</th>
+            <th class="center" style="width: 96px;">Hours Worked</th>
+            <th class="center" style="width: 98px;">Late (&gt; 9:00 AM)</th>
             <th class="center" style="width: 112px;">Early Leaving (&lt; 5:00 PM)</th>
             <th class="center" style="width: 108px;">Status</th>
             <th class="center no-print" style="width: 122px;">Actions</th>
           </tr>
         </thead>
         <tbody id="dailyTbody">
-          <tr><td colspan="11" class="center">Loading attendance register…</td></tr>
+          <tr><td colspan="12" class="center">Loading attendance register…</td></tr>
         </tbody>
       </table>
     </div>
@@ -514,8 +516,9 @@
             <th style="width: 118px;">Biometric ID</th>
             <th>Full Name</th>
             <th>Designation</th>
-            <th class="num" style="width: 92px;">Days Present</th>
-            <th class="num" style="width: 95px;">On-Time Days</th>
+            <th class="num" style="width: 88px;">Days Present</th>
+            <th class="num" style="width: 118px;">Total Hours Worked</th>
+            <th class="num" style="width: 92px;">On-Time Days</th>
             <th class="num" style="width: 85px;">Late Days</th>
             <th class="num" style="width: 118px;">Total Late Time</th>
             <th class="num" style="width: 95px;">Early Out Days</th>
@@ -523,7 +526,7 @@
           </tr>
         </thead>
         <tbody id="monthlyTbody">
-          <tr><td colspan="10" class="center">Loading monthly summary…</td></tr>
+          <tr><td colspan="11" class="center">Loading monthly summary…</td></tr>
         </tbody>
       </table>
     </div>
@@ -609,6 +612,14 @@
         if (mins < 0) return 0;
         const diff = mins - (9 * 60);
         return diff > 0 ? diff : 0;
+      }
+
+      function calcWorkedMinutes(rec) {
+        if (!rec || !rec.firstIn || !rec.lastOut) return null;
+        const inMin = parseMinutes(rec.firstIn);
+        const outMin = parseMinutes(rec.lastOut);
+        if (inMin < 0 || outMin < 0 || outMin < inMin) return null;
+        return outMin - inMin;
       }
 
       function init() {
@@ -822,7 +833,7 @@
         }) : rows;
 
         if (!filteredRows.length) {
-          els.todayDashTbody.innerHTML = '<tr><td colspan="9" class="center">No staff registered yet. Add Staff Mobile Numbers (Biometric IDs), Names &amp; Designations in Settings → Staff Management.</td></tr>';
+          els.todayDashTbody.innerHTML = '<tr><td colspan="10" class="center">No staff registered yet. Add Staff Mobile Numbers (Biometric IDs), Names &amp; Designations in Settings → Staff Management.</td></tr>';
           return;
         }
 
@@ -832,6 +843,8 @@
           const hasOut = Boolean(r && r.lastOut);
           const lateMins = hasIn ? calcLateMinutes(r) : 0;
           const earlyMins = hasOut ? calcEarlyLeaveMinutes(r) : 0;
+          const workedMins = (hasIn && hasOut) ? calcWorkedMinutes(r) : null;
+          const workedCell = workedMins === null ? "--" : '<strong style="color:#1b365d;">' + formatDuration(workedMins, "0 min") + '</strong>';
 
           const lateCell = !hasIn ? "--" : (lateMins > 0 ? '<span class="late-text">' + formatDuration(lateMins, "On Time") + '</span>' : '<span class="ontime-text">On Time</span>');
           const earlyCell = !hasIn ? "--" : (!hasOut ? "On Campus" : (earlyMins > 0 ? '<span class="early-text">' + formatDuration(earlyMins, "Full Time") + '</span>' : '<span class="ontime-text">Full Time</span>'));
@@ -851,6 +864,7 @@
             '<td>' + escapeHtml(item.designation || "—") + '</td>' +
             '<td class="center">' + escapeHtml(hasIn ? r.firstIn : "--") + '</td>' +
             '<td class="center">' + escapeHtml(hasIn ? (r.lastOut || "On Campus") : "--") + '</td>' +
+            '<td class="center">' + workedCell + '</td>' +
             '<td class="center">' + lateCell + '</td>' +
             '<td class="center">' + earlyCell + '</td>' +
             '<td class="center">' + statusBadge + '</td>' +
@@ -881,12 +895,14 @@
 
       function renderDailyTable(records) {
         if (!records.length) {
-          els.dailyTbody.innerHTML = '<tr><td colspan="11" class="center">No attendance records found for this month.</td></tr>';
+          els.dailyTbody.innerHTML = '<tr><td colspan="12" class="center">No attendance records found for this month.</td></tr>';
           return;
         }
         els.dailyTbody.innerHTML = records.map(function (r, idx) {
           const lateMins = calcLateMinutes(r);
           const earlyMins = calcEarlyLeaveMinutes(r);
+          const workedMins = calcWorkedMinutes(r);
+          const workedCell = workedMins === null ? "--" : '<strong style="color:#1b365d;">' + formatDuration(workedMins, "0 min") + '</strong>';
           const lateCell = lateMins > 0
             ? '<span class="late-text">' + formatDuration(lateMins, "On Time") + '</span>'
             : '<span class="ontime-text">On Time</span>';
@@ -905,6 +921,7 @@
             '<td>' + escapeHtml(r.designation || "—") + '</td>' +
             '<td class="center">' + escapeHtml(r.firstIn || "--") + '</td>' +
             '<td class="center">' + escapeHtml(r.lastOut || "--") + '</td>' +
+            '<td class="center">' + workedCell + '</td>' +
             '<td class="center">' + lateCell + '</td>' +
             '<td class="center">' + earlyCell + '</td>' +
             '<td class="center">' + escapeHtml(statusLabel) + '</td>' +
@@ -918,7 +935,7 @@
 
       function renderMonthlyTable(records) {
         if (!records.length) {
-          els.monthlyTbody.innerHTML = '<tr><td colspan="10" class="center">No monthly attendance records found.</td></tr>';
+          els.monthlyTbody.innerHTML = '<tr><td colspan="11" class="center">No monthly attendance records found.</td></tr>';
           return;
         }
         const map = {};
@@ -930,11 +947,13 @@
               name: r.lecturerName || "Unknown",
               designation: r.designation || "—",
               staffType: r.staffType || "Full-Time",
-              days: 0, lateDays: 0, onTimeDays: 0, totalLateMin: 0,
+              days: 0, totalWorkedMin: 0, lateDays: 0, onTimeDays: 0, totalLateMin: 0,
               earlyOutDays: 0, totalEarlyMin: 0
             };
           }
           map[key].days += 1;
+          const wm = calcWorkedMinutes(r);
+          if (wm !== null) map[key].totalWorkedMin += wm;
           const lm = calcLateMinutes(r);
           const em = calcEarlyLeaveMinutes(r);
           if (lm > 0) {
@@ -961,7 +980,7 @@
         let html = "";
         fullTime.forEach(function (item, idx) { html += renderSummaryRow(idx + 1, item); });
         if (partTime.length) {
-          html += '<tr class="section-row"><td colspan="10">Part Time Lecturers</td></tr>';
+          html += '<tr class="section-row"><td colspan="11">Part Time Lecturers</td></tr>';
           partTime.forEach(function (item, idx) { html += renderSummaryRow(idx + 1, item); });
         }
         els.monthlyTbody.innerHTML = html;
@@ -980,6 +999,7 @@
           '<td><strong>' + escapeHtml(item.name) + '</strong></td>' +
           '<td>' + escapeHtml(item.designation || "—") + '</td>' +
           '<td class="num">' + item.days + '</td>' +
+          '<td class="num"><strong style="color:#1b365d;">' + (item.totalWorkedMin > 0 ? formatDuration(item.totalWorkedMin, "0 min") : "--") + '</strong></td>' +
           '<td class="num">' + item.onTimeDays + '</td>' +
           '<td class="num">' + item.lateDays + '</td>' +
           '<td class="num">' + lateLabel + '</td>' +
@@ -1078,9 +1098,11 @@
           setStatus("No records to export.", true);
           return;
         }
-        const rows = [["Date", "Biometric ID (Mobile)", "Full Name", "Designation", "First IN", "Last OUT", "Late Minutes (>9 AM)", "Early Leaving Minutes (<5 PM)", "Status"]];
+        const rows = [["Date", "Biometric ID (Mobile)", "Full Name", "Designation", "First IN", "Last OUT", "Total Hours Worked", "Late Minutes (>9 AM)", "Early Leaving Minutes (<5 PM)", "Status"]];
         records.forEach(function (r) {
-          rows.push([r.date, r.biometricId || "", r.lecturerName, r.designation || "", r.firstIn, r.lastOut, calcLateMinutes(r), calcEarlyLeaveMinutes(r), r.status]);
+          const wm = calcWorkedMinutes(r);
+          const workedLabel = wm === null ? "" : formatDuration(wm, "0 min");
+          rows.push([r.date, r.biometricId || "", r.lecturerName, r.designation || "", r.firstIn, r.lastOut, workedLabel, calcLateMinutes(r), calcEarlyLeaveMinutes(r), r.status]);
         });
         const csv = "\ufeff" + rows.map(function (row) {
           return row.map(function (cell) {

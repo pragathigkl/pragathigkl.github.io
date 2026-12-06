@@ -207,12 +207,15 @@ if(pg==="home"){
   </div>`;
  }
 
- // 4. Float clickable PDF filenames from notifications/ on Home Page NOTICE marquee
- fetchRepoFolderFiles("notifications",/\.pdf$/i).then(items=>{
+ // 4. Float clickable PDF & full-quality PNG filenames from notifications/ on Home Page NOTICE marquee
+ fetchRepoFolderFiles("notifications",/\.(pdf|png|jpe?g|webp)$/i).then(items=>{
   const mq=$("#noticeMarquee");
   if(!mq||!items.length)return;
-  const pdfLinks=items.map(it=>`<a class="notice-pdf" href="${it.url}" target="_blank" rel="noopener"><span class="n-badge">NEW</span> 📄 ${escHtml(it.title)}</a>`).join('<span class="n-sep"> &nbsp;★&nbsp; </span>');
-  mq.innerHTML=pdfLinks+` &nbsp;|&nbsp; <a class="notice-all" href="notifications.html">View All Notifications →</a> &nbsp;|&nbsp; `+mq.innerHTML;
+  const notifLinks=items.map(it=>{
+   const isImg=/\.(png|jpe?g|webp)$/i.test(it.name);
+   return `<a class="notice-pdf" href="${it.url}" target="_blank" rel="noopener"><span class="n-badge">NEW</span> ${isImg?"🖼️":"📄"} ${escHtml(it.title)}</a>`;
+  }).join('<span class="n-sep"> &nbsp;★&nbsp; </span>');
+  mq.innerHTML=notifLinks+` &nbsp;|&nbsp; <a class="notice-all" href="notifications.html">View All Notifications →</a> &nbsp;|&nbsp; `+mq.innerHTML;
  });
 
  // 4b. Auto-load latest published Evaluated Answer Script Results on Home Page
@@ -253,25 +256,51 @@ if(pg==="home"){
 
 if(pg==="notifications"){
  let ALL_NOTIFS=[];
- const fmtSize=b=>b>1048576?(b/1048576).toFixed(2)+" MB":b>0?Math.max(1,Math.round(b/1024))+" KB":"PDF";
+ const isImgFile=n=>/\.(png|jpe?g|webp)$/i.test(String(n||""));
+ const fmtSize=(b,name)=>b>1048576?(b/1048576).toFixed(2)+" MB":b>0?Math.max(1,Math.round(b/1024))+" KB":(isImgFile(name)?"PNG":"PDF");
+ let imgModal=$("#notifImgModal");
+ if(!imgModal){
+  imgModal=document.createElement("div");
+  imgModal.id="notifImgModal";
+  imgModal.className="notif-img-modal";
+  imgModal.innerHTML=`<div class="notif-img-box"><div class="notif-img-bar"><strong id="notifImgTitle" style="font-size:15px">Circular Image</strong><div style="display:flex;gap:8px;align-items:center"><a id="notifImgOpenRaw" class="btn b1 sm" href="#" target="_blank" rel="noopener" style="margin:0">↗ Full Size</a><a id="notifImgDl" class="btn b4 sm" href="#" download style="margin:0">📥 Download Original</a><button type="button" id="notifImgClose" class="btn b4 sm" style="margin:0">✕ Close</button></div></div><div class="notif-img-body"><img id="notifImgEl" alt="Notification Circular"></div></div>`;
+  document.body.appendChild(imgModal);
+  imgModal.querySelector("#notifImgClose").onclick=()=>imgModal.classList.remove("open");
+  imgModal.onclick=e=>{if(e.target===imgModal)imgModal.classList.remove("open")};
+ }
+ const openNotifImg=(url,title)=>{
+  $("#notifImgTitle").textContent=title;
+  $("#notifImgEl").src=url;
+  $("#notifImgOpenRaw").href=url;
+  $("#notifImgDl").href=url;
+  imgModal.classList.add("open");
+ };
  const renderNotifs=()=>{
   const q=($("#notifSearch")?.value||"").trim().toLowerCase();
   const rows=ALL_NOTIFS.filter(it=>!q||it.title.toLowerCase().includes(q)||it.name.toLowerCase().includes(q));
   const box=$("#notifList");
   if(!ALL_NOTIFS.length){
-   box.innerHTML=`<div class="empty-state"><div style="font-size:38px">📢</div><h3>No Notifications Uploaded Yet</h3><p>Official circulars, timetables, and notices uploaded to the <code>notifications/</code> folder will appear here automatically and float on the Home Page notice bar.</p></div>`;
+   box.innerHTML=`<div class="empty-state"><div style="font-size:38px">📢</div><h3>No Notifications Uploaded Yet</h3><p>Official circulars, timetables, and notices (<b>.pdf</b> or lossless <b>.png</b>) uploaded to the <code>notifications/</code> folder will appear here automatically and float on the Home Page notice bar.</p></div>`;
    return;
   }
   if(!rows.length){
    box.innerHTML=`<p style="color:var(--mut);text-align:center;padding:18px 0">No notifications matching "<b>${escHtml(q)}</b>".</p>`;
    return;
   }
-  box.innerHTML=`<div class="scroll"><table><tr><th class="c" style="width:52px">#</th><th>Notification / Circular</th><th style="width:110px" class="c">Size</th><th style="width:210px" class="c">Action</th></tr>
-  ${rows.map((it,i)=>`<tr><td class="c">${i+1}</td><td><a class="notif-link" href="${it.url}" target="_blank" rel="noopener">📄 <b>${escHtml(it.title)}</b></a><br><small style="color:var(--mut)">${escHtml(it.name)}</small></td><td class="c">${fmtSize(it.size)}</td><td class="c"><a class="btn b3 sm" href="${it.url}" target="_blank" rel="noopener">Open PDF</a> <a class="btn b4 sm" href="${it.url}" download>Download</a></td></tr>`).join("")}</table></div>`;
+  box.innerHTML=`<div class="scroll"><table><tr><th class="c" style="width:52px">#</th><th>Notification / Circular</th><th style="width:110px" class="c">Size</th><th style="width:240px" class="c">Action</th></tr>
+  ${rows.map((it,i)=>{
+   const img=isImgFile(it.name);
+   const ext=(it.name.split(".").pop()||"").toUpperCase();
+   const badge=img?`<span class="notif-type-badge png">${escHtml(ext)} · Original HD</span>`:`<span class="notif-type-badge pdf">PDF</span>`;
+   return `<tr><td class="c">${i+1}</td><td><a class="notif-link" href="${it.url}" target="_blank" rel="noopener" ${img?`data-img-url="${escHtml(it.url)}" data-img-title="${escHtml(it.title)}"`:""}>${img?"🖼️":"📄"} <b>${escHtml(it.title)}</b></a>${badge}<br><small style="color:var(--mut)">${escHtml(it.name)}</small></td><td class="c">${fmtSize(it.size,it.name)}</td><td class="c">${img?`<button type="button" class="btn b3 sm" data-img-url="${escHtml(it.url)}" data-img-title="${escHtml(it.title)}">View HD</button> <a class="btn b4 sm" href="${it.url}" target="_blank" rel="noopener">Raw</a>`:`<a class="btn b3 sm" href="${it.url}" target="_blank" rel="noopener">Open PDF</a>`} <a class="btn b4 sm" href="${it.url}" download>Download</a></td></tr>`;
+  }).join("")}</table></div>`;
+  box.querySelectorAll("[data-img-url]").forEach(el=>{
+   el.onclick=e=>{e.preventDefault();openNotifImg(el.dataset.imgUrl,el.dataset.imgTitle);};
+  });
  };
  const loadNotifs=async(force=false)=>{
   $("#notifList").innerHTML=`<p style="color:var(--mut);text-align:center;padding:24px 0">⏳ Loading latest notifications…</p>`;
-  ALL_NOTIFS=await fetchRepoFolderFiles("notifications",/\.pdf$/i,force);
+  ALL_NOTIFS=await fetchRepoFolderFiles("notifications",/\.(pdf|png|jpe?g|webp)$/i,force);
   renderNotifs();
  };
  $("#notifSearch").oninput=renderNotifs;
