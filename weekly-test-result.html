@@ -8,7 +8,7 @@
 <link rel="icon" type="image/png" href="favicon.png"><link rel="shortcut icon" type="image/png" href="favicon.png"><link rel="apple-touch-icon" href="favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;600;700;900&family=Libre+Baskerville:wght@700&family=Noto+Sans+Kannada:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=25">
 <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js" defer></script>
 <script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js" defer></script>
 <style>
@@ -255,6 +255,56 @@ sup{top:-0.45em}sub{bottom:-0.25em}
 .m-brk{font-size:1.7em;font-weight:300;line-height:1;transform:scaleY(1.1);display:inline-block;margin:0 1px}
 .m-in{display:inline-flex;align-items:center;gap:2px}
 
+    /* Match-the-Following Table & Hanging-Indent Statements / Assertion-Reason */
+    .q-intro { margin-bottom: 6px; font-weight: 700; color: #0f172a; }
+    .q-closing { margin-top: 8px; font-weight: 700; color: #0f172a; }
+    .q-match-wrap { margin: 8px 0 8px 0; overflow-x: auto; }
+    .q-match-tbl {
+      width: 100%; border-collapse: collapse; margin: 2px 0;
+      background: #ffffff; border: 1.5px solid #94a3b8; font-size: 15px;
+      font-family: 'Cambria Math', 'Cambria', 'Times New Roman', serif;
+    }
+    .q-match-tbl th, .q-match-tbl td {
+      border: 1px solid #cbd5e1; padding: 7px 11px; text-align: left;
+      vertical-align: top; line-height: 1.48;
+      font-family: 'Cambria Math', 'Cambria', 'Times New Roman', serif;
+    }
+    .q-match-tbl th {
+      background: #eef2f8; color: #1F3864; font-weight: 700;
+      border-bottom: 1.5px solid #94a3b8; width: 50%;
+    }
+    .q-match-tbl td { font-weight: 400; color: #0f172a; }
+    .q-match-tbl tbody tr:nth-child(even) td { background: #f8fafc; }
+    .q-match-item { display: flex; align-items: baseline; gap: 6px; }
+    .q-match-code { font-weight: 700; color: #1F3864; white-space: nowrap; flex-shrink: 0; }
+    .q-match-val { font-weight: 400; color: #0f172a; flex: 1; }
+
+    .q-stmt-wrap { margin: 8px 0 6px 0; display: flex; flex-direction: column; gap: 6px; }
+    .q-stmt-row {
+      display: flex; align-items: baseline; gap: 6px; line-height: 1.55;
+      font-family: 'Cambria Math', 'Cambria', 'Times New Roman', serif;
+    }
+    .q-stmt-lbl {
+      font-weight: 700; color: #0f172a; white-space: nowrap; flex-shrink: 0;
+      font-family: 'Cambria Math', 'Cambria', 'Times New Roman', serif;
+    }
+    .q-stmt-body {
+      font-weight: 400; color: #0f172a; flex: 1; text-align: left;
+      font-family: 'Cambria Math', 'Cambria', 'Times New Roman', serif;
+    }
+
+    .q-multi-list {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 5px 18px; margin: 8px 0 6px 0;
+    }
+    .q-multi-item {
+      display: flex; align-items: baseline; gap: 6px; line-height: 1.48;
+      font-weight: 400; color: #0f172a;
+      font-family: 'Cambria Math', 'Cambria', 'Times New Roman', serif;
+    }
+    .q-multi-code { font-weight: 700; color: #0f172a; white-space: nowrap; flex-shrink: 0; }
+
+
 @media(max-width:860px){
   .wt-form-grid{grid-template-columns:1fr}
   .rc-page{padding:14px}
@@ -342,7 +392,7 @@ sup{top:-0.45em}sub{bottom:-0.25em}
 </section>
 
 <div id="ftr"></div>
-<script src="site.js"></script>
+<script src="site.js?v=25"></script>
 <script>
 (() => {
   const DEFAULT_WEEKLY_API_URL = "https://script.google.com/macros/s/AKfycbwKcUZlSB6Dry2twvmPiT2gXS7dOcd0J3AoqNxU3arFuYECnQEdHj_OMyDQE5ZXXLscYw/exec";
@@ -460,6 +510,212 @@ sup{top:-0.45em}sub{bottom:-0.25em}
     return out;
   }
 
+
+  function enhanceQuestionHtml(input) {
+    if (!input) return "";
+    if (/class=["']q-(?:match-tbl|stmt-wrap|multi-list)["']/.test(input)) return input;
+
+    const rawLines = String(input).replace(/<br\s*\/?>/gi, "\n").replace(/\r\n?/g, "\n").split("\n");
+    const trimLine = s => String(s || "").trim();
+    const fmt = s => trimLine(s);
+
+    const STMT_RE = /^\s*(Statement[\s\-–—]*(?:I{1,3}|IV|V|[1-5]|\([I1-5V]+\))|Assertion(?:\s*\(A\))?|Reason(?:\s*\(R\))?)\s*:\s*(.*)$/i;
+    const SUB_ITEM_RE = /^\s*(\((?:I{1,3}|IV|V|VI|[A-E]|[a-e]|[1-6])\)|(?:I{1,3}|IV|V)\.)\s+(.*)$/;
+    const CLOSING_RE = /^\s*(?:In the light of|Choose the|Which of the|Select the|Identify the|Based on the|From the above|Find the|Mark the|Out of the above|How many of the above|Which statement|Which of these|The correct)\b/i;
+    const MULTI_INLINE_RE = /\([A-E]\)\s+/g;
+
+    const splitPipeCols = (line) => {
+      const t = trimLine(line);
+      if (!t || !t.includes("|")) return null;
+      if (/^[\|\-:\s]+$/.test(t)) return "SEP";
+      // Split on pipe outside HTML tags; ignore short math abs like |x|
+      const cols = t.split(/\s*\|\s*/).map(c => c.trim());
+      if (cols.length < 2) return null;
+      if (cols.some(c => !c)) return null;
+      return cols;
+    };
+
+    const formatMatchCell = (cellStr, isHeader) => {
+      const clean = trimLine(cellStr);
+      if (isHeader) return fmt(clean);
+      const m = clean.match(/^(\([A-Za-z0-9]+\)|[A-Za-z0-9]+\.)\s+(.*)$/);
+      if (m) {
+        return `<span class="q-match-item"><span class="q-match-code">${fmt(m[1])}</span><span class="q-match-val">${fmt(m[2])}</span></span>`;
+      }
+      return fmt(clean);
+    };
+
+    const normalizeStmtLabel = (lbl) => {
+      return trimLine(lbl).replace(/\s+/g, " ") + ":";
+    };
+
+    // Check whether this question actually has a structured block (Match table, Statement/AR, or sub-items)
+    let hasPipeBlock = false;
+    for (let i = 0; i < rawLines.length - 1; i++) {
+      const c1 = splitPipeCols(rawLines[i]);
+      const c2 = splitPipeCols(rawLines[i + 1]);
+      if (Array.isArray(c1) && (Array.isArray(c2) || c2 === "SEP")) { hasPipeBlock = true; break; }
+    }
+    const hasStmtBlock = rawLines.some(l => STMT_RE.test(l));
+    const subItemCount = rawLines.filter(l => SUB_ITEM_RE.test(l)).length;
+    const hasMultiInline = rawLines.some(l => (l.match(MULTI_INLINE_RE) || []).length >= 2);
+
+    if (!hasPipeBlock && !hasStmtBlock && subItemCount < 2 && !hasMultiInline) {
+      return input;
+    }
+
+    const outParts = [];
+    let i = 0;
+
+    while (i < rawLines.length) {
+      const line = rawLines[i];
+      const t = trimLine(line);
+      if (!t) { i++; continue; }
+
+      // 1. Contiguous Pipe Table Block (Match List-I with List-II)
+      const firstCols = splitPipeCols(line);
+      if (Array.isArray(firstCols)) {
+        const tblRows = [firstCols];
+        let j = i + 1;
+        while (j < rawLines.length) {
+          const nxt = splitPipeCols(rawLines[j]);
+          if (nxt === "SEP") { j++; continue; }
+          if (Array.isArray(nxt) && nxt.length === firstCols.length) {
+            tblRows.push(nxt);
+            j++;
+          } else {
+            break;
+          }
+        }
+        if (tblRows.length >= 2) {
+          const firstCell0 = tblRows[0][0];
+          const looksLikeHeader = !/^\s*(\([A-Da-d1-4]\)|[A-Da-d1-4]\.)\s/.test(firstCell0);
+          let html = '<div class="q-match-wrap"><table class="q-match-tbl">';
+          let startIdx = 0;
+          if (looksLikeHeader) {
+            html += '<thead><tr>' + tblRows[0].map(c => `<th>${formatMatchCell(c, true)}</th>`).join('') + '</tr></thead>';
+            startIdx = 1;
+          }
+          html += '<tbody>';
+          for (let r = startIdx; r < tblRows.length; r++) {
+            html += '<tr>' + tblRows[r].map(c => `<td>${formatMatchCell(c, false)}</td>`).join('') + '</tr>';
+          }
+          html += '</tbody></table></div>';
+          outParts.push(html);
+          i = j;
+          continue;
+        }
+      }
+
+      // 2. Statement-I / Statement-II or Assertion (A) / Reason (R) Block
+      const sm = line.match(STMT_RE);
+      if (sm) {
+        const stmtItems = [];
+        while (i < rawLines.length) {
+          const curLine = rawLines[i];
+          const curTrim = trimLine(curLine);
+          if (!curTrim) { i++; continue; }
+          const m = curLine.match(STMT_RE);
+          if (m) {
+            let lbl = normalizeStmtLabel(m[1]);
+            let bodyParts = m[2].trim() ? [m[2].trim()] : [];
+            i++;
+            while (i < rawLines.length) {
+              const contLine = rawLines[i];
+              const contTrim = trimLine(contLine);
+              if (!contTrim) { i++; continue; }
+              if (STMT_RE.test(contLine) || CLOSING_RE.test(contLine) || Array.isArray(splitPipeCols(contLine))) {
+                break;
+              }
+              bodyParts.push(contTrim);
+              i++;
+            }
+            stmtItems.push({ lbl, body: bodyParts.join(" ") });
+          } else {
+            break;
+          }
+        }
+        outParts.push(
+          '<div class="q-stmt-wrap">' +
+          stmtItems.map(it => `<div class="q-stmt-row"><span class="q-stmt-lbl">${fmt(it.lbl)}</span><span class="q-stmt-body">${fmt(it.body)}</span></div>`).join('') +
+          '</div>'
+        );
+        continue;
+      }
+
+      // 3. Multi-item inline list e.g. "(A) Aspergillus niger   (B) Lactobacillus"
+      if ((t.match(MULTI_INLINE_RE) || []).length >= 2) {
+        const items = [];
+        while (i < rawLines.length) {
+          const curT = trimLine(rawLines[i]);
+          if (!curT) { i++; continue; }
+          if (CLOSING_RE.test(curT) || STMT_RE.test(curT) || Array.isArray(splitPipeCols(curT))) break;
+          if (!/^\([A-E]\)\s+/.test(curT)) break;
+          const segs = curT.split(/\s{2,}(?=\([A-E]\)\s+)/);
+          segs.forEach(seg => {
+            const mm = seg.trim().match(/^(\([A-E]\))\s+(.*)$/);
+            if (mm) items.push({ code: mm[1], val: mm[2] });
+          });
+          i++;
+        }
+        if (items.length) {
+          outParts.push(
+            '<div class="q-multi-list">' +
+            items.map(it => `<div class="q-multi-item"><span class="q-multi-code">${fmt(it.code)}</span><span>${fmt(it.val)}</span></div>`).join('') +
+            '</div>'
+          );
+          continue;
+        }
+      }
+
+      // 4. Single-per-line numbered/Roman sub-statements e.g. "(I) ... / (II) ..."
+      const subM = line.match(SUB_ITEM_RE);
+      if (subM && subItemCount >= 2) {
+        const subItems = [];
+        while (i < rawLines.length) {
+          const curLine = rawLines[i];
+          const curTrim = trimLine(curLine);
+          if (!curTrim) { i++; continue; }
+          const mm = curLine.match(SUB_ITEM_RE);
+          if (mm) {
+            let lbl = mm[1].trim();
+            let bodyParts = [mm[2].trim()];
+            i++;
+            while (i < rawLines.length) {
+              const cont = rawLines[i];
+              const cTrim = trimLine(cont);
+              if (!cTrim) { i++; continue; }
+              if (SUB_ITEM_RE.test(cont) || STMT_RE.test(cont) || CLOSING_RE.test(cont) || Array.isArray(splitPipeCols(cont))) break;
+              bodyParts.push(cTrim);
+              i++;
+            }
+            subItems.push({ lbl, body: bodyParts.join(" ") });
+          } else {
+            break;
+          }
+        }
+        outParts.push(
+          '<div class="q-stmt-wrap">' +
+          subItems.map(it => `<div class="q-stmt-row"><span class="q-stmt-lbl">${fmt(it.lbl)}</span><span class="q-stmt-body">${fmt(it.body)}</span></div>`).join('') +
+          '</div>'
+        );
+        continue;
+      }
+
+      // 5. Normal intro / closing line
+      if (outParts.length === 0) {
+        outParts.push(`<span class="q-intro-inline">${fmt(t)}</span>`);
+      } else if (CLOSING_RE.test(t)) {
+        outParts.push(`<div class="q-closing">${fmt(t)}</div>`);
+      } else {
+        outParts.push(`<div style="margin-top:4px">${fmt(t)}</div>`);
+      }
+      i++;
+    }
+
+    return outParts.join("");
+  }
+
   function buildSingleQuestionCardHtml(ex, item) {
     const optLetters = { A: "a)", B: "b)", C: "c)", D: "d)" };
     const cMarkStr = Number(ex.correctMarks || 1);
@@ -531,7 +787,7 @@ sup{top:-0.45em}sub{bottom:-0.25em}
         <div class="qr-marks-lbl">Marks for correct response: ${cMarkStr}${wMarkStr < 0 ? ` | Wrong: ${wMarkStr}` : ""}</div>
       </div>
 
-      <div class="qr-qtext">${item.qNo}. ${item.qHtml || esc(item.qText || "")}</div>
+      <div class="qr-qtext">${item.qNo}. ${enhanceQuestionHtml(item.qHtml || esc(item.qText || ""))}</div>
       ${diagHtml}
       <div class="qr-opts">${optsHtml}</div>
 
@@ -997,7 +1253,7 @@ sup{top:-0.45em}sub{bottom:-0.25em}
       .replace(/<span class="m-num">([^<]*)<\/span><span class="m-den">([^<]*)<\/span>/g, "($1/$2)")
       .replace(/<sup>([^<]*)<\/sup>/g, "^$1")
       .replace(/<sub>([^<]*)<\/sub>/g, "_$1")
-      .replace(/<br\s*\/?>/gi, "\n");
+      .replace(/<\/(?:tr|div|p)>/gi, "\n").replace(/<\/(?:td|th)>/gi, "  |  ").replace(/<br\s*\/?>/gi, "\n");
     return (div.textContent || "")
       .replace(/[‘’]/g, "'").replace(/[“”]/g, '"')
       .replace(/[–—]/g, "-").replace(/×/g, "x").replace(/±/g, "+/-")
