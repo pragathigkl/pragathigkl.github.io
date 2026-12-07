@@ -173,6 +173,32 @@
       display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
     }
     .phone-inp { width: 115px; padding: 4px 6px; border: 1px solid #cbd5e1; border-radius: 6px; font-weight: 700; font-size: 12.5px; }
+    #deleteStudentModal {
+      display: none; position: fixed; inset: 0; z-index: 10000;
+      background: rgba(15, 23, 42, 0.78); backdrop-filter: blur(4px);
+      align-items: center; justify-content: center; padding: 16px;
+    }
+    .del-modal-box {
+      background: #fff; width: 100%; max-width: 470px; border-radius: 14px;
+      overflow: hidden; box-shadow: 0 24px 60px rgba(0,0,0,0.45);
+      border-top: 5px solid #dc2626;
+    }
+    .del-modal-hdr {
+      background: #fef2f2; color: #991b1b; padding: 15px 20px;
+      border-bottom: 1px solid #fecaca; display: flex; justify-content: space-between; align-items: center;
+    }
+    .del-modal-body { padding: 18px 20px; font-size: 13.5px; color: #334155; line-height: 1.5; }
+    .del-info-card {
+      background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 9px;
+      padding: 10px 14px; margin: 12px 0; font-size: 13px;
+    }
+    .del-info-row { display: flex; justify-content: space-between; padding: 3px 0; border-bottom: 1px dashed #e2e8f0; }
+    .del-info-row:last-child { border-bottom: none; }
+    .del-modal-ftr {
+      background: #f8fafc; padding: 12px 20px; border-top: 1px solid #e2e8f0;
+      display: flex; justify-content: flex-end; gap: 10px;
+    }
+
   </style>
 </head>
 <body>
@@ -417,10 +443,11 @@
                   <th>Warnings</th>
                   <th>Subject Scores</th>
                   <th>Total Score</th>
+                  <th style="text-align:center; width:96px;">Action</th>
                 </tr>
               </thead>
               <tbody id="liveTableBody">
-                <tr><td colspan="12" style="text-align:center; padding:30px; color:#64748b;">Waiting for students to log in from the website...</td></tr>
+                <tr><td colspan="13" style="text-align:center; padding:30px; color:#64748b;">Waiting for students to log in from the website...</td></tr>
               </tbody>
             </table>
           </div>
@@ -559,6 +586,34 @@ Total: {total_marks}/{max_marks} ({percentage}%) | Rank: {rank}</textarea>
     </div>
   </div>
 </div>
+
+
+<!-- Delete Student Confirmation Popup -->
+<div id="deleteStudentModal">
+  <div class="del-modal-box">
+    <div class="del-modal-hdr">
+      <div style="font-size:16px; font-weight:900;">🗑️ Confirm Delete Student</div>
+      <button type="button" onclick="closeDeleteStudentModal()" style="background:none; border:none; font-size:18px; font-weight:900; color:#991b1b; cursor:pointer;">✕</button>
+    </div>
+    <div class="del-modal-body">
+      <div>Are you sure you want to delete this student from the active examination?</div>
+      <div class="del-info-card">
+        <div class="del-info-row"><span>Student Name:</span><strong id="delStName">—</strong></div>
+        <div class="del-info-row"><span>SATS Number:</span><strong id="delStSats">—</strong></div>
+        <div class="del-info-row"><span>Roll / Reg No.:</span><strong id="delStReg">—</strong></div>
+        <div class="del-info-row"><span>Status &amp; Score:</span><strong id="delStMeta">—</strong></div>
+      </div>
+      <div style="font-size:12px; color:#b91c1c; font-weight:700;">
+        ⚠️ This removes the student from the Live Dashboard, Marklist PDF, Excel export, Parent SMS, Website Publish, and clears their submission on the server (if patched) so they can re-take the exam.
+      </div>
+    </div>
+    <div class="del-modal-ftr">
+      <button type="button" class="btn btn-primary" style="background:#64748b;" onclick="closeDeleteStudentModal()">Cancel</button>
+      <button type="button" id="btnConfirmDelStudent" class="btn btn-red" onclick="confirmDeleteStudent()">🗑️ Yes, Delete Student</button>
+    </div>
+  </div>
+</div>
+
 
 <script>
   // ============================================================================
@@ -1541,8 +1596,10 @@ Total: {total_marks}/{max_marks} ({percentage}%) | Rank: {rank}</textarea>
       if (!res.ok) return;
 
       ACTIVE_CONFIG = res.config;
-      CACHED_LIVE_STUDENTS = res.students || [];
-      CACHED_RANKED_RESULTS = res.ranked_results || [];
+      const delSet = getLocalDeletedSatsSet();
+      CACHED_LIVE_STUDENTS = (res.students || []).filter(s => !delSet.has(normSatsKey(s.sats_no)));
+      CACHED_RANKED_RESULTS = (res.ranked_results || []).filter(s => !delSet.has(normSatsKey(s.sats_no)));
+      recomputeClientRanks();
 
       document.getElementById("dashExamTitle").innerText =
         `${ACTIVE_CONFIG.exam_name} (${ACTIVE_CONFIG.exam_type}) — LIVE INVIGILATOR DASHBOARD`;
@@ -2274,7 +2331,7 @@ Total: {total_marks}/{max_marks} ({percentage}%) | Rank: {rank}</textarea>
       return `${st.sats_no} ${st.reg_no} ${st.student_name} ${st.father_name} ${st.contact_no}`.toLowerCase().includes(q);
     });
     if (!list.length) {
-      tbody.innerHTML = `<tr><td colspan="12" style="text-align:center; padding:26px; color:#64748b;">${CACHED_LIVE_STUDENTS.length ? "No students match your search." : "Waiting for students to log in from the website..."}</td></tr>`;
+      tbody.innerHTML = `<tr><td colspan="13" style="text-align:center; padding:26px; color:#64748b;">${CACHED_LIVE_STUDENTS.length ? "No students match your search." : "Waiting for students to log in from the website..."}</td></tr>`;
       return;
     }
     const totQ = (ACTIVE_CONFIG && ACTIVE_CONFIG.total_questions) || 0;
@@ -2284,6 +2341,7 @@ Total: {total_marks}/{max_marks} ({percentage}%) | Rank: {rank}</textarea>
         : '<span class="pill-live">🟢 Writing</span>';
       const remTime = st.status === "Submitted" ? "Finished" : fmtSec(st.remaining_seconds);
       const warnColor = (st.violations || 0) > 0 ? "#dc2626" : "#64748b";
+      const safeSatsArg = String(st.sats_no || "").replace(/\\/g, "\\\\").replace(/'/g, "\\'");
       return `<tr>
         <td>${idx + 1}</td>
         <td><strong>${escapeHtml(st.sats_no)}</strong></td>
@@ -2297,6 +2355,9 @@ Total: {total_marks}/{max_marks} ({percentage}%) | Rank: {rank}</textarea>
         <td style="color:${warnColor}; font-weight:800;">${st.violations || 0}</td>
         <td style="font-size:11.5px;">${escapeHtml(st.subject_summary || "—")}</td>
         <td style="background:#eef2ff; font-weight:900; color:#1F3864; font-size:13.5px;">${escapeHtml(st.total_score_display || "—")}</td>
+        <td style="text-align:center; white-space:nowrap;">
+          <button type="button" class="btn btn-red" style="padding:4px 9px; font-size:11.5px;" onclick="openDeleteStudentModal('${safeSatsArg}')" title="Delete this student from active exam">🗑️ Delete</button>
+        </td>
       </tr>`;
     }).join("");
   }
@@ -2458,6 +2519,137 @@ Total: {total_marks}/{max_marks} ({percentage}%) | Rank: {rank}</textarea>
       inputEl.value = "";
     }
   }
+
+  // ============================================================================
+  // DELETE STUDENT FROM LIVE INVIGILATOR DASHBOARD (WITH CONFIRMATION POPUP)
+  // ============================================================================
+  let PENDING_DELETE_STUDENT = null;
+
+  function normSatsKey(v) {
+    return String(v || "").trim().replace(/\s+/g, "").replace(/^0+/, "") || "0";
+  }
+
+  function getDeletedStorageKey() {
+    const eid = (ACTIVE_CONFIG && ACTIVE_CONFIG.exam_id) ? String(ACTIVE_CONFIG.exam_id) : "ACTIVE";
+    return "PRAGATHI_DELETED_ONLINE_STUDENTS_" + eid;
+  }
+
+  function getLocalDeletedSatsSet() {
+    try {
+      const arr = JSON.parse(localStorage.getItem(getDeletedStorageKey()) || "[]");
+      return new Set(Array.isArray(arr) ? arr.map(normSatsKey) : []);
+    } catch (e) {
+      return new Set();
+    }
+  }
+
+  function addLocalDeletedSats(satsNo) {
+    const set = getLocalDeletedSatsSet();
+    set.add(normSatsKey(satsNo));
+    try { localStorage.setItem(getDeletedStorageKey(), JSON.stringify([...set])); } catch (e) {}
+  }
+
+  function recomputeClientRanks() {
+    CACHED_RANKED_RESULTS.sort((a, b) => Number(b.total_score || 0) - Number(a.total_score || 0));
+    let prevScore = null, curRank = 0;
+    CACHED_RANKED_RESULTS.forEach((r, idx) => {
+      const sc = Number(r.total_score || 0);
+      if (prevScore === null || sc !== prevScore) { curRank = idx + 1; prevScore = sc; }
+      r.test_rank = curRank;
+    });
+    const rankBySats = {};
+    CACHED_RANKED_RESULTS.forEach(r => { rankBySats[normSatsKey(r.sats_no)] = r.test_rank; });
+    CACHED_LIVE_STUDENTS.forEach(s => {
+      const rk = rankBySats[normSatsKey(s.sats_no)];
+      if (rk && s.total_score_display && s.total_score_display.includes("(#")) {
+        s.total_score_display = s.total_score_display.replace(/\(#\d+\)/, `(#${rk})`);
+      }
+    });
+  }
+
+  function updateLiveDashboardCounters() {
+    const tot = CACHED_LIVE_STUDENTS.length;
+    const act = CACHED_LIVE_STUDENTS.filter(r => r.status === "In Progress").length;
+    const sub = CACHED_LIVE_STUDENTS.filter(r => r.status === "Submitted").length;
+    const elT = document.getElementById("cntTotal"); if (elT) elT.innerText = tot;
+    const elA = document.getElementById("cntActive"); if (elA) elA.innerText = act;
+    const elS = document.getElementById("cntSub"); if (elS) elS.innerText = sub;
+    const tabCnt = document.getElementById("tabLiveCnt"); if (tabCnt) tabCnt.innerText = String(tot);
+    const bbLive = document.getElementById("bbLiveStatus");
+    if (bbLive && ACTIVE_CONFIG) {
+      bbLive.innerText = `${ACTIVE_CONFIG.exam_name} · PIN: ${ACTIVE_CONFIG.access_pin || "OPEN"} · ${sub}/${tot} Submitted`;
+    }
+  }
+
+  function openDeleteStudentModal(satsNo) {
+    const key = normSatsKey(satsNo);
+    const st = CACHED_LIVE_STUDENTS.find(x => normSatsKey(x.sats_no) === key);
+    if (!st) return;
+    PENDING_DELETE_STUDENT = st;
+    document.getElementById("delStName").innerText = st.student_name || "—";
+    document.getElementById("delStSats").innerText = st.sats_no || "—";
+    document.getElementById("delStReg").innerText = st.reg_no || "—";
+    document.getElementById("delStMeta").innerText = `${st.status || "—"} | Score: ${st.total_score_display || "—"}`;
+    const btn = document.getElementById("btnConfirmDelStudent");
+    btn.disabled = false;
+    btn.innerText = "🗑️ Yes, Delete Student";
+    document.getElementById("deleteStudentModal").style.display = "flex";
+  }
+
+  function closeDeleteStudentModal() {
+    PENDING_DELETE_STUDENT = null;
+    document.getElementById("deleteStudentModal").style.display = "none";
+  }
+
+  async function confirmDeleteStudent() {
+    if (!PENDING_DELETE_STUDENT) return;
+    const st = PENDING_DELETE_STUDENT;
+    const key = normSatsKey(st.sats_no);
+    const btn = document.getElementById("btnConfirmDelStudent");
+    btn.disabled = true;
+    btn.innerText = "⏳ Deleting...";
+
+    let serverDeleted = false;
+    let serverMsg = "";
+    try {
+      const res = await callBackend({
+        action: "deleteStudent",
+        passcode: ADMIN_PASSCODE,
+        exam_id: (ACTIVE_CONFIG && ACTIVE_CONFIG.exam_id) || "",
+        sats_no: st.sats_no,
+        reg_no: st.reg_no || ""
+      });
+      if (res && res.ok) {
+        serverDeleted = true;
+      } else {
+        serverMsg = (res && res.error) || "Server deleteStudent handler not installed yet";
+      }
+    } catch (err) {
+      serverMsg = err.message || String(err);
+    }
+
+    // Always record locally so the student immediately disappears from Dashboard, PDF, Excel, SMS & Website Publish
+    addLocalDeletedSats(st.sats_no);
+    CACHED_LIVE_STUDENTS = CACHED_LIVE_STUDENTS.filter(x => normSatsKey(x.sats_no) !== key);
+    CACHED_RANKED_RESULTS = CACHED_RANKED_RESULTS.filter(x => normSatsKey(x.sats_no) !== key);
+    recomputeClientRanks();
+    updateLiveDashboardCounters();
+    renderLiveTableRows();
+    closeDeleteStudentModal();
+
+    const box = document.getElementById("onlinePubStatus");
+    if (box) {
+      box.style.display = "block";
+      if (serverDeleted) {
+        box.style.background = "#dcfce7"; box.style.color = "#14532d";
+        box.innerHTML = `✅ Deleted <b>${escapeHtml(st.student_name)}</b> (SATS: ${escapeHtml(st.sats_no)}) permanently from the Live Exam &amp; Google Sheet. This student can now log in again if needed.`;
+      } else {
+        box.style.background = "#fef3c7"; box.style.color = "#92400e";
+        box.innerHTML = `✅ Removed <b>${escapeHtml(st.student_name)}</b> (SATS: ${escapeHtml(st.sats_no)}) from Dashboard, Marklist PDF, Excel, SMS &amp; Website Publish. <small>(Note: To also allow re-login on online-exam.html, paste the <code>deleteStudent</code> patch into your Online Exam Apps Script — ${escapeHtml(serverMsg)})</small>`;
+      }
+    }
+  }
+
 </script>
 </body>
 </html>

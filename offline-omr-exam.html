@@ -94,6 +94,18 @@ html,body{height:100%;margin:0;overflow:hidden;font:14px/1.45 "Lato","Segoe UI",
 .kcell span{color:var(--mut);width:28px;text-align:right}
 .kcell input{width:32px;padding:2px 0;text-align:center;border:1px solid #cbd5e1;border-radius:4px;font:700 12px Consolas,monospace;text-transform:uppercase}
 .kcell input:focus{outline:none;border-color:var(--navy);background:#e8f0fe}
+.mk-cell-blank input{background:#fef9c3!important;border-color:#eab308!important}
+.mk-cell-multi input{background:#fee2e2!important;border-color:#ef4444!important;color:#991b1b!important}
+.mk-kpi-bar{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 10px}
+.mk-kpi{background:#fff;border:1px solid #cbd5e1;border-radius:7px;padding:6px 11px;font-size:12px;font-weight:800}
+.mk-kpi.ok{background:#dcfce7;border-color:#86efac;color:#14532d}
+.mk-kpi.warn{background:#fef9c3;border-color:#fde047;color:#854d0e}
+.mk-kpi.err{background:#fee2e2;border-color:#fca5a5;color:#991b1b}
+.mk-status-banner{display:none;margin:6px 0 8px;padding:8px 12px;border-radius:7px;font-size:12.5px;font-weight:700}
+.mk-status-banner.ok{display:block;background:#dcfce7;border:1px solid #86efac;color:#14532d}
+.mk-status-banner.info{display:block;background:#eff6ff;border:1px solid #93c5fd;color:#1e3a8a}
+.mk-status-banner.err{display:block;background:#fee2e2;border-color:#fca5a5;border:1px solid #fca5a5;color:#991b1b}
+
 .dropzone{border:2.5px dashed #8fa5cc;border-radius:12px;background:#f8fbff;padding:20px 16px;text-align:center;cursor:pointer;transition:.18s}
 .dropzone:hover,.dropzone.drag{border-color:var(--navy);background:#ebf2ff}
 .dropzone h3{margin:4px 0;color:var(--navy);font-size:16px}
@@ -306,11 +318,14 @@ tr:hover td{background:#fff9e6}
             <div class="toolbar" style="margin-bottom:6px">
               <h3>🔑 4-Version Answer Keys (V1, V2, V3, V4)</h3>
               <div class="grp">
+                <label class="btn b-green sm" style="margin:0;cursor:pointer" title="Scan a filled Master Key OMR sheet (PNG/JPG/PDF) to auto-fill the Answer Key">📷 Scan Master Key OMR<input type="file" id="masterKeyOmrFile" accept="image/*,.pdf" hidden></label>
+                <label class="btn b-out sm" style="margin:0;cursor:pointer">📤 Upload Key Excel<input type="file" id="keyExcelFile" accept=".xlsx,.xls" hidden></label>
                 <button type="button" class="btn b-navy sm" id="btnDlKeyTpl">📥 Blank 4-Version Key Excel</button>
-                <label class="btn b-out sm" style="margin:0">📤 Upload Key Excel<input type="file" id="keyExcelFile" accept=".xlsx,.xls" hidden></label>
+                <button type="button" class="btn b-red-out sm" id="btnClearKey">🗑️ Clear Answer Key</button>
               </div>
             </div>
-            <p style="margin:0 0 6px;font-size:12px;color:var(--mut)">Excel format: <b>Sheet 1 = V1, Sheet 2 = V2, Sheet 3 = V3, Sheet 4 = V4</b>. If conducting only one version (or if a student leaves Version blank), <b>V1 is used automatically</b>.</p>
+            <p style="margin:0 0 6px;font-size:12px;color:var(--mut)">Upload Excel (<b>Sheet 1 = V1 ... Sheet 4 = V4</b>), paste letters, or click <b>📷 Scan Master Key OMR</b> to read a bubbled Master Key OMR image/PDF automatically. If a student leaves Version blank, <b>V1 is used automatically</b>.</p>
+            <div id="masterKeyStatusBanner" class="mk-status-banner"></div>
             <div class="ver-tabs" id="keyVerTabs">
               <button type="button" class="vtab on" data-v="1">V1 <span class="vcnt" id="vc1">(0)</span></button>
               <button type="button" class="vtab" data-v="2">V2 <span class="vcnt" id="vc2">(0)</span></button>
@@ -414,6 +429,65 @@ tr:hover td{background:#fff9e6}
       <span style="display:none" id="csToggle"></span>
       <span style="display:none" id="csBody"></span>
       <span style="display:none" id="csCaret"></span>
+    </div>
+  </div>
+</div>
+
+<!-- Clear Answer Key Confirmation Modal -->
+<div class="modal" id="clearKeyModal">
+  <div class="mbox" style="max-width:500px;margin-top:8vh">
+    <div class="mhdr" style="background:var(--maroon)">
+      <h2>🗑️ Clear Answer Key</h2>
+      <button type="button" class="btn b-out sm" id="btnCloseClearKey">✕ Close</button>
+    </div>
+    <div class="mbody">
+      <p style="margin:0 0 10px;font-size:13.5px;color:#334155">Choose whether to clear only the currently selected version or wipe all 4 answer key versions:</p>
+      <div id="clearKeySummary" style="background:#fff;border:1px solid #cbd5e1;border-radius:8px;padding:10px 12px;margin-bottom:14px;font-size:12.5px;line-height:1.6"></div>
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <button type="button" class="btn b-maroon" id="btnClearActiveVer" style="justify-content:center">🗑️ Clear Only Active Version (V1)</button>
+        <button type="button" class="btn b-red-out" id="btnClearAllVers" style="justify-content:center">🗑️ Clear ALL 4 Versions (V1, V2, V3, V4)</button>
+        <button type="button" class="btn b-out" id="btnCancelClearKey" style="justify-content:center">Cancel</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Scan Master Key OMR Review & Apply Modal -->
+<div class="modal" id="masterKeyModal">
+  <div class="mbox">
+    <div class="mhdr">
+      <h2 id="mkTitle">📷 Master Key OMR Scanner — Verify &amp; Apply</h2>
+      <div class="grp">
+        <button type="button" class="btn b-gold sm" id="btnMkFixCorners">📐 Fix 4 Corners &amp; Re-Scan</button>
+        <button type="button" class="btn b-out sm" id="btnMkToggleZoom">🔍 Zoom OMR</button>
+        <button type="button" class="btn b-red-out sm" id="btnCloseMk">✕ Close</button>
+      </div>
+    </div>
+    <div class="mbody">
+      <div class="rev-grid">
+        <div class="omr-viewer"><img id="mkFullImg" alt="Annotated Master Key OMR" title="Click to zoom"></div>
+        <div class="rev-form">
+          <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:end;background:#eef4ff;border:1.5px solid #93aee0;border-radius:8px;padding:10px 12px;margin-bottom:8px">
+            <div style="flex:1;min-width:170px">
+              <label style="display:block;font-size:11px;font-weight:800;color:var(--navy);text-transform:uppercase;margin-bottom:3px">Save Scanned Key Into Version *</label>
+              <select id="mkTargetVer" style="width:100%;padding:6px 8px;border:1.5px solid var(--navy);border-radius:6px;font-weight:800">
+                <option value="1">Version 1 (V1)</option>
+                <option value="2">Version 2 (V2)</option>
+                <option value="3">Version 3 (V3)</option>
+                <option value="4">Version 4 (V4)</option>
+              </select>
+            </div>
+            <div id="mkVerDetectNote" style="font-size:12px;font-weight:700;color:var(--navy);flex:1.4"></div>
+          </div>
+          <div class="mk-kpi-bar" id="mkKpiBar"></div>
+          <div style="font-size:11.5px;font-weight:700;color:var(--navy);margin-bottom:4px">Detected Master Key Answers (Yellow = Blank, Red = Multiple — edit any box before applying):</div>
+          <div class="ans-grid" id="mkAnsGrid"></div>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px">
+            <button type="button" class="btn b-green" id="btnApplyMasterKey">✅ Apply Master Key to Version V1</button>
+            <button type="button" class="btn b-out" id="btnCancelMasterKey">Cancel</button>
+          </div>
+        </div>
+      </div>
     </div>
   </div>
 </div>
@@ -842,6 +916,325 @@ Total: {total_marks}/{max_marks} ({percentage}%) | Rank: {rank}</textarea>
       alert("❌ Key Excel Error: " + err.message);
     } finally { e.target.value = ""; }
   };
+
+  function showMasterKeyBanner(msg, cls = "ok") {
+    const b = $("#masterKeyStatusBanner");
+    if (!b) return;
+    b.className = "mk-status-banner " + cls;
+    b.innerHTML = msg;
+  }
+
+  /* ---- Clear Answer Key (Active Version OR All 4 Versions) ---- */
+  function openClearKeyModal() {
+    const pat = curPat();
+    const lines = ["1", "2", "3", "4"].map(v => {
+      let c = 0;
+      for (let q = 1; q <= pat.totalQ; q++) if (Q_OPTIONS.includes(ANSWER_KEYS[v][String(q)])) c++;
+      const tag = v === ACTIVE_KEY_VER ? ' <b style="color:var(--maroon)">(Active Tab)</b>' : "";
+      return `<div><b>Version V${v}:</b> ${c} / ${pat.totalQ} answers filled${tag}</div>`;
+    });
+    $("#clearKeySummary").innerHTML = lines.join("");
+    $("#btnClearActiveVer").textContent = `🗑️ Clear Only Version V${ACTIVE_KEY_VER}`;
+    $("#clearKeyModal").classList.add("open");
+  }
+  $("#btnClearKey").onclick = openClearKeyModal;
+  $("#btnCloseClearKey").onclick = () => $("#clearKeyModal").classList.remove("open");
+  $("#btnCancelClearKey").onclick = () => $("#clearKeyModal").classList.remove("open");
+  $("#btnClearActiveVer").onclick = async () => {
+    ANSWER_KEYS[ACTIVE_KEY_VER] = {};
+    saveKeys();
+    renderKeyGrid();
+    await regradeAllRecords();
+    $("#clearKeyModal").classList.remove("open");
+    showMasterKeyBanner(`🗑️ Cleared Answer Key for <b>Version V${ACTIVE_KEY_VER}</b>.`, "info");
+  };
+  $("#btnClearAllVers").onclick = async () => {
+    ANSWER_KEYS = { "1": {}, "2": {}, "3": {}, "4": {} };
+    saveKeys();
+    renderKeyGrid();
+    await regradeAllRecords();
+    $("#clearKeyModal").classList.remove("open");
+    showMasterKeyBanner(`🗑️ Cleared <b>ALL 4 Answer Key Versions (V1, V2, V3, V4)</b>.`, "info");
+  };
+
+  /* ---- Scan Master Key OMR (PNG / JPG / WEBP / PDF) ---- */
+  let MASTER_KEY_SCAN = null;
+
+  function ensurePdfJsForMasterKey() {
+    return new Promise((res, rej) => {
+      if (window.pdfjsLib) return res(window.pdfjsLib);
+      const s = document.createElement("script");
+      s.src = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js";
+      s.onload = () => {
+        if (window.pdfjsLib) {
+          window.pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+          res(window.pdfjsLib);
+        } else rej(new Error("PDF library failed to initialize."));
+      };
+      s.onerror = () => rej(new Error("Could not load PDF reader library."));
+      document.head.appendChild(s);
+    });
+  }
+
+  async function fileToCanvasForMasterKey(fileObj) {
+    if (fileObj.type === "application/pdf" || /\.pdf$/i.test(fileObj.name)) {
+      const pdfjs = await ensurePdfJsForMasterKey();
+      const pdf = await pdfjs.getDocument({ data: await fileObj.arrayBuffer() }).promise;
+      const page = await pdf.getPage(1);
+      const vp = page.getViewport({ scale: 2.5 });
+      const c = document.createElement("canvas");
+      c.width = Math.round(vp.width); c.height = Math.round(vp.height);
+      await page.render({ canvasContext: c.getContext("2d"), viewport: vp }).promise;
+      return c;
+    }
+    const url = URL.createObjectURL(fileObj);
+    try {
+      const img = await new Promise((res, rej) => {
+        const im = new Image();
+        im.onload = () => res(im);
+        im.onerror = () => rej(new Error("Image decode failed. Please upload a clear PNG/JPG/PDF scan."));
+        im.src = url;
+      });
+      const scale = Math.min(1, 2400 / Math.max(img.naturalWidth, img.naturalHeight));
+      const c = document.createElement("canvas");
+      c.width = Math.round(img.naturalWidth * scale);
+      c.height = Math.round(img.naturalHeight * scale);
+      c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+      return c;
+    } finally {
+      URL.revokeObjectURL(url);
+    }
+  }
+
+  function scanMasterKeyFromCanvas(srcCanvas, fileName, manualCorners = null, existingOrigUrl = null) {
+    const pat = curPat();
+    const { wCanvas, wGray, alignMode } = warpCanonical(srcCanvas, manualCorners);
+    const boxes = computeSectionBoxes(wGray);
+    const thresh = Number(CFG.fillThreshold || 0.38);
+    const ctx = wCanvas.getContext("2d");
+    const drawC = (x, y, r, color, lw = 3.8) => {
+      ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2);
+      ctx.strokeStyle = color; ctx.lineWidth = lw; ctx.stroke();
+    };
+
+    // 1. Auto-detect Paper Version bubble (1..4) if shaded; else use active version tab
+    const vFills = VER_OPTIONS.map((vn, idx) => {
+      const [nwx, nwy] = pageToWarped(getVerCenter(idx));
+      const [wx, wy] = mapInBox(nwx, nwy, 745, 1215, 363, 1030, boxes.ver);
+      return [measureBubbleLocal(wGray, wx, wy, VER_BUB_R), String(vn), wx, wy];
+    }).sort((a, b) => b[0] - a[0]);
+
+    let detectedVer = ACTIVE_KEY_VER;
+    let verBubbled = false;
+    if (vFills[0][0] >= thresh && (vFills[0][0] - vFills[1][0]) >= 0.12) {
+      detectedVer = vFills[0][1];
+      verBubbled = true;
+      drawC(vFills[0][2], vFills[0][3], VER_BUB_R, "#16a34a", 4.5);
+    }
+
+    // 2. Read all 60 / 100 / 180 Master Key bubbles
+    const detectedAnswers = {};
+    const statusMap = {};
+    let cntOk = 0, cntBlank = 0, cntMulti = 0;
+
+    for (let q = 1; q <= pat.totalQ; q++) {
+      const cb = boxes.cols[Math.floor((q - 1) / pat.rowsPerCol)];
+      const optFills = Q_OPTIONS.map((ch, oi) => {
+        const [nwx, nwy] = pageToWarped(getQCenter(pat, q, oi));
+        const [wx, wy] = mapInCol(nwx, nwy, cb);
+        return [measureBubbleLocal(wGray, wx, wy, pat.qBubR), ch, wx, wy];
+      });
+      const minS = Math.min(...optFills.map(o => o[0]));
+      const marked = optFills.filter(o => o[0] >= thresh && (o[0] - minS) >= 0.16);
+      if (marked.length === 1) {
+        detectedAnswers[String(q)] = marked[0][1];
+        statusMap[String(q)] = "ok";
+        cntOk++;
+        drawC(marked[0][2], marked[0][3], pat.qBubR, "#16a34a", 4.2);
+      } else if (marked.length > 1) {
+        // Pick darkest bubble as tentative suggestion, flag as multiple for teacher check
+        marked.sort((a, b) => b[0] - a[0]);
+        detectedAnswers[String(q)] = marked[0][1];
+        statusMap[String(q)] = "multi";
+        cntMulti++;
+        marked.forEach(m => drawC(m[2], m[3], pat.qBubR, "#dc2626", 4));
+      } else {
+        detectedAnswers[String(q)] = "";
+        statusMap[String(q)] = "blank";
+        cntBlank++;
+        optFills.forEach(o => drawC(o[2], o[3], pat.qBubR, "#eab308", 2));
+      }
+    }
+
+    const alignTag = alignMode === "4-corner" ? "4-Corner Lock" : (alignMode === "manual" ? "Manual 4-Corner" : "Check Corners");
+    ctx.fillStyle = alignMode === "fallback-frame" ? "#991b1b" : "#14532d";
+    ctx.fillRect(20, 12, WARP_W - 40, 72);
+    ctx.fillStyle = "#ffffff"; ctx.font = "bold 30px Arial,sans-serif";
+    ctx.fillText(`MASTER KEY OMR (${pat.label}) | Target: V${detectedVer} | Detected: ${cntOk}/${pat.totalQ} | Blank: ${cntBlank} | Multi: ${cntMulti} | ${alignTag}`, 36, 34);
+
+    const annC = document.createElement("canvas");
+    annC.width = 960; annC.height = Math.round(WARP_H * (960 / WARP_W));
+    annC.getContext("2d").drawImage(wCanvas, 0, 0, annC.width, annC.height);
+
+    let origDataUrl = existingOrigUrl;
+    if (!origDataUrl) {
+      const oScale = Math.min(1, 1400 / Math.max(srcCanvas.width, srcCanvas.height));
+      const oc = document.createElement("canvas");
+      oc.width = Math.round(srcCanvas.width * oScale); oc.height = Math.round(srcCanvas.height * oScale);
+      oc.getContext("2d").drawImage(srcCanvas, 0, 0, oc.width, oc.height);
+      origDataUrl = oc.toDataURL("image/jpeg", 0.80);
+    }
+
+    return {
+      sourceFile: fileName,
+      detectedVer,
+      verBubbled,
+      alignMode,
+      alignTag,
+      detectedAnswers,
+      statusMap,
+      cntOk,
+      cntBlank,
+      cntMulti,
+      totalQ: pat.totalQ,
+      annotatedDataUrl: annC.toDataURL("image/jpeg", 0.82),
+      origDataUrl
+    };
+  }
+
+  function updateMasterKeyModalSummary() {
+    if (!MASTER_KEY_SCAN) return;
+    const pat = curPat();
+    let filled = 0, blank = 0, multi = 0;
+    for (let q = 1; q <= pat.totalQ; q++) {
+      const v = String(MASTER_KEY_SCAN.detectedAnswers[String(q)] || "").toUpperCase();
+      if (Q_OPTIONS.includes(v)) filled++;
+      else blank++;
+      if (MASTER_KEY_SCAN.statusMap[String(q)] === "multi") multi++;
+    }
+    const ver = $("#mkTargetVer").value;
+    $("#btnApplyMasterKey").textContent = `✅ Apply Master Key (${filled}/${pat.totalQ}) to Version V${ver}`;
+    $("#mkKpiBar").innerHTML = `
+      <span class="mk-kpi ok">✅ Ready: ${filled} / ${pat.totalQ}</span>
+      <span class="mk-kpi ${blank ? "warn" : "ok"}">⬜ Blank: ${blank}</span>
+      <span class="mk-kpi ${multi ? "err" : "ok"}">⚠️ Multiple: ${multi}</span>
+      <span class="mk-kpi ${MASTER_KEY_SCAN.alignMode === "fallback-frame" ? "err" : ""}">📐 ${esc(MASTER_KEY_SCAN.alignTag)}</span>
+    `;
+  }
+
+  function openMasterKeyReviewModal(scan) {
+    MASTER_KEY_SCAN = scan;
+    const pat = curPat();
+    $("#mkTitle").textContent = `📷 Master Key OMR — ${scan.sourceFile} (${pat.label} · ${pat.totalQ} Qs)`;
+    $("#mkFullImg").src = scan.annotatedDataUrl;
+    $("#mkFullImg").classList.remove("zoomed");
+    $("#mkTargetVer").value = scan.detectedVer;
+    $("#mkVerDetectNote").innerHTML = scan.verBubbled
+      ? `✅ Detected <b>Version V${scan.detectedVer}</b> bubbled on OMR sheet (you can change it if needed).`
+      : `ℹ️ No Version bubble shaded — defaulted to active tab <b>V${scan.detectedVer}</b>.`;
+
+    const grid = $("#mkAnsGrid");
+    grid.innerHTML = "";
+    for (let col = 0; col < 4; col++) {
+      const sub = pat.subjects[col] || { name: `Part ${col + 1}`, start: col * pat.rowsPerCol + 1, end: (col + 1) * pat.rowsPerCol };
+      const colEl = document.createElement("div");
+      colEl.className = "omr-col";
+      colEl.innerHTML = `<div class="omr-col-hdr">${esc(sub.name)} (${sub.start}–${sub.end})</div>`;
+      const body = document.createElement("div");
+      body.className = "omr-col-body";
+      for (let r = 0; r < pat.rowsPerCol; r++) {
+        const q = col * pat.rowsPerCol + r + 1;
+        const st = scan.statusMap[String(q)] || "ok";
+        const cls = "kcell" + (r > 0 && r % 5 === 0 ? " sep5" : "") + (st === "blank" ? " mk-cell-blank" : (st === "multi" ? " mk-cell-multi" : ""));
+        const val = scan.detectedAnswers[String(q)] || "";
+        const cell = document.createElement("div");
+        cell.className = cls;
+        cell.innerHTML = `<span>${String(q).padStart(2, "0")}</span><input maxlength="1" data-mkq="${q}" value="${esc(val)}" title="${st === "multi" ? "Multiple bubbles detected — verify!" : (st === "blank" ? "No bubble detected — enter A/B/C/D" : "Detected")}">`;
+        body.appendChild(cell);
+      }
+      colEl.appendChild(body);
+      grid.appendChild(colEl);
+    }
+
+    updateMasterKeyModalSummary();
+    $("#masterKeyModal").classList.add("open");
+  }
+
+  $("#mkAnsGrid").oninput = e => {
+    const inp = e.target.closest("input[data-mkq]");
+    if (!inp || !MASTER_KEY_SCAN) return;
+    let v = inp.value.trim().toUpperCase().slice(0, 1);
+    if (!Q_OPTIONS.includes(v)) v = "";
+    inp.value = v;
+    const qk = inp.dataset.mkq;
+    MASTER_KEY_SCAN.detectedAnswers[qk] = v;
+    MASTER_KEY_SCAN.statusMap[qk] = v ? "ok" : "blank";
+    const cell = inp.closest(".kcell");
+    if (cell) {
+      cell.classList.remove("mk-cell-blank", "mk-cell-multi");
+      if (!v) cell.classList.add("mk-cell-blank");
+    }
+    updateMasterKeyModalSummary();
+  };
+
+  $("#mkTargetVer").onchange = updateMasterKeyModalSummary;
+  $("#btnMkToggleZoom").onclick = () => $("#mkFullImg").classList.toggle("zoomed");
+  $("#mkFullImg").onclick = () => $("#mkFullImg").classList.toggle("zoomed");
+  $("#btnCloseMk").onclick = () => $("#masterKeyModal").classList.remove("open");
+  $("#btnCancelMasterKey").onclick = () => $("#masterKeyModal").classList.remove("open");
+
+  $("#btnMkFixCorners").onclick = () => {
+    if (!MASTER_KEY_SCAN || !MASTER_KEY_SCAN.origDataUrl) return;
+    cornerMode = "masterKey";
+    cornerPts = [];
+    const im = new Image();
+    im.onload = () => {
+      cornerImgObj = im;
+      const c = $("#cornerCanvas");
+      c.width = im.naturalWidth; c.height = im.naturalHeight;
+      drawCornerPicker();
+      $("#cornerModal").classList.add("open");
+    };
+    im.src = MASTER_KEY_SCAN.origDataUrl;
+  };
+
+  $("#btnApplyMasterKey").onclick = async () => {
+    if (!MASTER_KEY_SCAN) return;
+    const pat = curPat();
+    const targetVer = $("#mkTargetVer").value;
+    const map = {};
+    let cnt = 0;
+    for (let q = 1; q <= pat.totalQ; q++) {
+      const v = String(MASTER_KEY_SCAN.detectedAnswers[String(q)] || "").toUpperCase();
+      if (Q_OPTIONS.includes(v)) { map[String(q)] = v; cnt++; }
+    }
+    ANSWER_KEYS[targetVer] = map;
+    ACTIVE_KEY_VER = targetVer;
+    $("#keyVerTabs").querySelectorAll("button.vtab").forEach(x => x.classList.toggle("on", x.dataset.v === targetVer));
+    saveKeys();
+    renderKeyGrid();
+    await regradeAllRecords();
+    $("#masterKeyModal").classList.remove("open");
+    showMasterKeyBanner(`✅ Master Key OMR applied to <b>Version V${targetVer}</b>: <b>${cnt} / ${pat.totalQ}</b> answers loaded (and all student OMR sheets re-graded automatically).`, "ok");
+  };
+
+  $("#masterKeyOmrFile").onchange = async e => {
+    const f = e.target.files && e.target.files[0];
+    if (!f) return;
+    showMasterKeyBanner(`⏳ Scanning Master Key OMR (${esc(f.name)})…`, "info");
+    try {
+      const srcC = await fileToCanvasForMasterKey(f);
+      const scan = scanMasterKeyFromCanvas(srcC, f.name);
+      showMasterKeyBanner(`📷 Master Key OMR scanned (${scan.cntOk}/${scan.totalQ} detected) — verify in popup and click Apply.`, "info");
+      openMasterKeyReviewModal(scan);
+    } catch (err) {
+      showMasterKeyBanner(`❌ Master Key OMR scan error: ${esc(err.message || err)}`, "err");
+      alert("❌ Master Key OMR Scan Error: " + (err.message || err));
+    } finally {
+      e.target.value = "";
+    }
+  };
+
 
   /* =========================================================================
      4. MASTER STUDENT DATABASE TEMPLATE DOWNLOAD & EXCEL UPLOAD
@@ -2767,7 +3160,7 @@ Total: {total_marks}/{max_marks} ({percentage}%) | Rank: {rank}</textarea>
   $("#revFullImg").onclick = () => $("#revFullImg").classList.toggle("zoomed");
 
   // Manual 4-Corner Calibration ("Fix 4 Corners & Re-Scan")
-  let cornerPts = [], cornerImgObj = null;
+  let cornerPts = [], cornerImgObj = null, cornerMode = "record";
   const cornerNames = ["1. Top-Left (TL)", "2. Top-Right (TR)", "3. Bottom-Right (BR)", "4. Bottom-Left (BL)"];
   function drawCornerPicker() {
     const c = $("#cornerCanvas");
@@ -2798,6 +3191,7 @@ Total: {total_marks}/{max_marks} ({percentage}%) | Rank: {rank}</textarea>
   $("#btnFixCorners").onclick = () => {
     const rec = RECORDS.find(r => r.id === ACTIVE_REV_ID);
     if (!rec || !rec.origDataUrl) return alert("Original photo not stored for this older record. Please re-upload this OMR image.");
+    cornerMode = "record";
     cornerPts = [];
     const im = new Image();
     im.onload = () => {
@@ -2820,11 +3214,19 @@ Total: {total_marks}/{max_marks} ({percentage}%) | Rank: {rank}</textarea>
   $("#btnCornerReset").onclick = () => { cornerPts = []; drawCornerPicker(); };
   $("#btnCloseCorner").onclick = () => $("#cornerModal").classList.remove("open");
   $("#btnCornerApply").onclick = async () => {
-    const rec = RECORDS.find(r => r.id === ACTIVE_REV_ID);
-    if (!rec || cornerPts.length !== 4 || !cornerImgObj) return;
+    if (cornerPts.length !== 4 || !cornerImgObj) return;
     const srcC = document.createElement("canvas");
     srcC.width = cornerImgObj.naturalWidth; srcC.height = cornerImgObj.naturalHeight;
     srcC.getContext("2d").drawImage(cornerImgObj, 0, 0);
+    if (cornerMode === "masterKey" && MASTER_KEY_SCAN) {
+      const rescanned = scanMasterKeyFromCanvas(srcC, MASTER_KEY_SCAN.sourceFile, cornerPts, MASTER_KEY_SCAN.origDataUrl);
+      MASTER_KEY_SCAN = rescanned;
+      $("#cornerModal").classList.remove("open");
+      openMasterKeyReviewModal(rescanned);
+      return;
+    }
+    const rec = RECORDS.find(r => r.id === ACTIVE_REV_ID);
+    if (!rec) return;
     const rescanned = scanFromCanvas(srcC, rec.sourceFile, cornerPts, rec.origDataUrl);
     Object.assign(rec, rescanned, { status: "ready_review", errorMsg: "" });
     await dbPut(rec);
