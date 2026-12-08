@@ -476,10 +476,10 @@ function homeDash(){
 
  const dashQuickBtns=[
   canTab("exam")?`<button class="btn b3 sm" style="background:#0e9f48" id="goOnlineExam">🖥️ Online Exam</button> <button class="btn b3 sm" style="background:var(--maroon)" id="goOfflineExam">📄 Offline Exam (OMR)</button> <button class="btn b3 sm" style="background:#c00000" id="goScriptEval">✍️ AI Script Evaluator</button>`:"",
-  isAdmin()?`<button class="btn b3 sm" style="background:#071D52;color:#FFC700;border:1.5px solid #FFC700;font-weight:800;" id="goWeeklyTestApp">📱 WEEKLY TEST APP</button>`:"",
   canTab("pgtse")?`<button class="btn b3 sm" id="goPgtseOmr">📷 Read OMR</button> <button class="btn b3 sm" id="goPgtseRes">🏆 PGTSE-2027 Results</button>`:"",
   canTab("att")?`<button class="btn b4 sm" id="goStaffAtt">🕒 Attendance</button>`:"",
-  canTab("reg")?`<button class="btn b4 sm" id="goReg">📚 Admission Register</button>`:""
+  canTab("reg")?`<button class="btn b4 sm" id="goReg">📚 Admission Register</button>`:"",
+  `<button class="btn b3 sm" style="background:#1d4ed8" id="goVisitorAnalytics">📈 Visitor Analytics</button>`
  ].filter(Boolean).join(" ");
  app.innerHTML=tabs("dash")+hd("College Dashboard & Overview",dashQuickBtns)+`
  <div class="kpi-grid">
@@ -523,7 +523,7 @@ function homeDash(){
  if($("#goOnlineExam"))$("#goOnlineExam").onclick=()=>window.open("online-exam-admin.html","_blank","noopener");
  if($("#goOfflineExam"))$("#goOfflineExam").onclick=()=>window.open("offline-omr-exam.html","_blank","noopener");
  if($("#goScriptEval"))$("#goScriptEval").onclick=()=>window.open("script-evaluator.html","_blank","noopener");
- if($("#goWeeklyTestApp"))$("#goWeeklyTestApp").onclick=()=>window.open("weekly-test-app-admin.html","_blank","noopener");
+ if($("#goVisitorAnalytics"))$("#goVisitorAnalytics").onclick=()=>window.open("visitor-analytics.html","_blank","noopener");
  app.querySelectorAll("a.cell").forEach(a=>{
   a.onclick=e=>{
    e.preventDefault();
@@ -1340,16 +1340,6 @@ function examHubView(launchNote=""){
     <a class="btn b4 sm" style="margin:0" href="script-result.html" target="_blank" rel="noopener">📄 Student Script Portal</a>
    </div>
   </div>
-  ${isAdmin()?`
-  <div class="card" style="background:#fff;border-top:4px solid #FFC700;display:flex;flex-direction:column;justify-content:space-between;">
-   <div>
-    <h3 style="margin-top:0;color:#071D52;">📱 WEEKLY TEST APP (Admin Only)</h3>
-    <p style="color:var(--mut);font-size:13.5px;line-height:1.5;">Upload NEET (3:00 Hrs) &amp; KCET (2:00 Hrs) Excel question papers with diagrams &amp; solutions, control <b>Live From / To</b> &amp; <b>Result Auto-Publish</b> date/time, publish <b>Rank List</b>, and manage student accounts in Google Drive.</p>
-   </div>
-   <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">
-    <a class="btn b3" style="background:#071D52;color:#FFC700;border:1px solid #FFC700;margin:0;font-weight:800;" href="weekly-test-app-admin.html" target="_blank" rel="noopener">↗ Open WEEKLY TEST APP</a>
-   </div>
-  </div>`:""}
  </div>
 
  <!-- Direct Lecturer Mobile App Notification Composer -->

@@ -88,7 +88,7 @@
     .h-2\.5 { height: 0.625rem; }
 
     body {
-      font-family: 'Lato', 'Noto Sans Kannada', 'Segoe UI', Tahoma, Arial, sans-serif;
+      font-family: 'Lato', 'Segoe UI', Tahoma, Arial, sans-serif;
       background: linear-gradient(135deg, #f0f4f9 0%, #e4ebf5 100%);
       min-height: 100vh;
     }
@@ -539,8 +539,7 @@
     function renderResultCard(data) {
       currentLoadedSats = data.satsNumber || "N/A";
       document.getElementById("resSats").textContent = currentLoadedSats;
-      const fullVerLabel = String(data.paperVersion || "V1-A").trim().toUpperCase();
-      const rawVer = fullVerLabel.replace(/[^1-5]/g, "").slice(0, 1) || "1";
+      const rawVer = String(data.paperVersion || "1").replace(/[^1-5]/g, "") || "1";
       currentLoadedVersion = rawVer;
 
       const sName = (data.studentName && String(data.studentName).trim()) ? data.studentName : "Verified Candidate (SATS: " + currentLoadedSats + ")";
@@ -551,7 +550,7 @@
       document.getElementById("resStudentName").textContent = sName;
       document.getElementById("resFatherName").textContent = fName;
       document.getElementById("resSchoolName").textContent = schName;
-      document.getElementById("resVersion").textContent = /^V[1-5]-[A-D]$/.test(fullVerLabel) ? fullVerLabel : ("Version " + currentLoadedVersion);
+      document.getElementById("resVersion").textContent = "Version " + currentLoadedVersion;
       document.getElementById("resScannedAt").textContent = data.scannedAt || "2027 Exam Session";
       btnViewKeyLabel.textContent = "View Version " + currentLoadedVersion + " Key & Solutions";
 
@@ -687,5 +686,6 @@
       }
     });
   </script>
+<script src="visitor-tracker.js?v=1" defer></script>
 </body>
 </html>
