@@ -1,60 +1,47 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Study Material · Pragathi P.U. College, Gurumatkal</title>
 <link rel="icon" type="image/png" href="favicon.png"><link rel="shortcut icon" type="image/png" href="favicon.png"><link rel="apple-touch-icon" href="favicon.png"><link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;600;700;900&family=Libre+Baskerville:wght@700&family=Noto+Sans+Kannada:wght@500;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="style.css"><style>
-#kcet-mcq-ppts{
+#kcet-mcq-pdfs{
   --kcet-navy:#0f2e5e;--kcet-navy-dark:#0a2146;--kcet-border:#dce3ec;--kcet-text:#1e293b;--kcet-muted:#526075;--kcet-tint:#f1f5fb;
   margin-top:24px;background:#ffffff;border:1px solid var(--kcet-border);border-radius:10px;padding:26px 28px;
   box-shadow:0 2px 10px rgba(15,46,94,0.06);
 }
-#kcet-mcq-ppts .kcet-ppt-title{font-family:"Times New Roman",Georgia,serif;font-size:1.55rem;font-weight:700;color:var(--kcet-navy);margin:0 0 6px;}
-#kcet-mcq-ppts .kcet-ppt-subtitle{font-size:0.95rem;color:var(--kcet-muted);margin:0 0 20px;}
-#kcet-mcq-ppts .selector-bar{
+#kcet-mcq-pdfs .kcet-title{font-family:"Times New Roman",Georgia,serif;font-size:1.55rem;font-weight:700;color:var(--kcet-navy);margin:0 0 6px;}
+#kcet-mcq-pdfs .kcet-subtitle{font-size:0.95rem;color:var(--kcet-muted);margin:0 0 20px;}
+#kcet-mcq-pdfs .selector-bar{
   background:var(--kcet-navy);color:#ffffff;padding:12px 18px;border-radius:6px 6px 0 0;font-size:0.92rem;font-weight:600;
   display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;
 }
-#kcet-mcq-ppts .selector-bar .badge{background:rgba(217,155,0,0.22);color:#ffd970;padding:3px 10px;border-radius:999px;font-size:0.8rem;font-weight:600;}
-#kcet-mcq-ppts .selector-body{border:1px solid var(--kcet-border);border-top:none;border-radius:0 0 6px 6px;padding:22px 20px;background:#ffffff;}
-#kcet-mcq-ppts .controls-row{display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap;}
-#kcet-mcq-ppts .select-group{flex:1 1 320px;}
-#kcet-mcq-ppts .field-label{display:block;font-weight:600;color:var(--kcet-navy);font-size:0.94rem;margin-bottom:8px;}
-#kcet-mcq-ppts .select-wrap{position:relative;width:100%;}
-#kcet-mcq-ppts .chapter-select{
+#kcet-mcq-pdfs .selector-bar .badge{background:rgba(217,155,0,0.22);color:#ffd970;padding:3px 10px;border-radius:999px;font-size:0.8rem;font-weight:600;}
+#kcet-mcq-pdfs .selector-body{border:1px solid var(--kcet-border);border-top:none;border-radius:0 0 6px 6px;padding:22px 20px;background:#ffffff;}
+#kcet-mcq-pdfs .controls-row{display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap;}
+#kcet-mcq-pdfs .select-group{flex:1 1 320px;}
+#kcet-mcq-pdfs .field-label{display:block;font-weight:600;color:var(--kcet-navy);font-size:0.94rem;margin-bottom:8px;}
+#kcet-mcq-pdfs .select-wrap{position:relative;width:100%;}
+#kcet-mcq-pdfs .chapter-select{
   width:100%;padding:13px 42px 13px 15px;font-size:1rem;font-family:"Times New Roman",Georgia,serif;color:var(--kcet-text);
   background-color:var(--kcet-tint);border:1.5px solid #b8c7dc;border-radius:6px;cursor:pointer;appearance:none;-webkit-appearance:none;
   transition:border-color 0.2s,box-shadow 0.2s;
 }
-#kcet-mcq-ppts .chapter-select:focus{outline:none;border-color:var(--kcet-navy);box-shadow:0 0 0 3px rgba(15,46,94,0.14);background-color:#ffffff;}
-#kcet-mcq-ppts .select-arrow{position:absolute;right:15px;top:50%;transform:translateY(-50%);pointer-events:none;color:var(--kcet-navy);font-size:0.85rem;}
-#kcet-mcq-ppts .btn-fullscreen{
-  display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:13px 20px;border-radius:6px;font-size:0.94rem;font-weight:600;
-  background-color:var(--kcet-navy);color:#ffffff;border:1.5px solid var(--kcet-navy);cursor:pointer;transition:background-color 0.2s,transform 0.12s;white-space:nowrap;
+#kcet-mcq-pdfs .chapter-select:focus{outline:none;border-color:var(--kcet-navy);box-shadow:0 0 0 3px rgba(15,46,94,0.14);background-color:#ffffff;}
+#kcet-mcq-pdfs .select-arrow{position:absolute;right:15px;top:50%;transform:translateY(-50%);pointer-events:none;color:var(--kcet-navy);font-size:0.85rem;}
+#kcet-mcq-pdfs .btn-download{
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:13px 22px;border-radius:6px;font-size:0.95rem;font-weight:600;
+  background-color:var(--kcet-navy);color:#ffffff;border:1.5px solid var(--kcet-navy);text-decoration:none;cursor:pointer;
+  transition:background-color 0.2s,transform 0.12s;white-space:nowrap;
 }
-#kcet-mcq-ppts .btn-fullscreen:hover{background-color:var(--kcet-navy-dark);transform:translateY(-1px);}
-#kcet-mcq-ppts .btn-fullscreen:disabled{opacity:0.5;cursor:not-allowed;transform:none;}
-#kcet-mcq-ppts .chapter-strip{
-  margin-top:18px;padding:14px 18px;background:var(--kcet-tint);border:1px solid var(--kcet-border);border-left:4px solid var(--kcet-navy);
+#kcet-mcq-pdfs .btn-download:hover{background-color:var(--kcet-navy-dark);transform:translateY(-1px);}
+#kcet-mcq-pdfs .btn-download.disabled{opacity:0.5;pointer-events:none;transform:none;}
+#kcet-mcq-pdfs .chapter-strip{
+  margin-top:16px;padding:13px 18px;background:var(--kcet-tint);border:1px solid var(--kcet-border);border-left:4px solid var(--kcet-navy);
   border-radius:6px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;
 }
-#kcet-mcq-ppts .chapter-name{font-family:"Times New Roman",Georgia,serif;font-size:1.15rem;font-weight:700;color:var(--kcet-navy);}
-#kcet-mcq-ppts .view-only-pill{font-size:0.8rem;font-weight:600;color:var(--kcet-navy);background:#e2ebf7;padding:4px 10px;border-radius:999px;}
-#kcet-mcq-ppts .viewer-shell{
-  position:relative;margin-top:14px;width:100%;aspect-ratio:16/9;min-height:360px;background:#0f2942;border:1px solid var(--kcet-border);
-  border-radius:8px;overflow:hidden;user-select:none;-webkit-user-select:none;
-}
-#kcet-mcq-ppts .viewer-iframe{width:100%;height:100%;border:none;display:block;}
-#kcet-mcq-ppts .popout-shield{position:absolute;top:0;right:0;width:64px;height:58px;background:transparent;z-index:5;cursor:default;}
-#kcet-mcq-ppts .viewer-placeholder{
-  position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;
-  padding:28px;color:#e2e8f0;background:linear-gradient(135deg,#0f2942 0%,#163857 100%);
-}
-#kcet-mcq-ppts .viewer-placeholder.active{display:flex;}
-#kcet-mcq-ppts .viewer-placeholder h3{font-family:"Times New Roman",Georgia,serif;font-size:1.35rem;color:#ffd970;margin:0 0 8px;}
-#kcet-mcq-ppts .viewer-placeholder p{font-size:0.94rem;max-width:480px;color:#cbd5e1;margin:0;}
-#kcet-mcq-ppts .card-footer-row{margin-top:20px;padding-top:14px;border-top:1px solid #e6ecf3;font-size:0.92rem;color:var(--kcet-muted);}
-#kcet-mcq-ppts .card-footer-row a{color:var(--kcet-navy);font-weight:600;text-decoration:underline;}
+#kcet-mcq-pdfs .chapter-name{font-family:"Times New Roman",Georgia,serif;font-size:1.1rem;font-weight:700;color:var(--kcet-navy);}
+#kcet-mcq-pdfs .size-pill{font-size:0.82rem;font-weight:600;color:var(--kcet-navy);background:#e2ebf7;padding:4px 10px;border-radius:999px;}
+#kcet-mcq-pdfs .card-footer-row{margin-top:20px;padding-top:14px;border-top:1px solid #e6ecf3;font-size:0.92rem;color:var(--kcet-muted);}
+#kcet-mcq-pdfs .card-footer-row a{color:var(--kcet-navy);font-weight:600;text-decoration:underline;}
 @media(max-width:600px){
-  #kcet-mcq-ppts{padding:20px 16px;}
-  #kcet-mcq-ppts .btn-fullscreen{width:100%;}
-  #kcet-mcq-ppts .viewer-shell{min-height:240px;}
+  #kcet-mcq-pdfs{padding:20px 16px;}
+  #kcet-mcq-pdfs .btn-download{width:100%;}
 }
 </style>
 </head>
@@ -64,12 +51,12 @@
 <tr><td>II PU Biology Study Material</td><td>Chapter-wise study material for the full syllabus</td><td>4.6 MB</td><td><a class="btn b3" href="study/ii-pu-biology-study-material.pdf" download>Download</a></td></tr>
 <tr><td>II PUC Biology QB Solutions</td><td>Question bank with solutions</td><td>4.8 MB</td><td><a class="btn b3" href="study/ii-puc-biology-qb-solutions.pdf" download>Download</a></td></tr></table></div>
 <p>Questions on this material? Contact Mr. Lakshman Dodla, Lecturer in Biology: <a href="tel:+919739883441">+91 97398 83441</a></p></div>
-<div class="card kcet-ppt-card" id="kcet-mcq-ppts">
-  <h3 class="kcet-ppt-title">II PUC KCET MCQ PPT's</h3>
-  <p class="kcet-ppt-subtitle">Select a chapter below to view the KCET 2026–27 multiple choice question presentation directly on this page.</p>
+<div class="card" id="kcet-mcq-pdfs">
+  <h3 class="kcet-title">II PUC KCET MCQ PDF's</h3>
+  <p class="kcet-subtitle">Select a chapter below to download the KCET 2026–27 multiple choice question bank PDF.</p>
 
   <div class="selector-bar">
-    <span>Select Chapter Presentation</span>
+    <span>Select Chapter PDF</span>
     <span class="badge" id="chapterCountBadge">12 Chapters</span>
   </div>
 
@@ -78,27 +65,18 @@
       <div class="select-group">
         <label for="kcetChapterSelect" class="field-label">Choose a Chapter:</label>
         <div class="select-wrap">
-          <select id="kcetChapterSelect" class="chapter-select" aria-label="Select II PUC Biology KCET MCQ PPT chapter">
+          <select id="kcetChapterSelect" class="chapter-select" aria-label="Select II PUC Biology KCET MCQ PDF chapter">
             <option value="">-- Select a Chapter --</option>
           </select>
           <span class="select-arrow" aria-hidden="true">&#9662;</span>
         </div>
       </div>
-      <button type="button" class="btn-fullscreen" id="btnFullscreen" disabled>Fullscreen View</button>
+      <a id="btnKcetDownload" class="btn-download disabled" href="#" target="_blank" rel="noopener">Download PDF</a>
     </div>
 
     <div class="chapter-strip">
-      <div class="chapter-name" id="selectedChapterName">Select a chapter above to view slides</div>
-      <span class="view-only-pill">View Only</span>
-    </div>
-
-    <div class="viewer-shell" id="viewerShell">
-      <iframe id="pptPreviewFrame" class="viewer-iframe" title="II PUC KCET MCQ PPT Viewer" allow="autoplay" allowfullscreen></iframe>
-      <div class="popout-shield" title="View Only"></div>
-      <div class="viewer-placeholder active" id="viewerPlaceholder">
-        <h3 id="placeholderTitle">Select a Chapter</h3>
-        <p id="placeholderText">Choose any chapter from the dropdown above to open the slide presentation in view-only mode.</p>
-      </div>
+      <div class="chapter-name" id="selectedChapterName">Select a chapter above to download</div>
+      <span class="size-pill" id="selectedChapterSize">PDF</span>
     </div>
 
     <div class="card-footer-row">
@@ -111,91 +89,55 @@
 <script>
 (function () {
   const kcetChapters = [
-    { chapter: "Chapter 1",  title: "Sexual Reproduction in Flowering Plants",     id: "1EBrEPi-0odPZl8mEyQBvgPGp_uN1IRFh" },
-    { chapter: "Chapter 2",  title: "Human Reproduction",                          id: "1B4DWyUJf4smSZubbiHgVfl9aGp_s0sAM" },
-    { chapter: "Chapter 3",  title: "Reproductive Health",                         id: "1R_78_1jGYvoJf39TEl3AEFNCSHBnAtaa" },
-    { chapter: "Chapter 4",  title: "Principles of Inheritance and Variations",    id: "1Scoy7jyVtsukn2FjDNXLcfe5jAH4LGOh" },
-    { chapter: "Chapter 6",  title: "Evolution",                                   id: "1PuO9K45-GbTEeVII1uy8ws6_asbEsyyT" },
-    { chapter: "Chapter 7",  title: "Human Health and Diseases",                   id: "1-B4M2jFu_zYYLqurlwdnX9_3srU5RP5R" },
-    { chapter: "Chapter 8",  title: "Microbes in Human Welfare",                   id: "1AlTDuLSerW2SdwuYRIFVqGOjy4NmKFXm" },
-    { chapter: "Chapter 9",  title: "Biotechnology: Principles and Processes",     id: "1Lny2pmL3oXwhP1yiUJqohHKaWfZITKJk" },
-    { chapter: "Chapter 10", title: "Biotechnology and Its Applications",          id: "1PnzpZ8a6A440HMwAr3phIMz_Stwexe_E" },
-    { chapter: "Chapter 11", title: "Organisms and Populations",                   id: "16fD1iYkkH01ghVebffbiqR1Lf4-zMWDj" },
-    { chapter: "Chapter 12", title: "Ecosystem",                                   id: "1ZSBVI51aJ8x3Ad9TamC_Ns8VsE0cgPN7" },
-    { chapter: "Chapter 13", title: "Biodiversity and Conservation",               id: "1cEsXK4LVtULt8MsAFgDoKYj0MkWj9v3F" }
+    { chapter: "Chapter 1",  title: "Sexual Reproduction in Flowering Plants",  size: "1.7 MB", id: "1Msr80Ar79gbmLYLj0h_C7AG9epG2D0LT" },
+    { chapter: "Chapter 2",  title: "Human Reproduction",                       size: "2.2 MB", id: "1U3QbHztTYQ6Mrav465Yz06AsegzQiGDd" },
+    { chapter: "Chapter 3",  title: "Reproductive Health",                      size: "1.6 MB", id: "14kyb0yI2rR8Pzp57UUR3fdc2kJPYiUqA" },
+    { chapter: "Chapter 4",  title: "Principles of Inheritance and Variations", size: "1.6 MB", id: "1B__RhnjB_AHAjbAIQRQ21EkCj-N-nBXY" },
+    { chapter: "Chapter 6",  title: "Evolution",                                size: "1.6 MB", id: "12WahYvr6F0L4fIErZ15l_pmWnmSufuhp" },
+    { chapter: "Chapter 7",  title: "Human Health and Diseases",                size: "1.4 MB", id: "18Jn_XMIH-YFpub7dGl7jM5GJsDm42czD" },
+    { chapter: "Chapter 8",  title: "Microbes in Human Welfare",                size: "1.6 MB", id: "1EiLK_tW9eTPOaMz7faGFlkNC03P7hOIr" },
+    { chapter: "Chapter 9",  title: "Biotechnology: Principles and Processes",  size: "1.4 MB", id: "1Dlrd4o_eEV6Gr3cQlQfBK6uwzBq7th3v" },
+    { chapter: "Chapter 10", title: "Biotechnology and Its Applications",       size: "1.3 MB", id: "112qnJyw_ZNaGmv8qNr_y4UsHU2vPGtaY" },
+    { chapter: "Chapter 11", title: "Organisms and Populations",                size: "1.4 MB", id: "1RKPr2Hv6Ff5rethBUTBhuba5lqGn8lSA" },
+    { chapter: "Chapter 12", title: "Ecosystem",                                size: "1.3 MB", id: "1pCOSxUm1CxmQzMprY6ZPyHWg8zMkKkLT" },
+    { chapter: "Chapter 13", title: "Biodiversity and Conservation",            size: "1.4 MB", id: "1KAX6v7jCF76g9tIUMq7y4XPdI56LYu4K" }
   ];
-
-  function cleanDisplayText(str) {
-    return String(str).replace(/_/g, " ").replace(/\s+/g, " ").trim();
-  }
 
   const selectEl = document.getElementById("kcetChapterSelect");
   const nameEl = document.getElementById("selectedChapterName");
-  const frameEl = document.getElementById("pptPreviewFrame");
-  const placeholderEl = document.getElementById("viewerPlaceholder");
-  const placeholderTitle = document.getElementById("placeholderTitle");
-  const placeholderText = document.getElementById("placeholderText");
+  const sizeEl = document.getElementById("selectedChapterSize");
   const badgeEl = document.getElementById("chapterCountBadge");
-  const fullscreenBtn = document.getElementById("btnFullscreen");
-  const viewerShell = document.getElementById("viewerShell");
+  const downloadBtn = document.getElementById("btnKcetDownload");
 
   badgeEl.textContent = kcetChapters.length + " Chapters";
 
   kcetChapters.forEach(function (item, idx) {
     const opt = document.createElement("option");
     opt.value = String(idx);
-    opt.textContent = cleanDisplayText(item.chapter + " – " + item.title);
+    opt.textContent = item.chapter + " – " + item.title;
     selectEl.appendChild(opt);
   });
 
-  function updateViewer() {
+  function updateDownload() {
     const val = selectEl.value;
     if (val === "") {
-      nameEl.textContent = "Select a chapter above to view slides";
-      frameEl.removeAttribute("src");
-      placeholderTitle.textContent = "Select a Chapter";
-      placeholderText.textContent = "Choose any chapter from the dropdown above to open the slide presentation in view-only mode.";
-      placeholderEl.classList.add("active");
-      fullscreenBtn.disabled = true;
+      nameEl.textContent = "Select a chapter above to download";
+      sizeEl.textContent = "PDF";
+      downloadBtn.href = "#";
+      downloadBtn.classList.add("disabled");
       return;
     }
-
     const item = kcetChapters[Number(val)];
     if (!item) return;
-
-    const label = cleanDisplayText(item.chapter + ": " + item.title);
-    nameEl.textContent = label;
-
-    if (!item.id) {
-      frameEl.removeAttribute("src");
-      placeholderTitle.textContent = label;
-      placeholderText.textContent = "This chapter presentation will be available soon.";
-      placeholderEl.classList.add("active");
-      fullscreenBtn.disabled = true;
-      return;
-    }
-
-    frameEl.src = "https://drive.google.com/file/d/" + item.id + "/preview";
-    placeholderEl.classList.remove("active");
-    fullscreenBtn.disabled = false;
+    nameEl.textContent = item.chapter + ": " + item.title;
+    sizeEl.textContent = "PDF · " + item.size;
+    downloadBtn.href = "https://drive.google.com/uc?export=download&id=" + item.id;
+    downloadBtn.classList.remove("disabled");
   }
 
-  selectEl.addEventListener("change", updateViewer);
-
-  viewerShell.addEventListener("contextmenu", function (e) {
-    e.preventDefault();
-  });
-
-  fullscreenBtn.addEventListener("click", function () {
-    if (viewerShell.requestFullscreen) {
-      viewerShell.requestFullscreen();
-    } else if (viewerShell.webkitRequestFullscreen) {
-      viewerShell.webkitRequestFullscreen();
-    }
-  });
-
+  selectEl.addEventListener("change", updateDownload);
   selectEl.value = "0";
-  updateViewer();
+  updateDownload();
 })();
 </script>
 </body></html>
