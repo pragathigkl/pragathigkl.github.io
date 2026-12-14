@@ -242,6 +242,7 @@
       </div>
       <div class="row">
         <span id="apiBadge" class="badge b-rev" style="display:none !important;">Checking…</span>
+        <button type="button" class="btn btn-sm" id="btnHeaderUnlock" style="background:#fef3c7;color:#92400e;border-color:#f59e0b;">🔒 Unlock Evaluator</button>
         <span id="mdbBadge" class="badge b-wait">Master DB: Loading…</span>
         <a class="btn btn-sm" style="background:rgba(255,255,255,0.14);color:#fff;border-color:rgba(255,255,255,0.35);" href="script-result.html" target="_blank" rel="noopener">📄 Student Script Portal</a>
       </div>
@@ -545,6 +546,30 @@
     </div>
   </div>
 
+
+  <!-- CLEAN ADMIN PASSKEY UNLOCK MODAL -->
+  <div class="modal-bg" id="quickUnlockModal">
+    <div class="modal small-modal" style="width:min(420px,95vw);">
+      <div class="modal-hdr">
+        <strong style="font-size:15px;">🔐 Unlock AI Script Evaluator</strong>
+        <button type="button" class="btn btn-sm" id="btnCloseQuickUnlock">✕ Close</button>
+      </div>
+      <div style="padding:16px;display:flex;flex-direction:column;gap:10px;">
+        <div>
+          <label class="flbl">Enter Admin Vault Passphrase *</label>
+          <input type="password" id="quPassInp" placeholder="Enter passphrase" />
+        </div>
+        <label style="display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:bold;cursor:pointer;color:#334155;">
+          <input type="checkbox" id="quRememberChk" checked /> Remember on this PC
+        </label>
+        <div id="quStatus" style="font-size:13px;font-weight:bold;"></div>
+        <div class="row" style="justify-content:flex-end;margin-top:4px;">
+          <button type="button" class="btn btn-green" id="btnQuSubmit">🔓 Unlock Now</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- =================================================================
        MODAL 2: INSPECT, AUTHENTIC RED-PEN PREVIEW & MANUAL OVERRIDE
        ================================================================= -->
@@ -738,7 +763,25 @@
       return "";
     }
 
+    function syncHeaderUnlockBtn() {
+      const btn = document.getElementById("btnHeaderUnlock");
+      if (!btn) return;
+      const hasPass = Boolean((document.getElementById("vaultPassInp").value || "").trim());
+      if (vaultUnlocked || hasPass) {
+        btn.style.background = "#dcfce7";
+        btn.style.color = "#166534";
+        btn.style.borderColor = "#86efac";
+        btn.textContent = "🔓 Evaluator Unlocked";
+      } else {
+        btn.style.background = "#fef3c7";
+        btn.style.color = "#92400e";
+        btn.style.borderColor = "#f59e0b";
+        btn.textContent = "🔒 Unlock Evaluator";
+      }
+    }
+
     function updateApiUi() {
+      syncHeaderUnlockBtn();
       const mode = document.getElementById("apiModeSel").value;
       document.getElementById("appsScriptBar").style.display = mode === "APPS_SCRIPT" ? "flex" : "none";
       document.getElementById("directKeyBar").style.display = mode === "DIRECT" ? "flex" : "none";
@@ -792,8 +835,11 @@
       const savedMode = localStorage.getItem(API_MODE_LS) || (loadSavedBrowserKey() ? "DIRECT" : "APPS_SCRIPT");
       document.getElementById("cloudUrlInp").value = savedUrl;
       document.getElementById("apiModeSel").value = savedMode;
-      const sessPass = sessionStorage.getItem("pragathi_vault_pass") || "";
-      if (sessPass) document.getElementById("vaultPassInp").value = sessPass;
+      const sessPass = sessionStorage.getItem("pragathi_vault_pass") || localStorage.getItem("pragathi_vault_pass_saved") || "";
+      if (sessPass) {
+        document.getElementById("vaultPassInp").value = sessPass;
+        vaultUnlocked = true;
+      }
     } catch (e) {}
     document.getElementById("geminiKeyInp").value = loadSavedBrowserKey();
 
@@ -1510,6 +1556,10 @@ Return ONLY valid JSON:
       if (batchRunning) return;
       const pending = SCRIPTS.filter(s => s.status === "PENDING" || s.status === "ERROR");
       if (!pending.length) return alert("No pending scripts to evaluate. Upload Student Script PDFs first.");
+      if (document.getElementById("apiModeSel").value === "APPS_SCRIPT" && !document.getElementById("vaultPassInp").value.trim()) {
+        openQuickUnlockModal("Please unlock the evaluator before grading scripts.");
+        return;
+      }
 
       batchRunning = true; stopRequested = false;
       document.getElementById("btnStartEval").disabled = true;
@@ -2365,6 +2415,65 @@ Return ONLY valid JSON:
       });
     });
 
+
+
+    // =========================================================================
+    // CLEAN HEADER UNLOCK MODAL & AUTO-PROMPT ON EVALUATE
+    // =========================================================================
+    function openQuickUnlockModal(msg) {
+      document.getElementById("quPassInp").value = document.getElementById("vaultPassInp").value || "";
+      const st = document.getElementById("quStatus");
+      st.style.color = "#1d4ed8";
+      st.textContent = msg || "";
+      document.getElementById("quickUnlockModal").classList.add("open");
+      setTimeout(() => document.getElementById("quPassInp").focus(), 50);
+    }
+
+    document.getElementById("btnHeaderUnlock").onclick = () => openQuickUnlockModal("");
+    document.getElementById("btnCloseQuickUnlock").onclick = () => document.getElementById("quickUnlockModal").classList.remove("open");
+
+    async function performQuickUnlock() {
+      const url = (document.getElementById("cloudUrlInp").value || DEFAULT_SCRIPT_API).trim();
+      const pass = document.getElementById("quPassInp").value.trim();
+      const st = document.getElementById("quStatus");
+      if (!pass) { st.style.color = "#c8102e"; st.textContent = "⚠️ Please enter the Admin Vault Passphrase."; return; }
+      const btn = document.getElementById("btnQuSubmit");
+      btn.disabled = true; btn.textContent = "⏳ Verifying…";
+      st.style.color = "#1d4ed8"; st.textContent = "Verifying passphrase…";
+      try {
+        const resp = await fetch(url, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ action: "verifyVault", passphrase: pass })
+        });
+        const j = await resp.json();
+        if (!j || j.status !== "success") throw new Error((j && j.message) || "Invalid passphrase");
+        document.getElementById("vaultPassInp").value = pass;
+        vaultConfigured = true; vaultUnlocked = true; vaultKeyHint = j.keyHint || "";
+        try {
+          sessionStorage.setItem("pragathi_vault_pass", pass);
+          if (document.getElementById("quRememberChk").checked) {
+            localStorage.setItem("pragathi_vault_pass_saved", pass);
+          } else {
+            localStorage.removeItem("pragathi_vault_pass_saved");
+          }
+        } catch (e) {}
+        st.style.color = "#15803d"; st.textContent = "✅ Unlocked! Ready to evaluate.";
+        updateApiUi();
+        setTimeout(() => document.getElementById("quickUnlockModal").classList.remove("open"), 500);
+      } catch (err) {
+        vaultUnlocked = false;
+        st.style.color = "#c8102e"; st.textContent = "❌ " + err.message;
+        updateApiUi();
+      } finally {
+        btn.disabled = false; btn.textContent = "🔓 Unlock Now";
+      }
+    }
+
+    document.getElementById("btnQuSubmit").onclick = performQuickUnlock;
+    document.getElementById("quPassInp").addEventListener("keydown", e => {
+      if (e.key === "Enter") performQuickUnlock();
+    });
 
     // Boot
     applyPreset("PUC_BIO_70");
