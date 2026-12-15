@@ -502,7 +502,7 @@
     function getSectionName(qNum) {
       if (qNum <= 10) return "Physics";
       if (qNum <= 20) return "Chemistry";
-      if (qNum <= 35) return "Mathematics";
+      if (qNum <= 40) return "Mathematics";
       if (qNum <= 50) return "Biology";
       return "Mental Ability";
     }
@@ -534,11 +534,58 @@
       document.getElementById("rcFather").textContent = (data.fatherName && String(data.fatherName).trim()) ? data.fatherName : "—";
       document.getElementById("rcSchool").textContent = (data.schoolName && String(data.schoolName).trim()) ? data.schoolName : "—";
 
-      const total = Number(data.totalMarks || 0);
-      const pct = Number(data.percentage || ((total / 60) * 100)).toFixed(2);
-      const correct = Number(data.correctCount != null ? data.correctCount : total);
-      const wrong = Number(data.wrongCount || 0);
-      const blank = Number(data.unattemptedCount != null ? data.unattemptedCount : Math.max(0, 60 - correct - wrong));
+      let phy = Math.round(Number(data.physics || 0));
+      let chem = Math.round(Number(data.chemistry || 0));
+      let math = Math.round(Number(data.mathematics || 0));
+      let bio = Math.round(Number(data.biology || 0));
+      let ma = Math.round(Number(data.mentalAbility || 0));
+      let correct = 0, wrong = 0, blank = 0, total = 0;
+
+      // Recalculate exact whole-number marks directly from answers60 & Master Key (no negative marking)
+      if (CURRENT_ANSWERS.length === 60) {
+        const keyArr = PGTSE_DATA.keys[CURRENT_SET_KEY] || PGTSE_DATA.keys["V1-A"];
+        phy = 0; chem = 0; math = 0; bio = 0; ma = 0;
+        for (let i = 0; i < 60; i++) {
+          const a = (CURRENT_ANSWERS[i] || "-").toUpperCase();
+          const exp = (keyArr[i] || "").toUpperCase();
+          if (a === "A" || a === "B" || a === "C" || a === "D") {
+            if (a === exp) {
+              correct++;
+              if (i < 10) phy++;
+              else if (i < 20) chem++;
+              else if (i < 40) math++;
+              else if (i < 50) bio++;
+              else ma++;
+            } else {
+              wrong++;
+            }
+          } else if (a === "M") {
+            wrong++;
+          } else {
+            blank++;
+          }
+        }
+        total = correct;
+      } else {
+        const subSum = phy + chem + math + bio + ma;
+        const rawTotal = Number(data.totalMarks || 0);
+        const rawPct = Number(data.percentage || 0);
+        if (subSum > 0) {
+          total = subSum;
+        } else if (Number.isInteger(rawTotal)) {
+          total = rawTotal;
+        } else if (rawPct > 0) {
+          total = Math.round((rawPct / 100) * 60);
+        } else {
+          total = Math.round(rawTotal);
+        }
+        correct = total;
+        wrong = Math.max(0, Math.round(Number(data.wrongCount || 0)));
+        blank = Math.max(0, 60 - correct - wrong);
+      }
+
+      const pct = ((total / 60) * 100).toFixed(2);
+      CURRENT_DATA.totalMarks = total;
 
       document.getElementById("rcTotal").textContent = `${total} / 60`;
       document.getElementById("rcPct").textContent = `${pct}%`;
@@ -546,11 +593,11 @@
       document.getElementById("rcWrong").textContent = `${wrong} / ${blank}`;
 
       const subjects = [
-        { name: "Physics", range: "Q. 1 – 10", max: 10, score: Number(data.physics || 0) },
-        { name: "Chemistry", range: "Q. 11 – 20", max: 10, score: Number(data.chemistry || 0) },
-        { name: "Mathematics", range: "Q. 21 – 35", max: 15, score: Number(data.mathematics || 0) },
-        { name: "Biology", range: "Q. 36 – 50", max: 15, score: Number(data.biology || 0) },
-        { name: "Mental Ability", range: "Q. 51 – 60", max: 10, score: Number(data.mentalAbility || 0) }
+        { name: "Physics", range: "Q. 1 – 10", max: 10, score: phy },
+        { name: "Chemistry", range: "Q. 11 – 20", max: 10, score: chem },
+        { name: "Mathematics", range: "Q. 21 – 40", max: 20, score: math },
+        { name: "Biology", range: "Q. 41 – 50", max: 10, score: bio },
+        { name: "Mental Ability", range: "Q. 51 – 60", max: 10, score: ma }
       ];
       document.getElementById("subjectTableBody").innerHTML = subjects.map(s => `
         <tr>
