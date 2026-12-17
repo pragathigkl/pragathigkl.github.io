@@ -443,6 +443,7 @@
               <button type="button" class="btn btn-maroon btn-sm" id="btnZipPdfs">📦 Download PDFs (ZIP)</button>
               <button type="button" class="btn btn-primary btn-sm" id="btnPrintResult">🖨️ Print Topper Sheet</button>
               <button type="button" class="btn btn-sm" id="btnExportXlsx">📊 Excel</button>
+              <button type="button" class="btn btn-sm" id="btnLoadCloud" style="background:#e0f2fe;color:#0369a1;border-color:#7dd3fc;" title="Pull all published students for this exam from Google Sheet">☁️ Load from Cloud Sheet</button>
               <button type="button" class="btn btn-blue btn-sm" id="btnPublishCloud">🚀 Publish Result Sheet &amp; View Buttons</button>
             </div>
           </div>
@@ -1821,7 +1822,7 @@ Return ONLY valid JSON:
 
     function renderTable() {
       if (typeof scheduleLocalExamSave === "function" && ACTIVE_EXAM_ID) scheduleLocalExamSave();
-      const doneList = SCRIPTS.filter(s => s.status === "DONE");
+      const doneList = SCRIPTS.filter(s => s.status === "DONE" && ((s.pages && s.pages.length > 0) || s.pdfDirty));
       document.getElementById("tabScriptCnt").textContent = SCRIPTS.length;
       document.getElementById("kpiTotal").textContent = SCRIPTS.length;
       document.getElementById("kpiDone").textContent = doneList.length;
@@ -1867,7 +1868,7 @@ Return ONLY valid JSON:
           </td>
           <td>
             <div style="font-size:12.5px;">${esc(s.fileName)}</div>
-            <small style="color:#475569;">${s.pages.length ? s.pages.length + " pages" : "Ready"}${s.pdfViewUrl ? ` · <a href="${esc(s.pdfViewUrl)}" target="_blank" rel="noopener">Drive PDF ↗</a>` : ""}</small>
+            <small style="color:#475569;">${s.pages.length ? s.pages.length + " pages" : (s.cloudSynced ? "Cloud Sheet" : "Ready")}${s.pdfViewUrl ? ` · <a href="${esc(s.pdfViewUrl)}" target="_blank" rel="noopener">Drive PDF ↗</a>` : ""}</small>
           </td>
           <td class="c" style="font-size:12.5px;">${secTxt}</td>
           <td class="c" style="font-weight:bold;color:var(--redpen);font-size:15.5px;">${s.status === "DONE" ? `${fmtFrac(s.totalMarks)} / ${s.maxMarks}` : "—"}</td>
@@ -1905,6 +1906,12 @@ Return ONLY valid JSON:
       if (pdfBtn) {
         const sc = SCRIPTS.find(x => x.id === pdfBtn.dataset.pdf);
         if (!sc) return;
+        if (!sc.pages || !sc.pages.length) {
+          const url = sc.pdfDownloadUrl || sc.pdfViewUrl;
+          if (url) { window.open(url, "_blank", "noopener"); setStatus(`Opened cloud PDF for ${sc.studentName || sc.satsNumber}.`); }
+          else alert("No Drive PDF link found for this cloud-synced student.");
+          return;
+        }
         setStatus(`Generating red-pen evaluated PDF for ${sc.studentName}…`);
         downloadBlob(await buildEvaluatedPdfBlob(sc), safePdfFileName(sc));
         setStatus(`Downloaded ${safePdfFileName(sc)}.`);
@@ -1914,6 +1921,10 @@ Return ONLY valid JSON:
       if (evOne) {
         const sc = SCRIPTS.find(x => x.id === evOne.dataset.evalone);
         if (!sc) return;
+        if (!sc.pages || !sc.pages.length) {
+          alert("This student was loaded from the Cloud Sheet without local raw PDF pages. Upload their raw PDF if you want to re-evaluate locally.");
+          return;
+        }
         setStatus(`Evaluating ${sc.fileName} with AI Evaluator API…`);
         try {
           await evaluateSingleScript(sc);
@@ -1928,6 +1939,11 @@ Return ONLY valid JSON:
     function openInspect(id) {
       const sc = SCRIPTS.find(x => x.id === id);
       if (!sc) return;
+      if (!sc.pages || !sc.pages.length) {
+        if (sc.pdfViewUrl) window.open(sc.pdfViewUrl, "_blank", "noopener");
+        else alert("This student was loaded from the Cloud Sheet (no local page images to inspect).");
+        return;
+      }
       activeInspectId = id; activePageIdx = 0;
       document.getElementById("insTitle").textContent = `Inspect & Override — ${sc.studentName || sc.fileName}`;
       document.getElementById("insSats").value = sc.satsNumber || "";
@@ -2035,8 +2051,9 @@ Return ONLY valid JSON:
     }
 
     document.getElementById("btnZipPdfs").onclick = async () => {
-      const doneList = SCRIPTS.filter(s => s.status === "DONE");
-      if (!doneList.length) return alert("Evaluate at least one student script first.");
+      const doneList = SCRIPTS.filter(s => s.status === "DONE" && s.pages && s.pages.length > 0);
+      const cloudOnlyCnt = SCRIPTS.filter(s => s.status === "DONE" && (!s.pages || !s.pages.length)).length;
+      if (!doneList.length) return alert(cloudOnlyCnt ? "All graded scripts here are cloud-synced. Open their Drive PDFs via the View / PDF buttons." : "Evaluate at least one student script first.");
       const btn = document.getElementById("btnZipPdfs"); btn.disabled = true;
       const zip = new window.JSZip();
       const examSlug = (document.getElementById("examNameInp").value.trim() || "Evaluated_Scripts").replace(/[^A-Za-z0-9]+/g, "_");
@@ -2048,7 +2065,7 @@ Return ONLY valid JSON:
         zip.file(safePdfFileName(sc), await buildEvaluatedPdfBlob(sc));
       }
       downloadBlob(await zip.generateAsync({ type: "blob", compression: "DEFLATE" }), `${examSlug}_Evaluated_PDFs.zip`);
-      setStatus(`Downloaded ${examSlug}_Evaluated_PDFs.zip (${doneList.length} student PDFs).`);
+      setStatus(`Downloaded ${examSlug}_Evaluated_PDFs.zip (${doneList.length} local PDFs${cloudOnlyCnt ? `; ${cloudOnlyCnt} cloud-synced script(s) already on Drive` : ""}).`);
       btn.disabled = false;
     };
 
@@ -2114,6 +2131,114 @@ Return ONLY valid JSON:
       window.XLSX.utils.book_append_sheet(wb, ws2, "Question Breakdown");
       const slug = (document.getElementById("examNameInp").value.trim() || "Evaluated_Results").replace(/[^A-Za-z0-9]+/g, "_");
       window.XLSX.writeFile(wb, `${slug}_Result_Sheet.xlsx`);
+    };
+
+    document.getElementById("btnLoadCloud").onclick = async () => {
+      const cloudUrl = (document.getElementById("cloudUrlInp").value || DEFAULT_SCRIPT_API).trim();
+      if (!cloudUrl) return alert("Apps Script /exec URL is required.");
+      const examName = document.getElementById("examNameInp").value.trim();
+      if (!examName) return alert("Enter an Exam Name on Step 1 first (e.g. II PUC FA-2).");
+
+      const pass = (document.getElementById("vaultPassInp").value || "").trim();
+      const btn = document.getElementById("btnLoadCloud");
+      btn.disabled = true;
+      setStatus(`Loading published students for "${examName}" from Cloud Sheet…`);
+      try {
+        const res = await fetch(cloudUrl, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ action: "getExamResults", examName, passphrase: pass })
+        });
+        const j = await res.json();
+        if (!j || j.status !== "success") throw new Error((j && j.message) || "Failed to load from Cloud Sheet.");
+
+        const rows = Array.isArray(j.results) ? j.results : [];
+        if (!rows.length) {
+          setStatus(`No published rows found in Cloud Sheet for "${examName}".`, true);
+          btn.disabled = false;
+          return;
+        }
+
+        const existingBySats = new Map();
+        SCRIPTS.forEach(s => {
+          const k = formatSats9(s.satsNumber);
+          if (k) existingBySats.set(k, s);
+        });
+
+        let added = 0, updated = 0;
+        const defaultMax = parseFloat(document.getElementById("maxMarksInp").value) || 35;
+
+        rows.forEach((r, idx) => {
+          const sats = formatSats9(r.satsNumber || "");
+          if (!sats) return;
+          let secArr = [];
+          if (Array.isArray(r.sectionSummary)) secArr = r.sectionSummary;
+          else if (typeof r.sectionSummary === "string" && r.sectionSummary.trim()) {
+            try { secArr = JSON.parse(r.sectionSummary); } catch (e) { secArr = []; }
+          }
+          secArr = (Array.isArray(secArr) ? secArr : []).map(x => ({
+            name: String(x.name || ""),
+            obtained: parseFloat(x.obtained) || 0,
+            maxMarks: parseFloat(x.maxMarks) || 0,
+            counted: parseInt(x.counted, 10) || 0,
+            extras: parseInt(x.extras, 10) || 0
+          }));
+
+          const hit = existingBySats.get(sats);
+          if (hit) {
+            if (!hit.pdfFileId && r.pdfFileId) hit.pdfFileId = r.pdfFileId;
+            if (!hit.pdfViewUrl && r.pdfViewUrl) hit.pdfViewUrl = r.pdfViewUrl;
+            if (!hit.pdfDownloadUrl && r.pdfDownloadUrl) hit.pdfDownloadUrl = r.pdfDownloadUrl;
+            if (hit.pdfFileId || hit.pdfViewUrl) hit.driveSaved = true;
+            if (!hit.mobile && r.mobile) hit.mobile = r.mobile;
+            updated++;
+          } else {
+            const total = parseFloat(r.totalMarks) || 0;
+            const maxM = parseFloat(r.maxMarks) || defaultMax;
+            const pct = r.percentage !== undefined && r.percentage !== "" ? parseFloat(r.percentage) : (maxM ? parseFloat(((total / maxM) * 100).toFixed(2)) : 0);
+            const cleanName = String(r.studentName || "").trim();
+            const fn = r.pdfFileName || `${sats}_${cleanName.replace(/[^A-Za-z0-9]+/g, "_").replace(/^_|_$/g, "") || "STUDENT"}.pdf`;
+            const sc = {
+              id: `cloud_${sats}_${Date.now()}_${idx}`,
+              fileName: fn,
+              pages: [],
+              satsNumber: sats,
+              studentName: cleanName,
+              fatherName: String(r.fatherName || "").trim(),
+              mobile: String(r.mobile || "").trim(),
+              questions: [],
+              sectionSummary: secArr,
+              totalMarks: total,
+              maxMarks: maxM,
+              percentage: pct,
+              overallRemark: String(r.overallRemark || "").trim(),
+              stampPosition: "RIGHT_MID",
+              status: "DONE",
+              errMsg: "",
+              pdfFileId: r.pdfFileId || "",
+              pdfViewUrl: r.pdfViewUrl || "",
+              pdfDownloadUrl: r.pdfDownloadUrl || "",
+              driveSaved: Boolean(r.pdfFileId || r.pdfViewUrl),
+              pdfDirty: false,
+              published: true,
+              cloudSynced: true,
+              selected: false
+            };
+            SCRIPTS.push(sc);
+            existingBySats.set(sats, sc);
+            added++;
+          }
+        });
+
+        document.getElementById("scriptsInfo").textContent = `(${SCRIPTS.length} script(s) loaded)`;
+        renderTable();
+        scheduleLocalExamSave();
+        setStatus(`☁️ Synced "${examName}" from Cloud Sheet: +${added} added, ${updated} linked (Total: ${SCRIPTS.length} students).`);
+      } catch (err) {
+        setStatus("❌ Cloud Load failed: " + (err.message || err), true);
+      } finally {
+        btn.disabled = false;
+      }
     };
 
     document.getElementById("btnPublishCloud").onclick = async () => {
