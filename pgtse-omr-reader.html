@@ -202,6 +202,51 @@
       }
       #printHost img { width: 210mm !important; height: 297mm !important; display: block !important; }
     }
+  
+    .ref-school-bar {
+      background: #f8fafc;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 7px;
+      padding: 8px 12px;
+      margin-bottom: 10px;
+    }
+    .ref-chip-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 7px;
+    }
+    .ref-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #e0f2fe;
+      color: #0c4a6e;
+      border: 1px solid #7dd3fc;
+      border-radius: 14px;
+      padding: 2px 9px;
+      font-size: 12.5px;
+      font-weight: bold;
+    }
+    .ref-chip button {
+      border: none;
+      background: transparent;
+      color: #be123c;
+      font-weight: bold;
+      cursor: pointer;
+      padding: 0 2px;
+      font-size: 13px;
+      line-height: 1;
+    }
+    tr.school-grp-row td {
+      background: #e8eef7 !important;
+      color: #0b2a5b !important;
+      font-weight: bold !important;
+      font-size: 14px !important;
+      border-top: 2px solid #0b2a5b !important;
+      padding: 7px 10px !important;
+    }
+
   </style>
 </head>
 <body>
@@ -253,6 +298,20 @@
         </div>
       </div>
 
+      <div class="ref-school-bar">
+        <div class="row" style="justify-content:space-between;gap:8px;flex-wrap:wrap;">
+          <div class="row" style="gap:6px;flex:1;min-width:260px;">
+            <strong style="color:var(--navy);font-size:13.5px;white-space:nowrap;">🏫 Reference Schools:</strong>
+            <input type="text" id="refSchoolInp" placeholder="Type official school name & click Add (auto-matches scanned OMRs by nearness)…" style="flex:1;min-width:220px;padding:5px 9px;font-size:13.5px;" />
+            <button type="button" class="btn btn-primary btn-sm" id="btnAddRefSchool">➕ Add School</button>
+          </div>
+          <div class="row" style="gap:6px;">
+            <button type="button" class="btn btn-sm" id="btnRematchSchools" title="Re-match all scanned/loaded students to nearest Reference School">🔄 Match All Schools</button>
+          </div>
+        </div>
+        <div id="refSchoolChips" class="ref-chip-wrap"></div>
+      </div>
+
       <div class="card">
         <div class="drop-zone" id="dropZone">
           <div style="font-size:17px;font-weight:bold;color:var(--navy);">📤 Upload Scanned PGTSE-2027 OMR Sheets (PNG / JPG / Multi-Page PDF)</div>
@@ -271,6 +330,7 @@
             <button class="btn btn-sm" id="btnReEvalAll">🔄 Re-Evaluate All</button>
           </div>
           <div class="row">
+            <button class="btn btn-blue" id="btnFetchCloud" title="Restore all saved PGTSE-2027 results from Google Sheet if browser data was cleared">☁️ Fetch from Cloud</button>
             <button class="btn btn-green" id="btnUploadAll">☁️ Upload Confirmed to Cloud</button>
             <button class="btn btn-primary" id="btnExportCsv">📥 Export Results CSV</button>
             <button class="btn btn-danger btn-sm" id="btnDeleteSelected">🗑️ Delete Selected</button>
@@ -283,8 +343,14 @@
       <div class="card">
         <div class="row" style="justify-content:space-between;margin-bottom:8px;">
           <input type="search" id="tblSearch" placeholder="🔍 Search SATS, Student Name (English / ಕನ್ನಡ), Father, Mobile, School, Version…" style="min-width:260px;flex:1;max-width:480px;" />
-          <div class="row">
+          <div class="row" style="gap:6px;flex-wrap:wrap;">
+            <select id="tblSchoolFilter" style="max-width:220px;font-weight:bold;">
+              <option value="">All Schools</option>
+            </select>
             <select id="tblVerFilter"></select>
+            <label style="display:inline-flex;align-items:center;gap:4px;font-size:13px;font-weight:bold;color:var(--navy);cursor:pointer;">
+              <input type="checkbox" id="chkGroupSchool" checked /> 🏫 School-Wise
+            </label>
             <button class="btn btn-sm" id="btnConfirmAllValid">✅ Confirm All Matched Sheets</button>
           </div>
         </div>
@@ -810,7 +876,7 @@
         if (res.fatherName) sheet.fatherName = res.fatherName;
         if (res.mobile) sheet.mobile = res.mobile;
         if (res.contactNo) sheet.contactNo = res.contactNo;
-        if (res.schoolName) sheet.schoolName = res.schoolName;
+        if (res.schoolName) sheet.schoolName = matchNearestRefSchool(res.schoolName);
         sheet.ocrState = "DONE";
         sheet.ocrMsg = `AI Read (${res.model})`;
         evaluateSatsVerification(sheet);
@@ -1753,22 +1819,271 @@
       }
     }
 
+
+    // =========================================================================
+    // REFERENCE SCHOOLS MANAGER + NEARNESS FUZZY MATCHER + CLOUD FETCH
+    // =========================================================================
+    const REF_SCHOOLS_LS = "pgtse_2027_ref_schools_v1";
+    let REF_SCHOOLS = [];
+
+    function loadRefSchools() {
+      try {
+        const arr = JSON.parse(localStorage.getItem(REF_SCHOOLS_LS) || "[]");
+        if (Array.isArray(arr)) REF_SCHOOLS = arr.filter(x => typeof x === "string" && x.trim());
+      } catch (e) { REF_SCHOOLS = []; }
+      renderRefSchoolChips();
+    }
+
+    function saveRefSchools() {
+      try { localStorage.setItem(REF_SCHOOLS_LS, JSON.stringify(REF_SCHOOLS)); } catch (e) {}
+      renderRefSchoolChips();
+    }
+
+    function renderRefSchoolChips() {
+      const box = document.getElementById("refSchoolChips");
+      if (!box) return;
+      if (!REF_SCHOOLS.length) {
+        box.innerHTML = `<span style="font-size:12px;color:#64748b;">No reference schools added yet. Add your participating schools above for automatic nearness matching.</span>`;
+        return;
+      }
+      box.innerHTML = REF_SCHOOLS.map((sc, i) => `
+        <span class="ref-chip">
+          ${esc(sc)}
+          <button type="button" data-delref="${i}" title="Remove reference school">×</button>
+        </span>
+      `).join("");
+    }
+
+    function normSchoolForMatch(s) {
+      let t = String(s || "").toUpperCase().replace(/[^A-Z0-9\u0C80-\u0CFF\s]/g, " ").replace(/\s+/g, " ").trim();
+      t = t.replace(/\bGHS\b/g, "GOVT HIGH SCHOOL")
+           .replace(/\bG\s*H\s*S\b/g, "GOVT HIGH SCHOOL")
+           .replace(/\bH\s*S\b/g, "HIGH SCHOOL")
+           .replace(/\bH\.?S\.?\b/g, "HIGH SCHOOL")
+           .replace(/\bGKL\b/g, "GURUMATKAL")
+           .replace(/\bGURMITKAL\b/g, "GURUMATKAL")
+           .replace(/\bGURUMITKAL\b/g, "GURUMATKAL")
+           .replace(/\bGOVT\b/g, "GOVERNMENT")
+           .replace(/\bSCH\b/g, "SCHOOL");
+      return t.replace(/\s+/g, " ").trim();
+    }
+
+    function levenshteinDist(a, b) {
+      const m = a.length, n = b.length;
+      if (!m) return n;
+      if (!n) return m;
+      const dp = Array.from({ length: m + 1 }, () => new Array(n + 1).fill(0));
+      for (let i = 0; i <= m; i++) dp[i][0] = i;
+      for (let j = 0; j <= n; j++) dp[0][j] = j;
+      for (let i = 1; i <= m; i++) {
+        for (let j = 1; j <= n; j++) {
+          const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+          dp[i][j] = Math.min(dp[i - 1][j] + 1, dp[i][j - 1] + 1, dp[i - 1][j - 1] + cost);
+        }
+      }
+      return dp[m][n];
+    }
+
+    function schoolSimilarity(rawA, rawB) {
+      const a = normSchoolForMatch(rawA);
+      const b = normSchoolForMatch(rawB);
+      if (!a || !b) return 0;
+      if (a === b) return 1.0;
+      if (a.includes(b) || b.includes(a)) return 0.90;
+
+      const tokA = new Set(a.split(" ").filter(w => w.length > 1));
+      const tokB = new Set(b.split(" ").filter(w => w.length > 1));
+      let inter = 0;
+      tokA.forEach(w => { if (tokB.has(w)) inter++; });
+      const dice = (tokA.size + tokB.size) ? (2 * inter) / (tokA.size + tokB.size) : 0;
+
+      const maxLen = Math.max(a.length, b.length);
+      const levSim = maxLen ? 1 - (levenshteinDist(a, b) / maxLen) : 0;
+
+      return Math.max(dice, (dice * 0.6) + (levSim * 0.4), levSim);
+    }
+
+    function matchNearestRefSchool(rawSchool) {
+      const clean = String(rawSchool || "").trim();
+      if (!clean || !REF_SCHOOLS.length) return clean;
+      let bestName = clean;
+      let bestScore = 0;
+      for (const ref of REF_SCHOOLS) {
+        const sc = schoolSimilarity(clean, ref);
+        if (sc > bestScore) {
+          bestScore = sc;
+          bestName = ref;
+        }
+      }
+      return bestScore >= 0.45 ? bestName : clean;
+    }
+
+    document.getElementById("btnAddRefSchool").addEventListener("click", () => {
+      const inp = document.getElementById("refSchoolInp");
+      const val = inp.value.trim();
+      if (!val) return;
+      if (!REF_SCHOOLS.some(x => x.toLowerCase() === val.toLowerCase())) {
+        REF_SCHOOLS.push(val);
+        saveRefSchools();
+      }
+      inp.value = "";
+      inp.focus();
+    });
+
+    document.getElementById("refSchoolInp").addEventListener("keydown", e => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        document.getElementById("btnAddRefSchool").click();
+      }
+    });
+
+    document.getElementById("refSchoolChips").addEventListener("click", e => {
+      const btn = e.target.closest("button[data-delref]");
+      if (!btn) return;
+      REF_SCHOOLS.splice(Number(btn.dataset.delref), 1);
+      saveRefSchools();
+    });
+
+    document.getElementById("btnRematchSchools").addEventListener("click", () => {
+      if (!REF_SCHOOLS.length) return alert("Add at least one Reference School first.");
+      let updated = 0;
+      SHEETS.forEach(s => {
+        if (s.schoolName) {
+          const matched = matchNearestRefSchool(s.schoolName);
+          if (matched !== s.schoolName) {
+            s.schoolName = matched;
+            updated++;
+          }
+        }
+      });
+      renderResultsTable();
+      const st = document.getElementById("readStatus");
+      if (st) st.textContent = `✅ Matched schools against Reference List (${updated} student record(s) standardized).`;
+    });
+
+    document.getElementById("btnFetchCloud").addEventListener("click", async () => {
+      const btn = document.getElementById("btnFetchCloud");
+      const st = document.getElementById("readStatus");
+      btn.disabled = true;
+      btn.textContent = "⏳ Fetching…";
+      if (st) st.textContent = "☁️ Fetching saved PGTSE-2027 results from Google Sheet…";
+      try {
+        const resp = await fetch(`${RESULT_API}?action=getAllResults&_t=${Date.now()}`, { cache: "no-store" });
+        const json = await resp.json();
+        const rows = (json && Array.isArray(json.results)) ? json.results : [];
+        if (!rows.length) {
+          if (st) st.textContent = "☁️ No saved records found in Cloud Google Sheet.";
+          return;
+        }
+        const existingBySats = new Map();
+        SHEETS.forEach((s, idx) => {
+          const k = String(s.satsNumber || "").replace(/\D+/g, "").replace(/^0+/, "");
+          if (k) existingBySats.set(k, idx);
+        });
+
+        let added = 0, updated = 0;
+        rows.forEach(r => {
+          const sats = String(r.satsNumber || "").trim();
+          const normK = sats.replace(/\D+/g, "").replace(/^0+/, "");
+          const ansStr = String(r.answers60 || "").trim().toUpperCase();
+          const ansArr = ansStr.length >= 60 ? ansStr.slice(0, 60).split("") : new Array(60).fill("-");
+          const ver = MASTER_KEYS[r.paperVersion] ? r.paperVersion : "V1-A";
+          const scores = ansStr.length >= 60
+            ? scoreRecord(ver, ansArr)
+            : {
+                physics: Number(r.physics || 0),
+                chemistry: Number(r.chemistry || 0),
+                mathematics: Number(r.mathematics || 0),
+                biology: Number(r.biology || 0),
+                mentalAbility: Number(r.mentalAbility || 0),
+                totalMarks: Number(r.totalMarks || 0),
+                percentage: Number(r.percentage || 0),
+                correctCount: Number(r.correctCount || r.totalMarks || 0),
+                wrongCount: Number(r.wrongCount || 0),
+                unattemptedCount: Number(r.unattemptedCount || 0)
+              };
+          const matchedSchool = matchNearestRefSchool(r.schoolName || "");
+
+          const rec = {
+            id: "cloud_" + (normK || Date.now()) + "_" + Math.floor(Math.random() * 1e5),
+            fileName: "☁️ Cloud Record",
+            alignedOk: true,
+            satsNumber: sats,
+            bubbleSats: sats,
+            ocrSats: sats,
+            rawSats: sats,
+            satsFlag: false,
+            satsMatchStatus: "MATCH",
+            manualSatsConfirmed: true,
+            studentName: String(r.studentName || "").trim(),
+            fatherName: String(r.fatherName || "").trim(),
+            mobile: String(r.contactNo || r.mobile || "").trim(),
+            contactNo: String(r.contactNo || "").trim(),
+            schoolName: matchedSchool,
+            ocrState: "DONE",
+            ocrMsg: "Loaded from Cloud",
+            paperVersion: ver,
+            verDetectedExact: true,
+            answers: ansArr,
+            scores: scores,
+            state: "UPLOADED",
+            errMsg: "",
+            selected: false
+          };
+
+          if (normK && existingBySats.has(normK)) {
+            SHEETS[existingBySats.get(normK)] = Object.assign(SHEETS[existingBySats.get(normK)], rec);
+            updated++;
+          } else {
+            SHEETS.push(rec);
+            if (normK) existingBySats.set(normK, SHEETS.length - 1);
+            added++;
+          }
+        });
+
+        renderResultsTable();
+        if (typeof notifyParentStatus === "function") notifyParentStatus();
+        if (st) st.textContent = `✅ Fetched ${rows.length} student(s) from Cloud (${added} added, ${updated} updated) — displayed School-Wise.`;
+      } catch (err) {
+        if (st) st.textContent = "❌ Cloud fetch failed: " + err.message;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "☁️ Fetch from Cloud";
+      }
+    });
+
+    function refreshSchoolFilterDropdown() {
+      const sel = document.getElementById("tblSchoolFilter");
+      if (!sel) return;
+      const prev = sel.value;
+      const schools = [...new Set(SHEETS.map(s => (s.schoolName || "").trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b));
+      sel.innerHTML = `<option value="">All Schools (${schools.length})</option>` +
+        schools.map(sc => `<option value="${esc(sc)}">${esc(sc)}</option>`).join("");
+      if (schools.includes(prev)) sel.value = prev;
+    }
+
+
     function renderResultsTable() {
+      refreshSchoolFilterDropdown();
       const q = (document.getElementById("tblSearch").value || "").trim().toLowerCase();
       const vf = document.getElementById("tblVerFilter").value;
+      const sf = (document.getElementById("tblSchoolFilter") && document.getElementById("tblSchoolFilter").value) || "";
+      const groupBySchool = document.getElementById("chkGroupSchool") ? document.getElementById("chkGroupSchool").checked : true;
+
       const filtered = SHEETS.filter(s => {
         if (vf && s.paperVersion !== vf) return false;
+        if (sf && (s.schoolName || "").trim() !== sf) return false;
         if (q && !`${s.fileName} ${s.satsNumber} ${s.bubbleSats} ${s.ocrSats} ${s.studentName} ${s.fatherName} ${s.mobile} ${s.contactNo} ${s.schoolName} ${s.paperVersion}`.toLowerCase().includes(q)) return false;
         return true;
       });
 
       const tb = document.getElementById("resTbody");
       if (!filtered.length) {
-        tb.innerHTML = `<tr><td colspan="10" class="c" style="padding:22px;color:#64748b;">${SHEETS.length ? "No sheets match current filter." : "Upload scanned OMR sheets above to begin automatic 20-set evaluation + Dual SATS Verification + Kannada Unicode Gemini OCR."}</td></tr>`;
+        tb.innerHTML = `<tr><td colspan="10" class="c" style="padding:22px;color:#64748b;">${SHEETS.length ? "No sheets match current filter." : "Upload scanned OMR sheets above (or click ☁️ Fetch from Cloud) to view student results."}</td></tr>`;
         return;
       }
 
-      tb.innerHTML = filtered.map((s, idx) => {
+      const renderRow = (s, idx) => {
         const isSatsRed = s.satsMatchStatus === "MISMATCH";
         const badge = s.state === "UPLOADED"
           ? `<span class="badge b-ok">☁️ Uploaded</span>`
@@ -1832,11 +2147,42 @@
             <button class="btn btn-danger btn-sm" data-del="${s.id}" title="Delete this student row">🗑️</button>${s.state === "UPLOADED" && s.satsNumber ? ` <a class="btn btn-sm" href="pgtse-result.html?sats=${encodeURIComponent(s.satsNumber)}" target="_blank" rel="noopener" title="Open Student Scorecard">🖨️</a>` : ""}
           </td>
         </tr>`;
-      }).join("");
+      };
+
+      if (!groupBySchool) {
+        tb.innerHTML = filtered.map((s, idx) => renderRow(s, idx)).join("");
+        return;
+      }
+
+      // Group filtered students School-Wise (sorted alphabetically, students sorted by marks desc inside each school)
+      const groups = new Map();
+      filtered.forEach(s => {
+        const key = (s.schoolName || "").trim() || "Unspecified School";
+        if (!groups.has(key)) groups.set(key, []);
+        groups.get(key).push(s);
+      });
+      const sortedSchools = [...groups.keys()].sort((a, b) => {
+        if (a === "Unspecified School") return 1;
+        if (b === "Unspecified School") return -1;
+        return a.localeCompare(b);
+      });
+
+      const out = [];
+      sortedSchools.forEach(school => {
+        const list = groups.get(school).sort((a, b) => (b.scores.totalMarks || 0) - (a.scores.totalMarks || 0));
+        const top = Math.max(...list.map(x => Number(x.scores.totalMarks || 0)));
+        const avg = (list.reduce((acc, x) => acc + Number(x.scores.totalMarks || 0), 0) / list.length).toFixed(1);
+        out.push(`<tr class="school-grp-row"><td colspan="10">🏫 ${esc(school)} &nbsp;·&nbsp; ${list.length} Student(s) &nbsp;|&nbsp; Top: ${top}/60 &nbsp;|&nbsp; Avg: ${avg}/60</td></tr>`);
+        list.forEach((s, i) => out.push(renderRow(s, i)));
+      });
+      tb.innerHTML = out.join("");
     }
 
     document.getElementById("tblSearch").addEventListener("input", renderResultsTable);
     document.getElementById("tblVerFilter").addEventListener("change", renderResultsTable);
+    document.getElementById("tblSchoolFilter").addEventListener("change", renderResultsTable);
+    document.getElementById("chkGroupSchool").addEventListener("change", renderResultsTable);
+    loadRefSchools();
 
     document.getElementById("chkAll").addEventListener("change", e => {
       SHEETS.forEach(s => s.selected = e.target.checked);
