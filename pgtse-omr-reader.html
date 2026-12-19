@@ -303,6 +303,7 @@
           <div class="row" style="gap:6px;">
             <button class="btn btn-blue btn-sm" id="btnFetchCloud" title="Restore all saved PGTSE-2027 results from Google Sheet">☁️ Fetch Cloud</button>
             <button class="btn btn-green btn-sm" id="btnUploadAll">☁️ Upload Confirmed</button>
+            <button class="btn btn-sm" id="btnOpenSmsModal" style="background:#7c3aed;border-color:#7c3aed;color:#fff;" title="Send PGTSE-2027 Result SMS to selected students via KDE Connect">📱 Send SMS</button>
             <button class="btn btn-primary btn-sm" id="btnExportCsv">📥 CSV</button>
             <button class="btn btn-danger btn-sm" id="btnDeleteSelected">🗑️ Delete</button>
           </div>
@@ -517,6 +518,51 @@
             <button class="btn" id="btnSaveInspect">💾 Save Edits</button>
             <button class="btn btn-green" id="btnConfirmInspect">✅ Confirm &amp; Ready to Upload</button>
           </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- KDE Connect Result SMS Modal -->
+  <div class="modal-bg" id="smsModal">
+    <div class="modal" style="width:min(680px,96vw);max-height:92vh;">
+      <div class="modal-hdr">
+        <strong style="font-size:15.5px;">📱 Send PGTSE-2027 Result SMS (KDE Connect · Single SMS)</strong>
+        <button class="btn btn-sm" id="btnCloseSmsModal">✕ Close</button>
+      </div>
+      <div style="padding:14px 16px;overflow:auto;display:flex;flex-direction:column;gap:10px;">
+        <div id="smsSelSummary" style="background:#eff6ff;border:1.5px solid #93c5fd;border-radius:6px;padding:8px 10px;font-weight:bold;color:var(--navy);font-size:13.5px;"></div>
+
+        <div class="row" style="gap:10px;">
+          <div style="flex:1;min-width:240px;">
+            <label style="display:block;font-size:12px;font-weight:bold;color:var(--navy);margin-bottom:2px;">KDE Connect Device ID</label>
+            <input type="text" id="smsDeviceId" style="width:100%;font-size:13px;" placeholder="Enter KDE Connect Device ID" />
+          </div>
+          <div style="width:110px;">
+            <label style="display:block;font-size:12px;font-weight:bold;color:var(--navy);margin-bottom:2px;">Delay (sec)</label>
+            <input type="number" id="smsDelaySec" value="5" min="1" max="30" style="width:100%;font-size:13px;" />
+          </div>
+        </div>
+
+        <div>
+          <div class="row" style="justify-content:space-between;margin-bottom:3px;">
+            <label style="font-size:12px;font-weight:bold;color:var(--navy);">SMS Template (Variables: {name}, {ver}, {p}, {c}, {m}, {b}, {ma}, {tot})</label>
+            <span id="smsCharBadge" class="badge b-ok">0 / 160 chars (1 SMS)</span>
+          </div>
+          <textarea id="smsTemplateInp" rows="3" style="width:100%;padding:7px 9px;border:1.5px solid #94a3b8;border-radius:5px;font-size:13.5px;font-family:'Times New Roman',serif;">PGTSE-2027 Result: {name} (QP:{ver}) P:{p}/10 C:{c}/10 M:{m}/20 B:{b}/10 MA:{ma}/10 Total:{tot}/60. Thank you. -Pragathi PU</textarea>
+        </div>
+
+        <div style="background:#f8fafc;border:1px solid var(--line);border-radius:6px;padding:8px 10px;">
+          <div style="font-size:11.5px;font-weight:bold;color:#475569;margin-bottom:3px;">Sample Preview (1st Selected Student · Auto-fits in 160 chars):</div>
+          <div id="smsPreviewText" style="font-size:13.5px;color:#0f172a;font-weight:bold;word-break:break-word;"></div>
+        </div>
+
+        <div id="smsSendStatus" style="font-size:13px;font-weight:bold;color:var(--navy);min-height:18px;"></div>
+
+        <div class="row" style="justify-content:flex-end;gap:8px;padding-top:4px;border-top:1px solid var(--line);">
+          <button type="button" class="btn btn-primary" id="btnDownloadSmsBat" title="Works from Chrome: downloads a .bat file to send all selected SMS via KDE Connect">📥 Send via KDE Connect (.bat)</button>
+          <button type="button" class="btn btn-green" id="btnSendSmsDesktop" style="display:none;">📱 Send Now (Desktop App)</button>
         </div>
       </div>
     </div>
@@ -2642,6 +2688,196 @@
     function esc(s) {
       return String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
     }
+
+
+    // =========================================================================
+    // KDE CONNECT RESULT SMS SENDER (SINGLE SMS <= 160 CHARS)
+    // =========================================================================
+    const SMS_DEV_LS = "pgtse_kde_device_id";
+    const DEFAULT_KDE_DEV = "518a0eb540024d22912d8b1a00d87cc1";
+    let isDesktopSmsApi = false;
+
+    function buildSingleSmsText(sheet, tmpl) {
+      const sc = sheet.scores || {};
+      const ver = String(sheet.paperVersion || "V1-A").trim();
+      const rawName = String(sheet.studentName || "Student").trim();
+      // Keep ASCII-safe for 160-char GSM-7 single SMS limit
+      const safeName = rawName.replace(/[\r\n]+/g, " ");
+      const fill = (nm) => tmpl
+        .replace(/\{name\}/g, nm)
+        .replace(/\{ver\}/g, ver)
+        .replace(/\{p\}/g, String(sc.physics ?? 0))
+        .replace(/\{c\}/g, String(sc.chemistry ?? 0))
+        .replace(/\{m\}/g, String(sc.mathematics ?? 0))
+        .replace(/\{b\}/g, String(sc.biology ?? 0))
+        .replace(/\{ma\}/g, String(sc.mentalAbility ?? 0))
+        .replace(/\{tot\}/g, String(sc.totalMarks ?? 0));
+
+      let msg = fill(safeName);
+      if (msg.length > 160 && safeName.length > 8) {
+        const excess = msg.length - 160;
+        const trimmedName = safeName.slice(0, Math.max(6, safeName.length - excess - 1)).trim();
+        msg = fill(trimmedName);
+      }
+      return msg.slice(0, 160);
+    }
+
+    function getSelectedSmsRecipients() {
+      return SHEETS.filter(s => s.selected).map(s => {
+        const phone = cleanPhone(s.mobile || s.contactNo || "");
+        return { sheet: s, phone };
+      });
+    }
+
+    function updateSmsPreview() {
+      const tmpl = document.getElementById("smsTemplateInp").value || "";
+      const recs = getSelectedSmsRecipients();
+      const valid = recs.filter(r => r.phone.length === 10);
+      const sampleSheet = valid.length ? valid[0].sheet : (recs.length ? recs[0].sheet : {
+        studentName: "SOUMYA", paperVersion: "V3-A",
+        scores: { physics: 8, chemistry: 7, mathematics: 15, biology: 9, mentalAbility: 8, totalMarks: 47 }
+      });
+      const preview = buildSingleSmsText(sampleSheet, tmpl);
+      document.getElementById("smsPreviewText").textContent = preview;
+      const badge = document.getElementById("smsCharBadge");
+      const len = preview.length;
+      const hasUnicode = /[^\x00-\x7F]/.test(preview);
+      const limit = hasUnicode ? 70 : 160;
+      badge.className = "badge " + (len <= limit ? "b-ok" : "b-rev");
+      badge.textContent = `${len} / ${limit} chars (${len <= limit ? "1 SMS" : "2 SMS"})`;
+    }
+
+    async function openSmsModal() {
+      const recs = getSelectedSmsRecipients();
+      if (!recs.length) {
+        alert("Please select at least one student checkbox in the table first.");
+        return;
+      }
+      const valid = recs.filter(r => r.phone.length === 10);
+      const missing = recs.length - valid.length;
+      document.getElementById("smsSelSummary").textContent =
+        `Selected: ${recs.length} student(s) · Valid 10-digit Mobile: ${valid.length}` +
+        (missing ? ` · Missing/Invalid Phone (skipped): ${missing}` : "");
+
+      const devInp = document.getElementById("smsDeviceId");
+      devInp.value = localStorage.getItem(SMS_DEV_LS) || DEFAULT_KDE_DEV;
+      document.getElementById("smsSendStatus").textContent = "";
+
+      // Check if running inside Pragathi Desktop App (direct KDE Connect API)
+      try {
+        const r = await fetch("/__desktop/absent_sms/devices", { cache: "no-store" });
+        if (r.ok) {
+          const d = await r.json();
+          if (d && d.cli_found) {
+            isDesktopSmsApi = true;
+            document.getElementById("btnSendSmsDesktop").style.display = "inline-flex";
+            if (d.saved_device) devInp.value = d.saved_device;
+            else if (d.devices && d.devices.length) devInp.value = d.devices[0].id;
+          }
+        }
+      } catch (e) { isDesktopSmsApi = false; }
+
+      updateSmsPreview();
+      document.getElementById("smsModal").classList.add("open");
+    }
+
+    document.getElementById("btnOpenSmsModal").addEventListener("click", openSmsModal);
+    document.getElementById("btnCloseSmsModal").addEventListener("click", () => {
+      document.getElementById("smsModal").classList.remove("open");
+    });
+    document.getElementById("smsTemplateInp").addEventListener("input", updateSmsPreview);
+
+    document.getElementById("btnDownloadSmsBat").addEventListener("click", () => {
+      const devId = document.getElementById("smsDeviceId").value.trim() || DEFAULT_KDE_DEV;
+      const delay = Math.max(1, parseInt(document.getElementById("smsDelaySec").value, 10) || 5);
+      const tmpl = document.getElementById("smsTemplateInp").value || "";
+      try { localStorage.setItem(SMS_DEV_LS, devId); } catch (e) {}
+
+      const valid = getSelectedSmsRecipients().filter(r => r.phone.length === 10);
+      if (!valid.length) {
+        alert("None of the selected students have a valid 10-digit mobile number.");
+        return;
+      }
+
+      const lines = [
+        "@echo off",
+        "chcp 65001 >nul",
+        `set "DEV=${devId}"`,
+        'set "CLI=kdeconnect-cli.exe"',
+        'if exist "C:\\Program Files\\KDE Connect\\bin\\kdeconnect-cli.exe" set "CLI=C:\\Program Files\\KDE Connect\\bin\\kdeconnect-cli.exe"',
+        'if exist "C:\\Program Files (x86)\\KDE Connect\\bin\\kdeconnect-cli.exe" set "CLI=C:\\Program Files (x86)\\KDE Connect\\bin\\kdeconnect-cli.exe"',
+        `echo Sending PGTSE-2027 Result SMS to ${valid.length} selected student(s) via KDE Connect...`,
+        "echo."
+      ];
+
+      valid.forEach((r, idx) => {
+        const msg = buildSingleSmsText(r.sheet, tmpl).replace(/"/g, "'").replace(/%/g, "%%");
+        lines.push(`echo [${idx + 1}/${valid.length}] Sending to ${r.phone} (${(r.sheet.studentName || "").replace(/[&|<>^%]/g, "")})...`);
+        lines.push(`"%CLI%" -d "%DEV%" --send-sms "${msg}" --destination "${r.phone}"`);
+        if (idx < valid.length - 1) {
+          lines.push(`timeout /t ${delay} /nobreak >nul`);
+        }
+      });
+
+      lines.push("echo.");
+      lines.push(`echo Done! Sent ${valid.length} SMS message(s).`);
+      lines.push("pause");
+
+      const blob = new Blob([lines.join("\r\n")], { type: "application/bat;charset=utf-8" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `Send_PGTSE_2027_Result_SMS_${valid.length}_Students.bat`;
+      a.click();
+
+      document.getElementById("smsSendStatus").style.color = "#15803d";
+      document.getElementById("smsSendStatus").textContent =
+        `✅ Downloaded Send_PGTSE_2027_Result_SMS_${valid.length}_Students.bat — double-click it to send all ${valid.length} SMS via KDE Connect!`;
+    });
+
+    document.getElementById("btnSendSmsDesktop").addEventListener("click", async () => {
+      const devId = document.getElementById("smsDeviceId").value.trim();
+      const delay = Math.max(1, parseInt(document.getElementById("smsDelaySec").value, 10) || 5);
+      const tmpl = document.getElementById("smsTemplateInp").value || "";
+      if (!devId) return alert("Enter your KDE Connect Device ID.");
+      try { localStorage.setItem(SMS_DEV_LS, devId); } catch (e) {}
+
+      const valid = getSelectedSmsRecipients().filter(r => r.phone.length === 10);
+      if (!valid.length) return alert("No selected students have a valid 10-digit mobile number.");
+
+      const st = document.getElementById("smsSendStatus");
+      const btn = document.getElementById("btnSendSmsDesktop");
+      btn.disabled = true;
+      st.style.color = "#1d4ed8";
+      st.textContent = `Sending ${valid.length} SMS via KDE Connect…`;
+      try {
+        // Send each customized message using Desktop App's KDE Connect endpoint
+        for (let i = 0; i < valid.length; i++) {
+          const r = valid[i];
+          const msg = buildSingleSmsText(r.sheet, tmpl);
+          st.textContent = `Sending (${i + 1}/${valid.length}) to ${r.phone}…`;
+          const resp = await fetch("/__desktop/absent_sms/send", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              device_id: devId,
+              gap: delay,
+              template: msg,
+              date: "",
+              recipients: [{ sats: r.sheet.satsNumber || String(i), name: r.sheet.studentName || "", mobile: r.phone }]
+            })
+          });
+          if (!resp.ok) throw new Error("Desktop SMS API error");
+          if (i < valid.length - 1) await new Promise(res => setTimeout(res, delay * 1000));
+        }
+        st.style.color = "#15803d";
+        st.textContent = `✅ Successfully sent ${valid.length} PGTSE-2027 Result SMS via KDE Connect!`;
+      } catch (err) {
+        st.style.color = "#b91c1c";
+        st.textContent = "❌ " + err.message;
+      } finally {
+        btn.disabled = false;
+      }
+    });
 
     // Boot
     populateVersionDropdowns();
